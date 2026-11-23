@@ -77,7 +77,7 @@ fi
 echo
 echo "== Environment"
 ( . /etc/os-release 2>/dev/null && echo "OS: ${PRETTY_NAME:-unknown}" ) || echo "OS: $(uname -sr)"
-for t in claude git python3 node docker tmux rg fd jq sqlite3 mlr duckdb cloc http; do
+for t in claude git python3 node docker tmux rg fd bat jq sqlite3 mlr duckdb cloc http tree htop; do
   if ! command -v "$t" >/dev/null 2>&1; then
     printf '  %-8s missing\n' "$t"
   elif [ "$t" = tmux ]; then

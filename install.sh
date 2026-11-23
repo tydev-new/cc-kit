@@ -5,7 +5,7 @@ set -euo pipefail
 
 src="$(cd "$(dirname "$0")" && pwd)"
 dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-mkdir -p "$dest/agents" "$dest/commands"
+mkdir -p "$dest/agents" "$dest/commands" "$dest/skills"
 
 install_file() {
   local from="$1" to="$2"
@@ -27,5 +27,11 @@ for dir in agents commands; do
     install_file "$f" "$dest/$dir/$(basename "$f")"
   done
 done
+for d in "$src"/skills/*/; do
+  [ -f "$d/SKILL.md" ] || continue
+  name="$(basename "$d")"
+  mkdir -p "$dest/skills/$name"
+  install_file "$d/SKILL.md" "$dest/skills/$name/SKILL.md"
+done
 
-echo "Done. Start claude (or restart it), then run /memory and /agents to confirm, and type /explain to check the command is there."
+echo "Done. Start claude (or restart it), then run /memory and /agents to confirm, type /explain to check the command is there, and ask 'what skills do you have?' to see inspect-records."

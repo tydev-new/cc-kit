@@ -21,11 +21,12 @@ Add `--duckdb` to `vm-setup.sh` to also install the DuckDB CLI. Both scripts are
 | `agents/codebase-mapper.md` | Read-only map of stack, run and test commands, layout, data model, where the request fits, and risks. |
 | `agents/qa-tester.md` | Adversarial tester after each working slice. Reports bugs it is at least 80% sure of and doesn't fix them. |
 | `agents/architect.md` | Optional, read-only. How a change should fit the existing code, and the hard-to-reverse choices. |
+| `skills/inspect-records/SKILL.md` | Skill Claude loads on its own when exploring data files: shape, quality, links to the code, sensitive fields. Read-only. |
 | `commands/explain.md` | `/explain` turns `NOTES.md` and the diff into a talk outline, plus likely questions. |
 | `vm-setup.sh` | Installs tmux, ripgrep, fd, jq, tree, bat, sqlite3, miller, cloc, httpie and htop; turns on tmux mouse mode; prints the environment. |
 | `install.sh` | Copies the Claude Code config into `~/.claude/`, backing up anything it would replace. |
 
-Everything installs to `~/.claude/`, not the project, so it stays out of the project repo and loads alongside any `CLAUDE.md` the project already has. Clone this kit into your home folder, never inside the project.
+Everything installs to `~/.claude/` (user level), not the project's `.claude/`, so it stays out of the project repo and loads alongside any `CLAUDE.md` the project already has. Clone this kit into your home folder, never inside the project.
 
 ## Confirm
 
@@ -34,6 +35,7 @@ In Claude Code:
 - `/memory` lists `~/.claude/CLAUDE.md`.
 - `/agents` lists `codebase-mapper`, `qa-tester` and `architect`.
 - Typing `/explain` shows the command.
+- Asking "what skills do you have?" lists `inspect-records`.
 
 ## tmux with the mouse
 
