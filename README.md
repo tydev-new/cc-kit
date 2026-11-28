@@ -9,22 +9,27 @@ git clone https://github.com/tydev-new/cc-kit ~/cc-kit && bash ~/cc-kit/vm-setup
 tmux new -s work
 ```
 
-Then `cd` into the project and run `claude` (restart it if it was already running).
+Then `cd` into the project, run `bash ~/cc-kit/preflight.sh` (read-only, about a minute), and start `claude` (restart it if it was already running). Both setup scripts are safe to re-run. `vm-setup.sh` skips package installs when there is no root or passwordless sudo.
 
-Add `--duckdb` to `vm-setup.sh` to also install the DuckDB CLI. Both scripts are safe to re-run.
+No clone possible (no network, private repo, or not allowed)? Paste or run `bootstrap-paste.sh`: it recreates everything in `~/.claude/` with no clone and no network. If even that is not allowed, type the 5-line CLAUDE.md shown at the top of that script.
+
+The interview rules say nothing leaves the VM and the VM's own Claude Code must be used. Do not run `/login` or paste your own key.
 
 ## What's inside
 
 | File | Purpose |
 |---|---|
-| `CLAUDE.md` | Working agreement: orient first, propose 2 to 3 slices and wait, follow existing patterns, verify before "done", keep `NOTES.md` as a decisions log. |
-| `agents/codebase-mapper.md` | Read-only map of stack, run and test commands, layout, data model, where the request fits, and risks. |
-| `agents/qa-tester.md` | Adversarial tester after each working slice. Reports bugs it is at least 80% sure of and doesn't fix them. |
-| `agents/architect.md` | Optional, read-only. How a change should fit the existing code, and the hard-to-reverse choices. |
-| `skills/inspect-records/SKILL.md` | Skill Claude loads on its own when exploring data files: shape, quality, links to the code, sensitive fields. Read-only. |
-| `commands/explain.md` | `/explain` turns `NOTES.md` and the diff into a talk outline, plus likely questions. |
-| `vm-setup.sh` | Installs tmux, ripgrep, fd, jq, tree, bat, sqlite3, miller, cloc, httpie and htop; turns on tmux mouse mode; prints the environment. |
-| `install.sh` | Copies the Claude Code config into `~/.claude/`, backing up anything it would replace. |
+| `CLAUDE.md` | Working agreement: outcome first, 2 to 3 demoable slices and wait, read the whole plan, follow existing patterns, flag don't fix, evidence before "done", review at about minute 33, a decision log with the rejected alternative, nothing leaves the VM. IMPORTANT is on two rules only: records and evidence. |
+| `agents/codebase-mapper.md` | Runs once, read-only, aimed at the request. At most 15 bullets with file:line, ending with the test command and whether tests pass. The main session saves the report to `## Map` at the top of `NOTES.md`. |
+| `agents/qa-tester.md` | Adversarial tester after the first working slice and before you stop. Reports bugs it is at least 80% sure of and doesn't fix them. |
+| `skills/inspect-records/SKILL.md` | Skill Claude loads on its own when exploring data files: shape, quality, links to the code, sensitive fields. Read-only, with find, head, wc and python3 fallbacks when fd, mlr or jq are missing. |
+| `commands/question.md` | `/question <task text>`: read-only goal and definition of done, hidden requirements, 3 to 5 questions for the interviewer, out of scope, a first slice. One screen. |
+| `commands/explain.md` | `/explain` starts from the diff, then reads `NOTES.md` (including the Map), and drafts the talk outline with "why this was the best thing to build" and the hardest questions. Output stays on the VM. |
+| `settings.json` | Deny rules for `git push`, `scp`, `rsync` and `sftp`, merged into `~/.claude/settings.json` by `install.sh`. The rule syntax needs checking on the VM's Claude Code version. |
+| `preflight.sh` | Read-only check of tools, versions, sudo, pytest, and the repo layout. |
+| `vm-setup.sh` | Installs tmux, ripgrep and jq (needs sudo) and writes a tmux config with mouse mode. |
+| `install.sh` | Copies the Claude Code config into `~/.claude/`, backing up anything it would replace, and merges the deny rules. |
+| `bootstrap-paste.sh` | Generated, self-contained copy of the config for when the kit cannot be cloned. Regenerate it if the config files change. |
 
 Everything installs to `~/.claude/` (user level), not the project's `.claude/`, so it stays out of the project repo and loads alongside any `CLAUDE.md` the project already has. Clone this kit into your home folder, never inside the project.
 
@@ -33,9 +38,8 @@ Everything installs to `~/.claude/` (user level), not the project's `.claude/`, 
 In Claude Code:
 
 - `/memory` lists `~/.claude/CLAUDE.md`.
-- `/agents` lists `codebase-mapper`, `qa-tester` and `architect`.
-- Typing `/explain` shows the command.
-- Asking "what skills do you have?" lists `inspect-records`.
+- Ask "what subagents and skills do you have?" It should list `codebase-mapper`, `qa-tester` and `inspect-records`.
+- Typing `/` shows `/explain` and `/question`.
 
 ## tmux with the mouse
 
@@ -45,10 +49,15 @@ Keys you still need: `Ctrl-b %` split side by side, `Ctrl-b "` split top and bot
 
 ## Suggested flow for a 40 + 10 minute session
 
-- **0 to 10 min, orient.** Run `codebase-mapper` while you inspect the data yourself in a second pane. Pick one slice from Claude's 2 to 3 options and say why.
-- **10 to 35 min, build.** Thin slice on real data first, then one addition at a time. Commit each working step. Run `qa-tester` after the first working slice and again near the end.
-- **35 to 40 min.** Stop coding, commit, run `/explain`, read the diff yourself, and fix any claim you can't defend.
-- **Last 10 min, explain.** Need, what you found, options, what you built and why, demo, risks, next steps.
+These minute marks are our own plan, not a published schedule.
+
+- **0 to 3 min.** While the case is explained, run `/question` and start `codebase-mapper`. Ask your top 2 questions.
+- **3 to 10 min, orient.** Read the map (saved in `NOTES.md`), look at the records yourself with `less -N` or `head`, and start the parking lot.
+- **10 to 13 min, choose.** Read the whole plan, reply with numbers, say why aloud, and log the choice and the best rejected alternative.
+- **13 to 30 min, build.** Thin slice on real data first, then one addition at a time. Commit each working step. Run `qa-tester` after the first working slice.
+- **30 to 36 min, verify.** Review the diff yourself, `/code-review low`, `qa-tester` again, and write what is unverified into `NOTES.md`.
+- **36 to 40 min.** Stop coding, commit, run `/explain`, and fix any claim you can't defend.
+- **Last 10 min, explain.** Need, what you found, why this was the best thing to build and what you rejected, what you built with a short demo, risks, next steps.
 
 ## License
 

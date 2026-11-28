@@ -16,4 +16,11 @@ Goal: in about 5 minutes, know what the data looks like and what could go wrong 
 4. Links: how records relate to each other and to the code's data model (shared IDs, foreign keys). Cite the file paths in the code that read them.
 5. Sensitive data: flag personal, health, or financial fields. Never print full values of those fields; show only field names and counts.
 
+If tools are missing (fd, mlr, jq, or duckdb are not guaranteed on the VM; on Debian and Ubuntu fd may be `fdfind`), use these. Try an install once only if you are allowed; otherwise go straight to the fallbacks:
+- Find: `find . -type f \( -name '*.csv' -o -name '*.json' -o -name '*.jsonl' -o -name '*.db' -o -name '*.sqlite' -o -name '*.parquet' -o -name '*.log' \)` plus `du -sh`.
+- Shape and size: `head -5 FILE` and `wc -l FILE`.
+- CSV profile: a short `python3` script with the `csv` module that prints the header, row count, distinct counts per column, blanks per column, and duplicate keys per key column and per date column. Print counts and field names only for sensitive columns.
+- JSON: `python3 -m json.tool FILE | head -40`. For JSONL, `head -n 3 FILE` and a python3 loop that counts the key sets.
+- SQLite without the sqlite3 CLI: `python3 -c` with the `sqlite3` module to list tables and run `SELECT COUNT(*)`.
+
 Report under 300 words: what exists, the schema per source, quality issues with examples, how it maps to the code, sensitive fields, and what this means for the requested change. Add the key points to NOTES.md.
