@@ -1,0 +1,177 @@
+{
+ "procedures": [
+  {
+   "allowed_dx_prefixes": [
+    "M54",
+    "M51",
+    "M48"
+   ],
+   "cpt": "72148",
+   "description": "MRI lumbar spine without contrast",
+   "max_age": null,
+   "min_age": 18,
+   "min_conservative_weeks": 6,
+   "requires_auth": true,
+   "standard_sla_days": 14,
+   "urgent_sla_hours": 72
+  },
+  {
+   "allowed_dx_prefixes": [
+    "M54",
+    "M50",
+    "M47"
+   ],
+   "cpt": "72141",
+   "description": "MRI cervical spine without contrast",
+   "max_age": null,
+   "min_age": 18,
+   "min_conservative_weeks": 6,
+   "requires_auth": true,
+   "standard_sla_days": 14,
+   "urgent_sla_hours": 72
+  },
+  {
+   "allowed_dx_prefixes": [
+    "M17",
+    "M23",
+    "S83",
+    "M25"
+   ],
+   "cpt": "73721",
+   "description": "MRI knee without contrast",
+   "max_age": null,
+   "min_age": 12,
+   "min_conservative_weeks": 4,
+   "requires_auth": true,
+   "standard_sla_days": 14,
+   "urgent_sla_hours": 72
+  },
+  {
+   "allowed_dx_prefixes": [
+    "G43",
+    "G40",
+    "R51",
+    "C71"
+   ],
+   "cpt": "70553",
+   "description": "MRI brain with and without contrast",
+   "max_age": null,
+   "min_age": 0,
+   "min_conservative_weeks": null,
+   "requires_auth": true,
+   "standard_sla_days": 14,
+   "urgent_sla_hours": 72
+  },
+  {
+   "allowed_dx_prefixes": [
+    "M17"
+   ],
+   "cpt": "27447",
+   "description": "Total knee arthroplasty",
+   "max_age": null,
+   "min_age": 18,
+   "min_conservative_weeks": 12,
+   "requires_auth": true,
+   "standard_sla_days": 14,
+   "urgent_sla_hours": 72
+  },
+  {
+   "allowed_dx_prefixes": [
+    "M23",
+    "S83"
+   ],
+   "cpt": "29881",
+   "description": "Knee arthroscopy with meniscectomy",
+   "max_age": 75,
+   "min_age": 14,
+   "min_conservative_weeks": 6,
+   "requires_auth": true,
+   "standard_sla_days": 14,
+   "urgent_sla_hours": 72
+  },
+  {
+   "allowed_dx_prefixes": [],
+   "cpt": "97110",
+   "description": "Therapeutic exercise",
+   "max_age": null,
+   "min_age": null,
+   "min_conservative_weeks": null,
+   "requires_auth": false,
+   "standard_sla_days": 14,
+   "urgent_sla_hours": 72
+  },
+  {
+   "allowed_dx_prefixes": [
+    "G47",
+    "R06"
+   ],
+   "cpt": "95810",
+   "description": "Polysomnography, attended",
+   "max_age": null,
+   "min_age": 6,
+   "min_conservative_weeks": null,
+   "requires_auth": true,
+   "standard_sla_days": 14,
+   "urgent_sla_hours": 72
+  },
+  {
+   "allowed_dx_prefixes": [
+    "M54",
+    "M51",
+    "M48"
+   ],
+   "cpt": "64483",
+   "description": "Lumbar epidural steroid injection",
+   "max_age": null,
+   "min_age": 18,
+   "min_conservative_weeks": 6,
+   "requires_auth": true,
+   "standard_sla_days": 14,
+   "urgent_sla_hours": 72
+  },
+  {
+   "allowed_dx_prefixes": [
+    "K21",
+    "K29",
+    "R10",
+    "D50"
+   ],
+   "cpt": "43239",
+   "description": "EGD with biopsy",
+   "max_age": null,
+   "min_age": null,
+   "min_conservative_weeks": null,
+   "requires_auth": true,
+   "standard_sla_days": 14,
+   "urgent_sla_hours": 72
+  },
+  {
+   "allowed_dx_prefixes": [
+    "G43",
+    "G24",
+    "G80",
+    "L74"
+   ],
+   "cpt": "J0585",
+   "description": "Botulinum toxin type A, per unit",
+   "max_age": null,
+   "min_age": 2,
+   "min_conservative_weeks": null,
+   "requires_auth": true,
+   "standard_sla_days": 14,
+   "urgent_sla_hours": 72
+  },
+  {
+   "allowed_dx_prefixes": [],
+   "cpt": "90837",
+   "description": "Psychotherapy, 60 minutes",
+   "max_age": null,
+   "min_age": 4,
+   "min_conservative_weeks": null,
+   "requires_auth": false,
+   "standard_sla_days": 14,
+   "urgent_sla_hours": 72
+  }
+ ],
+ "version": "2026-01"
+}

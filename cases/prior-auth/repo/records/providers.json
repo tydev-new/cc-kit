@@ -1,0 +1,1542 @@
+[
+ {
+  "name": "Dr. Priya Rivera",
+  "network_status": "in-network",
+  "npi": "8547287499",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Ines Smith",
+  "network_status": "in-network",
+  "npi": "9811356614",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Omar Wright",
+  "network_status": "in-network",
+  "npi": "4779552346",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Carla Johnson",
+  "network_status": "in-network",
+  "npi": "6755647198",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Kira Lewis",
+  "network_status": "in-network",
+  "npi": "9911113626",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Ben Johnson",
+  "network_status": "in-network",
+  "npi": "1572320251",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Elena Okafor",
+  "network_status": "out-of-network",
+  "npi": "1591905082",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Noah Lewis",
+  "network_status": "in-network",
+  "npi": "3793797549",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Elena Lewis",
+  "network_status": "in-network",
+  "npi": "7017146516",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Uma Nguyen",
+  "network_status": "in-network",
+  "npi": "2445892559",
+  "npi_status": "deactivated",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Ben Singh",
+  "network_status": "in-network",
+  "npi": "6520764633",
+  "npi_status": "deactivated",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Ana Singh",
+  "network_status": "out-of-network",
+  "npi": "9618279845",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Kira Wright",
+  "network_status": "in-network",
+  "npi": "1609224435",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Sam Lewis",
+  "network_status": "in-network",
+  "npi": "3482939055",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Sam Lewis",
+  "network_status": "out-of-network",
+  "npi": "3895733566",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Kira Okafor",
+  "network_status": "out-of-network",
+  "npi": "3344474895",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Xavi Chen",
+  "network_status": "in-network",
+  "npi": "5007521128",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Yara Singh",
+  "network_status": "in-network",
+  "npi": "9567031775",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Noah Patel",
+  "network_status": "in-network",
+  "npi": "6099115381",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Priya Hall",
+  "network_status": "out-of-network",
+  "npi": "6881569381",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Carla Johnson",
+  "network_status": "out-of-network",
+  "npi": "8779847390",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Victor Lopez",
+  "network_status": "in-network",
+  "npi": "4209509445",
+  "npi_status": "deactivated",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Wen Singh",
+  "network_status": "in-network",
+  "npi": "1613152036",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Wen Kim",
+  "network_status": "in-network",
+  "npi": "9230901669",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Ben Smith",
+  "network_status": "out-of-network",
+  "npi": "6062673747",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Grace Allen",
+  "network_status": "in-network",
+  "npi": "5038849225",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Tara Allen",
+  "network_status": "in-network",
+  "npi": "6383546515",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Victor Rivera",
+  "network_status": "in-network",
+  "npi": "6714804088",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Wen Rivera",
+  "network_status": "out-of-network",
+  "npi": "1765864438",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Zane Clark",
+  "network_status": "in-network",
+  "npi": "1545915849",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Grace Wright",
+  "network_status": "in-network",
+  "npi": "4202896625",
+  "npi_status": "deactivated",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Xavi Smith",
+  "network_status": "in-network",
+  "npi": "7785290009",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Zane Kim",
+  "network_status": "in-network",
+  "npi": "1044753774",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Carla Lopez",
+  "network_status": "in-network",
+  "npi": "8637103432",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Ines Young",
+  "network_status": "in-network",
+  "npi": "5933128279",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Ben Brown",
+  "network_status": "out-of-network",
+  "npi": "9379306027",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Rosa Garcia",
+  "network_status": "in-network",
+  "npi": "2734414594",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Ines Rivera",
+  "network_status": "in-network",
+  "npi": "9019674826",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Zane Wright",
+  "network_status": "out-of-network",
+  "npi": "2099135917",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Ana Patel",
+  "network_status": "in-network",
+  "npi": "4709989022",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Maya Brown",
+  "network_status": "in-network",
+  "npi": "4303146755",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Hiro Allen",
+  "network_status": "in-network",
+  "npi": "3048096093",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Maya Lopez",
+  "network_status": "in-network",
+  "npi": "9895217815",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Maya Clark",
+  "network_status": "out-of-network",
+  "npi": "7770435130",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Rosa Brown",
+  "network_status": "in-network",
+  "npi": "7380838087",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Rosa Lopez",
+  "network_status": "in-network",
+  "npi": "6809647780",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Frank Allen",
+  "network_status": "in-network",
+  "npi": "7609480042",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Tara Brown",
+  "network_status": "in-network",
+  "npi": "6294880557",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Zane Hall",
+  "network_status": "in-network",
+  "npi": "5563791305",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Grace Patel",
+  "network_status": "in-network",
+  "npi": "7486289342",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Sam Singh",
+  "network_status": "in-network",
+  "npi": "8606086972",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Quinn Chen",
+  "network_status": "in-network",
+  "npi": "4028752200",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Kira Young",
+  "network_status": "in-network",
+  "npi": "5563149421",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Ines Davis",
+  "network_status": "in-network",
+  "npi": "8505571959",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Yara Lewis",
+  "network_status": "in-network",
+  "npi": "5951194344",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Hiro Johnson",
+  "network_status": "in-network",
+  "npi": "1139997310",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Quinn Young",
+  "network_status": "in-network",
+  "npi": "2835587223",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Xavi Kim",
+  "network_status": "in-network",
+  "npi": "9485871096",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Dev Smith",
+  "network_status": "in-network",
+  "npi": "5742501781",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Omar Allen",
+  "network_status": "in-network",
+  "npi": "5898229617",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Ben Patel",
+  "network_status": "in-network",
+  "npi": "4760466829",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Frank Clark",
+  "network_status": "out-of-network",
+  "npi": "9611962173",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Rosa Patel",
+  "network_status": "in-network",
+  "npi": "2283748848",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Priya Clark",
+  "network_status": "in-network",
+  "npi": "9849776551",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Uma Okafor",
+  "network_status": "in-network",
+  "npi": "3548916923",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Victor Chen",
+  "network_status": "in-network",
+  "npi": "2812501205",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Zane Lewis",
+  "network_status": "in-network",
+  "npi": "1970500595",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Rosa Davis",
+  "network_status": "in-network",
+  "npi": "9252734329",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Priya Clark",
+  "network_status": "in-network",
+  "npi": "8479410689",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Quinn Allen",
+  "network_status": "in-network",
+  "npi": "2641298999",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Zane Singh",
+  "network_status": "out-of-network",
+  "npi": "5431184204",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Tara Rivera",
+  "network_status": "in-network",
+  "npi": "2985120767",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Grace Smith",
+  "network_status": "in-network",
+  "npi": "1449286032",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Hiro Martin",
+  "network_status": "in-network",
+  "npi": "5776924909",
+  "npi_status": "deactivated",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Priya Chen",
+  "network_status": "in-network",
+  "npi": "6402387933",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Zane Brown",
+  "network_status": "in-network",
+  "npi": "8769229070",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Xavi Kim",
+  "network_status": "out-of-network",
+  "npi": "7896179620",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Xavi Kim",
+  "network_status": "in-network",
+  "npi": "2309076679",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Frank Davis",
+  "network_status": "in-network",
+  "npi": "9507775671",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Ben Smith",
+  "network_status": "in-network",
+  "npi": "6387949657",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Hiro Martin",
+  "network_status": "in-network",
+  "npi": "2923838348",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Sam Young",
+  "network_status": "in-network",
+  "npi": "2305569503",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Jon Allen",
+  "network_status": "in-network",
+  "npi": "6692972402",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Omar Hall",
+  "network_status": "in-network",
+  "npi": "1927637201",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Ines Hall",
+  "network_status": "in-network",
+  "npi": "5175037865",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Noah Chen",
+  "network_status": "in-network",
+  "npi": "1015322302",
+  "npi_status": "deactivated",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Victor Wright",
+  "network_status": "out-of-network",
+  "npi": "7480771980",
+  "npi_status": "deactivated",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Carla Brown",
+  "network_status": "in-network",
+  "npi": "3784293003",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Grace Davis",
+  "network_status": "in-network",
+  "npi": "9364591153",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Sam Lopez",
+  "network_status": "out-of-network",
+  "npi": "7542068508",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Frank Martin",
+  "network_status": "in-network",
+  "npi": "4089521486",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Wen Singh",
+  "network_status": "in-network",
+  "npi": "5303632363",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Kira Nguyen",
+  "network_status": "in-network",
+  "npi": "8094880787",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Ben Wright",
+  "network_status": "in-network",
+  "npi": "3986848265",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Quinn Lopez",
+  "network_status": "out-of-network",
+  "npi": "6218646100",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Victor Patel",
+  "network_status": "in-network",
+  "npi": "6072717435",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Frank Rivera",
+  "network_status": "in-network",
+  "npi": "4233507993",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Jon Chen",
+  "network_status": "in-network",
+  "npi": "2910477258",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Priya Clark",
+  "network_status": "in-network",
+  "npi": "4741693137",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Jon Chen",
+  "network_status": "in-network",
+  "npi": "2415132028",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Frank Martin",
+  "network_status": "in-network",
+  "npi": "8951838605",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Quinn Kim",
+  "network_status": "in-network",
+  "npi": "4327270045",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Kira Garcia",
+  "network_status": "in-network",
+  "npi": "7844321563",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Ines Wright",
+  "network_status": "in-network",
+  "npi": "4210966295",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Ana Brown",
+  "network_status": "out-of-network",
+  "npi": "3571679117",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Uma Kim",
+  "network_status": "in-network",
+  "npi": "4455088318",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Kira Clark",
+  "network_status": "in-network",
+  "npi": "5361008134",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Omar Nguyen",
+  "network_status": "in-network",
+  "npi": "1204598290",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Quinn Davis",
+  "network_status": "out-of-network",
+  "npi": "7934976896",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Sam Nguyen",
+  "network_status": "in-network",
+  "npi": "7797136935",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Priya Okafor",
+  "network_status": "in-network",
+  "npi": "8817903254",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Uma Nguyen",
+  "network_status": "in-network",
+  "npi": "6098078754",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Elena Wright",
+  "network_status": "in-network",
+  "npi": "4116452341",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Ben Chen",
+  "network_status": "in-network",
+  "npi": "1127975328",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Xavi Hall",
+  "network_status": "in-network",
+  "npi": "4367802871",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Carla Clark",
+  "network_status": "in-network",
+  "npi": "8905961875",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Yara Rivera",
+  "network_status": "in-network",
+  "npi": "1454779681",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Omar Rivera",
+  "network_status": "in-network",
+  "npi": "1136952672",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Sam Lopez",
+  "network_status": "in-network",
+  "npi": "1307538235",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Kira Martin",
+  "network_status": "in-network",
+  "npi": "5060553729",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Rosa Clark",
+  "network_status": "in-network",
+  "npi": "3474517919",
+  "npi_status": "deactivated",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Grace Davis",
+  "network_status": "in-network",
+  "npi": "9090734010",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Priya Lewis",
+  "network_status": "in-network",
+  "npi": "9705131602",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Quinn Lewis",
+  "network_status": "in-network",
+  "npi": "3606874840",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Elena Smith",
+  "network_status": "in-network",
+  "npi": "2427949674",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Uma Okafor",
+  "network_status": "in-network",
+  "npi": "1502398419",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Zane Nguyen",
+  "network_status": "out-of-network",
+  "npi": "7485835277",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Carla Lopez",
+  "network_status": "in-network",
+  "npi": "8481043007",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Rosa Martin",
+  "network_status": "in-network",
+  "npi": "6254923892",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Grace Clark",
+  "network_status": "in-network",
+  "npi": "8520038356",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Noah Clark",
+  "network_status": "in-network",
+  "npi": "8025170258",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Rosa Smith",
+  "network_status": "in-network",
+  "npi": "4297980532",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Kira Clark",
+  "network_status": "out-of-network",
+  "npi": "9551617787",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Noah Smith",
+  "network_status": "in-network",
+  "npi": "1946071291",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Tara Patel",
+  "network_status": "in-network",
+  "npi": "4924482845",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Frank Davis",
+  "network_status": "in-network",
+  "npi": "8441153219",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Noah Singh",
+  "network_status": "in-network",
+  "npi": "4338142936",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Uma Martin",
+  "network_status": "in-network",
+  "npi": "2874290259",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Kira Martin",
+  "network_status": "in-network",
+  "npi": "5016152899",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Victor Kim",
+  "network_status": "in-network",
+  "npi": "6754586512",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Luis Lewis",
+  "network_status": "in-network",
+  "npi": "9096394983",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Dev Davis",
+  "network_status": "in-network",
+  "npi": "4582728752",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Hiro Okafor",
+  "network_status": "in-network",
+  "npi": "6070744811",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Grace Smith",
+  "network_status": "in-network",
+  "npi": "7725386867",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Frank Hall",
+  "network_status": "in-network",
+  "npi": "1066738646",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Dev Allen",
+  "network_status": "in-network",
+  "npi": "1634824506",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Sam Patel",
+  "network_status": "in-network",
+  "npi": "5651209640",
+  "npi_status": "deactivated",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Ana Rivera",
+  "network_status": "out-of-network",
+  "npi": "5486082352",
+  "npi_status": "deactivated",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Grace Martin",
+  "network_status": "in-network",
+  "npi": "9953171870",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Maya Hall",
+  "network_status": "in-network",
+  "npi": "6094283440",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Wen Okafor",
+  "network_status": "in-network",
+  "npi": "8838805231",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Zane Johnson",
+  "network_status": "in-network",
+  "npi": "2769858756",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Yara Young",
+  "network_status": "in-network",
+  "npi": "7454140675",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Wen Lewis",
+  "network_status": "in-network",
+  "npi": "5665745274",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Noah Patel",
+  "network_status": "in-network",
+  "npi": "4428680100",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Ana Clark",
+  "network_status": "in-network",
+  "npi": "7160617420",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Dev Smith",
+  "network_status": "in-network",
+  "npi": "9658617292",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Jon Rivera",
+  "network_status": "in-network",
+  "npi": "3745050427",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Zane Lewis",
+  "network_status": "in-network",
+  "npi": "5800188117",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Omar Patel",
+  "network_status": "in-network",
+  "npi": "8024205295",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Ines Singh",
+  "network_status": "in-network",
+  "npi": "1467139808",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Hiro Patel",
+  "network_status": "in-network",
+  "npi": "3861737468",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Frank Kim",
+  "network_status": "in-network",
+  "npi": "3202168795",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Ines Lopez",
+  "network_status": "in-network",
+  "npi": "7215011413",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Zane Allen",
+  "network_status": "in-network",
+  "npi": "8319581814",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Victor Allen",
+  "network_status": "in-network",
+  "npi": "5252719849",
+  "npi_status": "deactivated",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Ana Brown",
+  "network_status": "in-network",
+  "npi": "3276062346",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Noah Garcia",
+  "network_status": "in-network",
+  "npi": "2076848334",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Omar Martin",
+  "network_status": "out-of-network",
+  "npi": "8476407928",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Jon Clark",
+  "network_status": "in-network",
+  "npi": "7088530531",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Rosa Smith",
+  "network_status": "in-network",
+  "npi": "8163932527",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Wen Rivera",
+  "network_status": "out-of-network",
+  "npi": "6282289357",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Carla Clark",
+  "network_status": "in-network",
+  "npi": "1675743904",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Zane Okafor",
+  "network_status": "in-network",
+  "npi": "4530766359",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Rosa Martin",
+  "network_status": "in-network",
+  "npi": "5110176752",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Dev Kim",
+  "network_status": "out-of-network",
+  "npi": "3366470094",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Zane Chen",
+  "network_status": "in-network",
+  "npi": "4100530417",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Luis Garcia",
+  "network_status": "in-network",
+  "npi": "2158887135",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Ines Allen",
+  "network_status": "in-network",
+  "npi": "4985792363",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Maya Johnson",
+  "network_status": "in-network",
+  "npi": "6161927531",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Dev Kim",
+  "network_status": "out-of-network",
+  "npi": "5615054272",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Wen Johnson",
+  "network_status": "in-network",
+  "npi": "6084636151",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Quinn Davis",
+  "network_status": "in-network",
+  "npi": "8810976109",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Ben Brown",
+  "network_status": "in-network",
+  "npi": "7434616257",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Priya Brown",
+  "network_status": "in-network",
+  "npi": "1692583226",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Rosa Brown",
+  "network_status": "in-network",
+  "npi": "3397528647",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Priya Johnson",
+  "network_status": "in-network",
+  "npi": "3590651188",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Quinn Lopez",
+  "network_status": "in-network",
+  "npi": "4479934596",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Hiro Brown",
+  "network_status": "in-network",
+  "npi": "8140138123",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Rosa Davis",
+  "network_status": "out-of-network",
+  "npi": "9291511423",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Ben Lewis",
+  "network_status": "out-of-network",
+  "npi": "1181329990",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Priya Martin",
+  "network_status": "in-network",
+  "npi": "3334198330",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Rosa Clark",
+  "network_status": "in-network",
+  "npi": "3974150963",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Grace Clark",
+  "network_status": "out-of-network",
+  "npi": "5563165443",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Ines Rivera",
+  "network_status": "in-network",
+  "npi": "3268831179",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Quinn Allen",
+  "network_status": "in-network",
+  "npi": "6858832747",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Yara Davis",
+  "network_status": "in-network",
+  "npi": "1428904936",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Noah Lewis",
+  "network_status": "in-network",
+  "npi": "6172738075",
+  "npi_status": "deactivated",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Dev Okafor",
+  "network_status": "out-of-network",
+  "npi": "7758514930",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Tara Hall",
+  "network_status": "in-network",
+  "npi": "5078020794",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Omar Hall",
+  "network_status": "out-of-network",
+  "npi": "4931104671",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Frank Young",
+  "network_status": "in-network",
+  "npi": "1841721875",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Noah Allen",
+  "network_status": "out-of-network",
+  "npi": "5974834892",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ },
+ {
+  "name": "Dr. Frank Lewis",
+  "network_status": "out-of-network",
+  "npi": "6313729918",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Jon Singh",
+  "network_status": "in-network",
+  "npi": "8836308204",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Maya Lewis",
+  "network_status": "in-network",
+  "npi": "4540225081",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Grace Lopez",
+  "network_status": "in-network",
+  "npi": "7364713504",
+  "npi_status": "active",
+  "specialty": "Internal Medicine"
+ },
+ {
+  "name": "Dr. Priya Davis",
+  "network_status": "in-network",
+  "npi": "7284314318",
+  "npi_status": "active",
+  "specialty": "Psychiatry"
+ },
+ {
+  "name": "Dr. Wen Hall",
+  "network_status": "in-network",
+  "npi": "5371261236",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Priya Nguyen",
+  "network_status": "in-network",
+  "npi": "2564121541",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Kira Smith",
+  "network_status": "in-network",
+  "npi": "7827812992",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Ines Allen",
+  "network_status": "out-of-network",
+  "npi": "4801695741",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Ines Rivera",
+  "network_status": "in-network",
+  "npi": "5722477325",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Omar Martin",
+  "network_status": "in-network",
+  "npi": "2188580031",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Grace Patel",
+  "network_status": "in-network",
+  "npi": "9416591490",
+  "npi_status": "active",
+  "specialty": "Neurology"
+ },
+ {
+  "name": "Dr. Dev Lopez",
+  "network_status": "in-network",
+  "npi": "7322872632",
+  "npi_status": "active",
+  "specialty": "Gastroenterology"
+ },
+ {
+  "name": "Dr. Dev Chen",
+  "network_status": "in-network",
+  "npi": "3871958021",
+  "npi_status": "active",
+  "specialty": "Sleep Medicine"
+ },
+ {
+  "name": "Dr. Luis Patel",
+  "network_status": "in-network",
+  "npi": "5866884120",
+  "npi_status": "active",
+  "specialty": "Radiology"
+ },
+ {
+  "name": "Dr. Dev Nguyen",
+  "network_status": "in-network",
+  "npi": "1102216839",
+  "npi_status": "active",
+  "specialty": "Orthopedics"
+ },
+ {
+  "name": "Dr. Zane Brown",
+  "network_status": "in-network",
+  "npi": "9971892648",
+  "npi_status": "active",
+  "specialty": "Pain Management"
+ }
+]

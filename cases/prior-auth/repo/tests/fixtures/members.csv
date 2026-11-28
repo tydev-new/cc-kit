@@ -1,0 +1,3 @@
+member_id,first_name,last_name,dob,plan,status,effective_date,term_date
+M000001,Ana,Rivera,1971-04-09,PPO-GOLD,active,2019-01-01,
+M000002,Ben,Okafor,1960-11-30,HMO-SILVER,terminated,2018-01-01,2025-06-30
