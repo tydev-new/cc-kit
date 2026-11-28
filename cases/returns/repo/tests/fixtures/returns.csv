@@ -1,0 +1,2 @@
+rma_id,order_id,line_id,sku,qty,reason,received_date,refund_amount,wms,condition,notes
+R1,HP-1,HP-1-1,BT-100,1,SIZE,2026-02-10,12000,WMS1,new,

@@ -1,0 +1,301 @@
+sku,name,category,price_usd,final_sale,status
+JK-100,Summit Jacket 1,Jackets,244.99,0,active
+JK-104,Cedar Jacket 2,Jackets,174.00,0,active
+JK-108,Basin Jacket 3,Jackets,308.99,0,active
+JK-112,Cedar Jacket 4,Jackets,119.00,0,active
+JK-116,Alder Jacket 5,Jackets,200.00,0,active
+JK-120,Summit Jacket 6,Jackets,107.00,0,active
+JK-124,Alder Jacket 7,Jackets,108.00,1,active
+JK-128,Harbor Jacket 8,Jackets,175.00,0,active
+JK-132,Summit Jacket 9,Jackets,220.99,0,active
+JK-136,Summit Jacket 10,Jackets,131.00,0,active
+JK-140,Ridge Jacket 11,Jackets,178.99,0,active
+JK-144,Basin Jacket 12,Jackets,289.99,0,active
+JK-148,Ridge Jacket 13,Jackets,92.99,1,active
+JK-152,Summit Jacket 14,Jackets,108.00,0,active
+JK-156,Alder Jacket 15,Jackets,165.99,0,active
+JK-160,Cedar Jacket 16,Jackets,178.99,0,discontinued
+JK-164,Alder Jacket 17,Jackets,247.00,1,active
+JK-168,Harbor Jacket 18,Jackets,253.00,0,active
+JK-172,Cedar Jacket 19,Jackets,126.99,0,active
+JK-176,Ridge Jacket 20,Jackets,247.00,0,active
+JK-180,Ridge Jacket 21,Jackets,269.00,0,active
+JK-184,Basin Jacket 22,Jackets,117.99,0,active
+JK-188,Alder Jacket 23,Jackets,147.00,0,active
+JK-192,Harbor Jacket 24,Jackets,231.00,0,active
+JK-196,Harbor Jacket 25,Jackets,314.99,0,active
+JK-200,Ridge Jacket 26,Jackets,135.00,0,active
+JK-204,Summit Jacket 27,Jackets,250.00,0,active
+JK-208,Cedar Jacket 28,Jackets,281.99,0,active
+JK-212,Basin Jacket 29,Jackets,254.99,0,active
+JK-216,Ridge Jacket 30,Jackets,305.99,0,active
+JK-220,Ridge Jacket 31,Jackets,168.99,0,active
+JK-224,Alder Jacket 32,Jackets,129.00,1,active
+JK-228,Summit Jacket 33,Jackets,206.00,0,active
+JK-232,Harbor Jacket 34,Jackets,108.00,0,active
+JK-236,Summit Jacket 35,Jackets,207.00,0,active
+JK-240,Alder Jacket 36,Jackets,159.99,0,active
+JK-244,Cedar Jacket 37,Jackets,269.00,0,active
+JK-248,Basin Jacket 38,Jackets,298.00,0,discontinued
+JK-252,Ridge Jacket 39,Jackets,179.99,1,active
+JK-256,Summit Jacket 40,Jackets,142.99,0,active
+JK-260,Alder Jacket 41,Jackets,234.99,1,active
+JK-264,Basin Jacket 42,Jackets,134.00,0,discontinued
+JK-268,Harbor Jacket 43,Jackets,235.00,0,active
+JK-272,Harbor Jacket 44,Jackets,211.00,0,active
+JK-276,Summit Jacket 45,Jackets,308.99,0,active
+JK-280,Summit Jacket 46,Jackets,281.00,0,active
+JK-284,Harbor Jacket 47,Jackets,272.99,0,active
+JK-288,Cedar Jacket 48,Jackets,312.99,0,discontinued
+JK-292,Basin Jacket 49,Jackets,262.99,0,active
+JK-296,Basin Jacket 50,Jackets,155.99,0,discontinued
+BT-100,Ridge Boot 1,Boots,136.99,0,active
+BT-104,Summit Boot 2,Boots,163.99,0,active
+BT-108,Cedar Boot 3,Boots,225.99,0,active
+BT-112,Harbor Boot 4,Boots,168.99,0,active
+BT-116,Summit Boot 5,Boots,150.00,1,active
+BT-120,Basin Boot 6,Boots,177.00,1,active
+BT-124,Basin Boot 7,Boots,249.99,0,active
+BT-128,Alder Boot 8,Boots,194.00,0,active
+BT-132,Cedar Boot 9,Boots,150.00,0,active
+BT-136,Alder Boot 10,Boots,82.00,0,active
+BT-140,Basin Boot 11,Boots,157.00,1,active
+BT-144,Cedar Boot 12,Boots,249.00,0,active
+BT-148,Summit Boot 13,Boots,143.99,0,active
+BT-152,Ridge Boot 14,Boots,127.00,0,active
+BT-156,Summit Boot 15,Boots,193.99,0,discontinued
+BT-160,Summit Boot 16,Boots,168.99,0,active
+BT-164,Ridge Boot 17,Boots,222.00,0,active
+BT-168,Cedar Boot 18,Boots,110.99,0,active
+BT-172,Summit Boot 19,Boots,222.99,0,discontinued
+BT-176,Alder Boot 20,Boots,139.00,0,active
+BT-180,Cedar Boot 21,Boots,176.99,0,active
+BT-184,Cedar Boot 22,Boots,199.00,0,active
+BT-188,Alder Boot 23,Boots,231.00,0,active
+BT-192,Cedar Boot 24,Boots,165.00,0,active
+BT-196,Ridge Boot 25,Boots,124.00,0,active
+BT-200,Summit Boot 26,Boots,82.00,0,discontinued
+BT-204,Cedar Boot 27,Boots,128.00,0,active
+BT-208,Ridge Boot 28,Boots,213.00,0,active
+BT-212,Summit Boot 29,Boots,187.99,0,active
+BT-216,Summit Boot 30,Boots,163.00,0,active
+BT-220,Harbor Boot 31,Boots,142.00,0,active
+BT-224,Alder Boot 32,Boots,147.00,0,active
+BT-228,Cedar Boot 33,Boots,140.00,0,active
+BT-232,Ridge Boot 34,Boots,121.99,0,active
+BT-236,Harbor Boot 35,Boots,138.99,0,active
+BT-240,Ridgeline Boot,Boots,189.00,0,active
+BT-244,Ridge Boot 37,Boots,246.00,0,active
+BT-248,Alder Boot 38,Boots,152.99,0,active
+BT-252,Cedar Boot 39,Boots,103.99,0,active
+BT-256,Cedar Boot 40,Boots,108.99,0,active
+BT-260,Ridge Boot 41,Boots,91.00,0,active
+BT-264,Ridge Boot 42,Boots,96.00,0,active
+BT-268,Harbor Boot 43,Boots,183.99,0,active
+BT-272,Harbor Boot 44,Boots,166.00,0,active
+BT-276,Cedar Boot 45,Boots,226.00,0,active
+BT-280,Cedar Boot 46,Boots,92.99,0,active
+BT-284,Harbor Boot 47,Boots,244.00,0,active
+BT-288,Harbor Boot 48,Boots,177.99,0,discontinued
+BT-292,Alder Boot 49,Boots,136.99,0,active
+BT-296,Basin Boot 50,Boots,178.00,0,active
+PK-100,Basin Pack 1,Packs,96.00,0,active
+PK-104,Ridge Pack 2,Packs,119.99,0,active
+PK-108,Summit Pack 3,Packs,126.00,0,active
+PK-112,Cedar Pack 4,Packs,118.99,0,active
+PK-116,Summit Pack 5,Packs,258.00,0,active
+PK-120,Alder Pack 6,Packs,164.99,0,active
+PK-124,Cedar Pack 7,Packs,118.99,0,active
+PK-128,Basin Pack 8,Packs,208.99,0,active
+PK-132,Alder Pack 9,Packs,125.00,0,active
+PK-136,Alder Pack 10,Packs,72.99,0,active
+PK-140,Summit Pack 11,Packs,231.00,1,active
+PK-144,Harbor Pack 12,Packs,95.00,0,active
+PK-148,Alder Pack 13,Packs,121.00,0,active
+PK-152,Harbor Pack 14,Packs,208.00,0,discontinued
+PK-156,Alder Pack 15,Packs,88.99,0,active
+PK-160,Harbor Pack 16,Packs,271.99,0,active
+PK-164,Ridge Pack 17,Packs,173.00,0,active
+PK-168,Cedar Pack 18,Packs,83.99,0,active
+PK-172,Cedar Pack 19,Packs,77.00,0,active
+PK-176,Alder Pack 20,Packs,120.00,0,discontinued
+PK-180,Ridge Pack 21,Packs,269.99,0,active
+PK-184,Alder Pack 22,Packs,170.00,0,active
+PK-188,Alder Pack 23,Packs,236.99,0,active
+PK-192,Basin Pack 24,Packs,81.99,0,active
+PK-196,Ridge Pack 25,Packs,218.99,0,active
+PK-200,Cedar Pack 26,Packs,137.99,0,active
+PK-204,Basin Pack 27,Packs,255.99,0,active
+PK-208,Harbor Pack 28,Packs,252.00,0,active
+PK-212,Harbor Pack 29,Packs,175.00,0,active
+PK-216,Summit Pack 30,Packs,272.99,0,active
+PK-220,Ridge Pack 31,Packs,210.99,0,discontinued
+PK-224,Ridge Pack 32,Packs,125.99,0,active
+PK-228,Cedar Pack 33,Packs,218.00,0,active
+PK-232,Summit Pack 34,Packs,227.00,0,active
+PK-236,Ridge Pack 35,Packs,103.00,0,active
+PK-240,Ridge Pack 36,Packs,75.99,0,active
+PK-244,Ridge Pack 37,Packs,257.99,1,active
+PK-248,Alder Pack 38,Packs,81.00,0,active
+PK-252,Harbor Pack 39,Packs,194.99,0,active
+PK-256,Cedar Pack 40,Packs,109.99,0,active
+PK-260,Cedar Pack 41,Packs,118.99,0,active
+PK-264,Basin Pack 42,Packs,157.99,0,active
+PK-268,Alder Pack 43,Packs,172.00,1,active
+PK-272,Summit Pack 44,Packs,88.00,0,active
+PK-276,Basin Pack 45,Packs,223.99,0,active
+PK-280,Basin Pack 46,Packs,275.99,0,active
+PK-284,Harbor Pack 47,Packs,114.99,0,active
+PK-288,Alder Pack 48,Packs,230.99,0,active
+PK-292,Alder Pack 49,Packs,186.00,0,active
+PK-296,Summit Pack 50,Packs,199.99,0,active
+TN-100,Alder Tent 1,Tents,369.00,0,active
+TN-104,Summit Tent 2,Tents,501.99,0,active
+TN-108,Alder Tent 3,Tents,308.99,0,active
+TN-112,Alder Tent 4,Tents,444.99,0,active
+TN-116,Summit Tent 5,Tents,591.00,1,active
+TN-120,Summit Tent 6,Tents,188.99,0,active
+TN-124,Harbor Tent 7,Tents,560.00,0,active
+TN-128,Harbor Tent 8,Tents,159.00,0,active
+TN-132,Alder Tent 9,Tents,570.99,0,active
+TN-136,Harbor Tent 10,Tents,222.99,0,active
+TN-140,Ridge Tent 11,Tents,491.00,0,active
+TN-144,Ridge Tent 12,Tents,242.00,0,active
+TN-148,Cedar Tent 13,Tents,284.99,0,active
+TN-152,Cedar Tent 14,Tents,497.99,0,active
+TN-156,Alder Tent 15,Tents,379.99,0,active
+TN-160,Basin Tent 16,Tents,331.99,0,active
+TN-164,Harbor Tent 17,Tents,380.99,0,active
+TN-168,Cedar Tent 18,Tents,485.99,0,active
+TN-172,Cedar Tent 19,Tents,617.99,0,active
+TN-176,Ridge Tent 20,Tents,359.99,0,active
+TN-180,Ridge Tent 21,Tents,225.99,0,active
+TN-184,Summit Tent 22,Tents,471.99,1,active
+TN-188,Alder Tent 23,Tents,172.00,1,active
+TN-192,Cedar Tent 24,Tents,336.99,0,active
+TN-196,Alder Tent 25,Tents,459.99,0,active
+TN-200,Ridge Tent 26,Tents,578.99,0,active
+TN-204,Ridge Tent 27,Tents,513.99,0,active
+TN-208,Summit Tent 28,Tents,487.99,0,active
+TN-212,Alder Tent 29,Tents,229.00,0,active
+TN-216,Summit Tent 30,Tents,284.00,0,active
+TN-220,Alder Tent 31,Tents,529.99,0,active
+TN-224,Basin Tent 32,Tents,427.99,0,active
+TN-228,Harbor Tent 33,Tents,328.99,0,active
+TN-232,Ridge Tent 34,Tents,515.00,0,discontinued
+TN-236,Summit Tent 35,Tents,273.99,0,active
+TN-240,Ridge Tent 36,Tents,268.99,0,active
+TN-244,Ridge Tent 37,Tents,606.00,0,active
+TN-248,Cedar Tent 38,Tents,521.00,1,active
+TN-252,Summit Tent 39,Tents,239.99,0,active
+TN-256,Cedar Tent 40,Tents,495.00,0,active
+TN-260,Basin Tent 41,Tents,545.00,0,discontinued
+TN-264,Alder Tent 42,Tents,446.99,0,active
+TN-268,Cedar Tent 43,Tents,468.99,0,active
+TN-272,Basin Tent 44,Tents,563.00,0,active
+TN-276,Cedar Tent 45,Tents,207.00,0,active
+TN-280,Summit Tent 46,Tents,212.99,0,active
+TN-284,Alder Tent 47,Tents,269.00,0,active
+TN-288,Summit Tent 48,Tents,527.00,0,active
+TN-292,Harbor Tent 49,Tents,400.00,0,active
+TN-296,Ridge Tent 50,Tents,398.99,0,active
+BL-100,Harbor Base layer 1,Base layers,39.99,0,active
+BL-104,Alder Base layer 2,Base layers,82.99,0,active
+BL-108,Ridge Base layer 3,Base layers,68.99,0,active
+BL-112,Summit Base layer 4,Base layers,72.00,0,discontinued
+BL-116,Summit Base layer 5,Base layers,52.00,1,active
+BL-120,Summit Base layer 6,Base layers,75.00,0,active
+BL-124,Summit Base layer 7,Base layers,49.00,0,active
+BL-128,Basin Base layer 8,Base layers,56.99,0,active
+BL-132,Alder Base layer 9,Base layers,41.99,0,discontinued
+BL-136,Alder Base layer 10,Base layers,93.99,0,active
+BL-140,Cedar Base layer 11,Base layers,31.99,1,active
+BL-144,Cedar Base layer 12,Base layers,60.00,0,active
+BL-148,Alder Base layer 13,Base layers,51.00,0,active
+BL-152,Harbor Base layer 14,Base layers,70.99,0,active
+BL-156,Basin Base layer 15,Base layers,84.99,0,active
+BL-160,Harbor Base layer 16,Base layers,34.00,0,active
+BL-164,Basin Base layer 17,Base layers,90.99,0,active
+BL-168,Harbor Base layer 18,Base layers,76.99,1,active
+BL-172,Harbor Base layer 19,Base layers,65.99,0,active
+BL-176,Cedar Base layer 20,Base layers,87.99,0,active
+BL-180,Ridge Base layer 21,Base layers,30.99,1,active
+BL-184,Basin Base layer 22,Base layers,71.00,0,active
+BL-188,Ridge Base layer 23,Base layers,75.00,0,active
+BL-192,Ridge Base layer 24,Base layers,66.99,1,active
+BL-196,Ridge Base layer 25,Base layers,36.00,0,active
+BL-200,Basin Base layer 26,Base layers,67.00,0,active
+BL-204,Harbor Base layer 27,Base layers,60.00,0,active
+BL-208,Harbor Base layer 28,Base layers,44.99,0,active
+BL-212,Alder Base layer 29,Base layers,33.00,0,active
+BL-216,Basin Base layer 30,Base layers,76.00,0,active
+BL-220,Harbor Base layer 31,Base layers,86.00,0,active
+BL-224,Cedar Base layer 32,Base layers,70.99,0,active
+BL-228,Summit Base layer 33,Base layers,32.00,0,active
+BL-232,Harbor Base layer 34,Base layers,72.00,0,active
+BL-236,Harbor Base layer 35,Base layers,92.00,0,active
+BL-240,Ridge Base layer 36,Base layers,94.99,0,active
+BL-244,Ridge Base layer 37,Base layers,51.99,0,active
+BL-248,Cedar Base layer 38,Base layers,39.00,0,active
+BL-252,Ridge Base layer 39,Base layers,45.99,0,active
+BL-256,Basin Base layer 40,Base layers,88.99,0,active
+BL-260,Alder Base layer 41,Base layers,40.99,0,active
+BL-264,Alder Base layer 42,Base layers,56.99,0,active
+BL-268,Ridge Base layer 43,Base layers,67.99,0,active
+BL-272,Ridge Base layer 44,Base layers,51.00,0,active
+BL-276,Alder Base layer 45,Base layers,65.99,0,active
+BL-280,Cedar Base layer 46,Base layers,48.00,1,active
+BL-284,Harbor Base layer 47,Base layers,68.00,0,active
+BL-288,Alder Base layer 48,Base layers,42.99,0,discontinued
+BL-292,Ridge Base layer 49,Base layers,85.99,0,active
+BL-296,Ridge Base layer 50,Base layers,90.99,0,active
+AC-100,Harbor Accessorie 1,Accessories,29.00,0,active
+AC-104,Summit Accessorie 2,Accessories,34.99,0,active
+AC-108,Ridge Accessorie 3,Accessories,50.99,0,active
+AC-112,Harbor Accessorie 4,Accessories,14.99,0,active
+AC-116,Cedar Accessorie 5,Accessories,9.00,0,active
+AC-120,Harbor Accessorie 6,Accessories,52.00,0,active
+AC-124,Alder Accessorie 7,Accessories,52.99,0,active
+AC-128,Basin Accessorie 8,Accessories,18.00,0,active
+AC-132,Alder Accessorie 9,Accessories,26.00,0,active
+AC-136,Alder Accessorie 10,Accessories,43.00,0,active
+AC-140,Summit Accessorie 11,Accessories,11.00,1,discontinued
+AC-144,Harbor Accessorie 12,Accessories,50.99,0,active
+AC-148,Ridge Accessorie 13,Accessories,16.99,0,active
+AC-152,Harbor Accessorie 14,Accessories,10.99,0,active
+AC-156,Basin Accessorie 15,Accessories,54.99,0,active
+AC-160,Alder Accessorie 16,Accessories,12.99,0,active
+AC-164,Summit Accessorie 17,Accessories,24.99,0,active
+AC-168,Ridge Accessorie 18,Accessories,14.00,0,active
+AC-172,Alder Accessorie 19,Accessories,45.99,1,active
+AC-176,Summit Accessorie 20,Accessories,32.00,0,discontinued
+AC-180,Ridge Accessorie 21,Accessories,9.00,0,active
+AC-184,Harbor Accessorie 22,Accessories,20.00,0,active
+AC-188,Basin Accessorie 23,Accessories,12.99,0,active
+AC-192,Ridge Accessorie 24,Accessories,16.00,0,active
+AC-196,Ridge Accessorie 25,Accessories,34.99,0,active
+AC-200,Harbor Accessorie 26,Accessories,33.99,0,discontinued
+AC-204,Summit Accessorie 27,Accessories,49.99,0,active
+AC-208,Summit Accessorie 28,Accessories,47.99,0,active
+AC-212,Alder Accessorie 29,Accessories,12.00,0,active
+AC-216,Basin Accessorie 30,Accessories,47.99,0,active
+AC-220,Alder Accessorie 31,Accessories,40.99,0,active
+AC-224,Basin Accessorie 32,Accessories,47.00,0,active
+AC-228,Cedar Accessorie 33,Accessories,38.99,0,active
+AC-232,Cedar Accessorie 34,Accessories,52.99,0,active
+AC-236,Harbor Accessorie 35,Accessories,34.00,0,active
+AC-240,Basin Accessorie 36,Accessories,30.00,0,active
+AC-244,Summit Accessorie 37,Accessories,34.00,0,active
+AC-248,Ridge Accessorie 38,Accessories,37.00,0,active
+AC-252,Summit Accessorie 39,Accessories,23.99,0,active
+AC-256,Basin Accessorie 40,Accessories,11.99,0,active
+AC-260,Alder Accessorie 41,Accessories,22.00,0,active
+AC-264,Ridge Accessorie 42,Accessories,39.99,0,active
+AC-268,Harbor Accessorie 43,Accessories,23.99,0,active
+AC-272,Cedar Accessorie 44,Accessories,45.99,0,active
+AC-276,Basin Accessorie 45,Accessories,21.99,0,active
+AC-280,Summit Accessorie 46,Accessories,49.00,0,active
+AC-284,Ridge Accessorie 47,Accessories,45.00,0,active
+AC-288,Harbor Accessorie 48,Accessories,45.00,0,active
+AC-292,Alder Accessorie 49,Accessories,47.00,0,active
+AC-296,Summit Accessorie 50,Accessories,16.99,0,active

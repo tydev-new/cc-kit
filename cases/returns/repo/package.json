@@ -1,0 +1,12 @@
+{
+  "name": "harbor-returns",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Returns desk tooling for Harbor & Pine Outfitters",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "report": "node --experimental-strip-types src/cli.ts report",
+    "check": "node --experimental-strip-types src/cli.ts check"
+  }
+}

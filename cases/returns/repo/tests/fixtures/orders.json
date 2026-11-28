@@ -1,0 +1,1 @@
+[{"order_id": "HP-1", "customer_id": "C1", "email": "a@example.com", "placed_at": "2026-02-01T12:00:00Z", "currency": "USD", "discount_code": null, "discount_cents": 0, "lines": [{"line_id": "HP-1-1", "sku": "BT-100", "qty": 2, "unit_price_cents": 12000}], "total_cents": 24000, "status": "delivered"}]
