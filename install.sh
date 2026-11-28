@@ -34,8 +34,10 @@ for d in "$src"/skills/*/; do
   install_file "$d/SKILL.md" "$dest/skills/$name/SKILL.md"
 done
 
-# Off-VM guard: merge the deny rules in settings.json into the user's settings.json.
-# Needs python3. The rule syntax (Bash(cmd:*)) is an assumption: check it on the VM's Claude Code version.
+# Guards: merge the deny rules in settings.json into the user's settings.json.
+#   Bash(cmd:*) rules: nothing leaves the VM. Edit/Write(records/**) etc.: the main records write lock.
+# Needs python3. Existing rules are kept, and only missing ones are added. The rule syntax is an assumption:
+# check it on the VM's Claude Code version (/permissions lists the active rules).
 if command -v python3 >/dev/null 2>&1; then
   target="$dest/settings.json"
   python3 - "$src/settings.json" "$target" <<'PY'
@@ -59,4 +61,5 @@ else
   echo "python3 not found: skipped the deny rules. Add the ones in $src/settings.json to $dest/settings.json by hand."
 fi
 
+echo "Next: after the mapper has run, in the project root: bash $src/lock-records.sh   (chmod backup for Bash writes; --unlock undoes it)"
 echo "Done. Start claude (or restart it), run /memory to confirm CLAUDE.md loaded, ask 'what subagents and skills do you have?' (expect codebase-mapper, qa-tester and inspect-records), then type / to see /explain and /question."

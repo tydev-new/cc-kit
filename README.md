@@ -25,11 +25,22 @@ The interview rules say nothing leaves the VM and the VM's own Claude Code must 
 | `skills/inspect-records/SKILL.md` | Skill Claude loads on its own when exploring data files: shape, quality, links to the code, sensitive fields. Read-only, with find, head, wc and python3 fallbacks when fd, mlr or jq are missing. |
 | `commands/question.md` | `/question <task text>`: read-only goal and definition of done, hidden requirements, 3 to 5 questions for the interviewer, out of scope, a first slice. One screen. |
 | `commands/explain.md` | `/explain` starts from the diff, then reads `NOTES.md` (including the Map), and drafts the talk outline with "why this was the best thing to build" and the hardest questions. Output stays on the VM. |
-| `settings.json` | Deny rules for `git push`, `scp`, `rsync` and `sftp`, merged into `~/.claude/settings.json` by `install.sh`. The rule syntax needs checking on the VM's Claude Code version. |
+| `settings.json` | Deny rules, merged into `~/.claude/settings.json` by `install.sh`. Two groups: `git push`, `scp`, `rsync` and `sftp` (nothing leaves the VM), and `Edit`/`Write` on `records/**`, `data/**` and `extracted/**` (the main records lock). The rule syntax needs checking on the VM's Claude Code version. |
+| `lock-records.sh` | Backup records lock: `chmod -R a-w` on `records/`, `data/` and `extracted/` (whichever exist), a warning if you don't own the files, and `--unlock` to undo. Catches Bash writes the Edit/Write rules can't see. Doesn't stop root. |
 | `preflight.sh` | Read-only check of tools, versions, sudo, pytest, and the repo layout. |
 | `vm-setup.sh` | Installs tmux, ripgrep and jq (needs sudo) and writes a tmux config with mouse mode. |
-| `install.sh` | Copies the Claude Code config into `~/.claude/`, backing up anything it would replace, and merges the deny rules. |
-| `bootstrap-paste.sh` | Generated, self-contained copy of the config for when the kit cannot be cloned. Regenerate it if the config files change. |
+| `install.sh` | Copies the Claude Code config into `~/.claude/`, backing up anything it would replace, and merges the deny rules (existing rules are kept). |
+| `bootstrap-paste.sh` | Generated, self-contained copy of the config for when the kit cannot be cloned (it also writes `lock-records.sh` to `~/.claude/`). Regenerate with `bash tools/gen-bootstrap.sh` if any config file changes. |
+| `tools/gen-bootstrap.sh` | Rebuilds `bootstrap-paste.sh` from the kit files. |
+| `cases/` | Practice cases that simulate the Ode live build: a small company repo, messy records and a customer brief. Start at `cases/README.md`. |
+
+## Protecting the records (two layers)
+
+1. **Main layer: `settings.json` deny rules.** `Edit(records/**)` and `Write(records/**)` (and the same for `data/` and `extracted/`) stop Claude's file tools from changing the data. Paths are relative to where you start `claude`, so start it in the project root. These rules are installed with `install.sh`.
+2. **Backup layer: `lock-records.sh`.** Run `bash ~/cc-kit/lock-records.sh` in the project root after the mapper has run. It makes the folders read-only with chmod, which also stops writes done through Bash (`sed -i`, `>`, a script). It warns if you don't own the files and doesn't stop root. `--unlock` undoes it. Write scratch output to `/tmp`.
+3. **Third layer: the CLAUDE.md rule.** Guidance only.
+
+Check on the VM before relying on them: the path-pattern syntax depends on the Claude Code version. Run `/permissions` to see the active deny rules, then ask Claude to edit a file under `records/` and confirm it is refused. If the patterns don't match, the chmod layer still holds.
 
 Everything installs to `~/.claude/` (user level), not the project's `.claude/`, so it stays out of the project repo and loads alongside any `CLAUDE.md` the project already has. Clone this kit into your home folder, never inside the project.
 
@@ -40,6 +51,7 @@ In Claude Code:
 - `/memory` lists `~/.claude/CLAUDE.md`.
 - Ask "what subagents and skills do you have?" It should list `codebase-mapper`, `qa-tester` and `inspect-records`.
 - Typing `/` shows `/explain` and `/question`.
+- `/permissions` lists the deny rules, including `Edit(records/**)`.
 
 ## tmux with the mouse
 

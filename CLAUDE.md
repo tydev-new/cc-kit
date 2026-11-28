@@ -10,6 +10,8 @@ Context: I'm working in an unfamiliar company codebase with extracted records, o
 
 ## Records
 - IMPORTANT: Never modify, move, or delete anything under the records folder. If the data is bad, flag it with one concrete example. Do not fix it.
+- This is enforced in two layers. Edit and Write on records/, data/ and extracted/ are denied in settings.json. `lock-records.sh` makes the folder read-only with chmod, to catch writes through Bash. If a write is blocked, don't look for another way in. Flag it and tell me.
+- Write scratch output (converted files, samples, temp databases) to /tmp, not the records folder.
 
 ## Verifying
 - IMPORTANT: Never say "done" or "works" without the exact command and its output, plus the test that covers the change. Before running on real records, state a one-line prediction of the result. If something can't be run here, say exactly what is unverified.
