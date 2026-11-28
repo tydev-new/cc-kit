@@ -1,0 +1,602 @@
+[
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M001",
+  "name": "Blue Heron Coffee 1",
+  "opened_at": "2025-12-16",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M002",
+  "name": "Cobalt Bikes 2",
+  "opened_at": "2025-01-25",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M003",
+  "name": "Dune Yoga 3",
+  "opened_at": "2025-04-25",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M004",
+  "name": "Elm Street Books 4",
+  "opened_at": "2025-05-05",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 1,
+  "merchant_id": "M005",
+  "name": "Test Merchant 5",
+  "opened_at": "2025-06-14",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M006",
+  "name": "Granite Gear 6",
+  "opened_at": "2025-07-01",
+  "status": "active"
+ },
+ {
+  "closed_at": "2026-02-19",
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M007",
+  "name": "Harbor Seafood 7",
+  "opened_at": "2025-11-20",
+  "status": "closed"
+ },
+ {
+  "closed_at": null,
+  "country": "CA",
+  "currency": "CAD",
+  "is_test": 0,
+  "merchant_id": "M008",
+  "name": "Iris Florals 8",
+  "opened_at": "2025-07-18",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M009",
+  "name": "Juniper Home 9",
+  "opened_at": "2025-02-05",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M010",
+  "name": "Kite Kitchen 10",
+  "opened_at": "2025-09-03",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "DE",
+  "currency": "EUR",
+  "is_test": 0,
+  "merchant_id": "M011",
+  "name": "Lumen Lamps 11",
+  "opened_at": "2025-04-24",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M012",
+  "name": "Maple Pet Supply 12",
+  "opened_at": "2025-07-06",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M013",
+  "name": "Nimbus Cloud Tea 13",
+  "opened_at": "2025-11-24",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "JP",
+  "currency": "JPY",
+  "is_test": 0,
+  "merchant_id": "M014",
+  "name": "Orchard Fruit Co 14",
+  "opened_at": "2025-11-27",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M015",
+  "name": "Pine Peak Skis 15",
+  "opened_at": "2025-06-16",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "CA",
+  "currency": "CAD",
+  "is_test": 0,
+  "merchant_id": "M016",
+  "name": "Quill Stationery 16",
+  "opened_at": "2025-09-10",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M017",
+  "name": "Raven Records 17",
+  "opened_at": "2025-07-17",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M018",
+  "name": "Sage Skincare 18",
+  "opened_at": "2025-01-02",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 1,
+  "merchant_id": "M019",
+  "name": "Test Merchant 19",
+  "opened_at": "2025-04-16",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M020",
+  "name": "Acme Outdoors 20",
+  "opened_at": "2025-09-22",
+  "status": "active"
+ },
+ {
+  "closed_at": "2026-01-06",
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M021",
+  "name": "Blue Heron Coffee 21",
+  "opened_at": "2025-03-02",
+  "status": "closed"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M022",
+  "name": "Cobalt Bikes 22",
+  "opened_at": "2025-05-02",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "DE",
+  "currency": "EUR",
+  "is_test": 0,
+  "merchant_id": "M023",
+  "name": "Dune Yoga 23",
+  "opened_at": "2025-02-24",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "CA",
+  "currency": "CAD",
+  "is_test": 0,
+  "merchant_id": "M024",
+  "name": "Elm Street Books 24",
+  "opened_at": "2025-01-09",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M025",
+  "name": "Fable Toys 25",
+  "opened_at": "2025-07-25",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M026",
+  "name": "Granite Gear 26",
+  "opened_at": "2025-11-16",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M027",
+  "name": "Harbor Seafood 27",
+  "opened_at": "2025-01-11",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M028",
+  "name": "Iris Florals 28",
+  "opened_at": "2025-07-27",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "JP",
+  "currency": "JPY",
+  "is_test": 0,
+  "merchant_id": "M029",
+  "name": "Juniper Home 29",
+  "opened_at": "2025-09-05",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M030",
+  "name": "Kite Kitchen 30",
+  "opened_at": "2025-08-24",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M031",
+  "name": "Lumen Lamps 31",
+  "opened_at": "2025-07-15",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "CA",
+  "currency": "CAD",
+  "is_test": 0,
+  "merchant_id": "M032",
+  "name": "Maple Pet Supply 32",
+  "opened_at": "2025-03-07",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 1,
+  "merchant_id": "M033",
+  "name": "Test Merchant 33",
+  "opened_at": "2025-09-05",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M034",
+  "name": "Orchard Fruit Co 34",
+  "opened_at": "2025-11-03",
+  "status": "active"
+ },
+ {
+  "closed_at": "2026-02-13",
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M035",
+  "name": "Pine Peak Skis 35",
+  "opened_at": "2025-11-01",
+  "status": "closed"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M036",
+  "name": "Quill Stationery 36",
+  "opened_at": "2025-01-17",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "DE",
+  "currency": "EUR",
+  "is_test": 0,
+  "merchant_id": "M037",
+  "name": "Raven Records 37",
+  "opened_at": "2025-01-13",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M038",
+  "name": "Sage Skincare 38",
+  "opened_at": "2025-10-20",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M039",
+  "name": "Tidal Surf Shop 39",
+  "opened_at": "2025-10-16",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "CA",
+  "currency": "CAD",
+  "is_test": 0,
+  "merchant_id": "M040",
+  "name": "Acme Outdoors 40",
+  "opened_at": "2025-03-23",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M041",
+  "name": "Blue Heron Coffee 41",
+  "opened_at": "2025-01-26",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M042",
+  "name": "Cobalt Bikes 42",
+  "opened_at": "2025-01-13",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M043",
+  "name": "Dune Yoga 43",
+  "opened_at": "2025-02-03",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "JP",
+  "currency": "JPY",
+  "is_test": 0,
+  "merchant_id": "M044",
+  "name": "Elm Street Books 44",
+  "opened_at": "2025-08-02",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M045",
+  "name": "Fable Toys 45",
+  "opened_at": "2025-06-20",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M046",
+  "name": "Granite Gear 46",
+  "opened_at": "2025-03-12",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 1,
+  "merchant_id": "M047",
+  "name": "Test Merchant 47",
+  "opened_at": "2025-05-08",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "CA",
+  "currency": "CAD",
+  "is_test": 0,
+  "merchant_id": "M048",
+  "name": "Iris Florals 48",
+  "opened_at": "2025-10-16",
+  "status": "active"
+ },
+ {
+  "closed_at": "2026-02-20",
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M049",
+  "name": "Juniper Home 49",
+  "opened_at": "2025-12-21",
+  "status": "closed"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M050",
+  "name": "Kite Kitchen 50",
+  "opened_at": "2025-05-19",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M051",
+  "name": "Lumen Lamps 51",
+  "opened_at": "2025-08-11",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "DE",
+  "currency": "EUR",
+  "is_test": 0,
+  "merchant_id": "M052",
+  "name": "Maple Pet Supply 52",
+  "opened_at": "2025-01-05",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M053",
+  "name": "Nimbus Cloud Tea 53",
+  "opened_at": "2025-08-05",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M054",
+  "name": "Orchard Fruit Co 54",
+  "opened_at": "2025-04-27",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M055",
+  "name": "Pine Peak Skis 55",
+  "opened_at": "2025-06-02",
+  "status": "active"
+ },
+ {
+  "closed_at": "2026-02-08",
+  "country": "CA",
+  "currency": "CAD",
+  "is_test": 0,
+  "merchant_id": "M056",
+  "name": "Quill Stationery 56",
+  "opened_at": "2025-05-16",
+  "status": "closed"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M057",
+  "name": "Raven Records 57",
+  "opened_at": "2025-06-24",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "JP",
+  "currency": "JPY",
+  "is_test": 0,
+  "merchant_id": "M058",
+  "name": "Sage Skincare 58",
+  "opened_at": "2025-11-11",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 0,
+  "merchant_id": "M059",
+  "name": "Tidal Surf Shop 59",
+  "opened_at": "2025-01-23",
+  "status": "active"
+ },
+ {
+  "closed_at": null,
+  "country": "US",
+  "currency": "USD",
+  "is_test": 1,
+  "merchant_id": "M060",
+  "name": "Test Merchant 60",
+  "opened_at": "2025-02-26",
+  "status": "active"
+ }
+]
