@@ -1,29 +1,28 @@
 ---
 name: build-slice
-description: Implement only the approved plan and verify it with the agreed checks. Use after the plan is approved.
+description: Implement only the approved plan and verify it with the agreed checks, committing after the first passing check and at the end.
 argument-hint: [optional plan note]
 disable-model-invocation: true
 ---
 
-Implement only the approved plan. If a plan file or verification section is in this conversation or at $ARGUMENTS, follow that. Do not add features, do not expand scope, and do not make unrelated cleanups or refactors. Do not edit extracted records or sample data unless the approved plan says to. If you believe the plan must change, stop and ask before changing it.
+Implement only the approved plan. If a plan file or verification section is in this conversation or at $ARGUMENTS, follow that. Do not add features, expand scope, or make unrelated cleanups or refactors. Do not edit extracted records or sample data unless the plan says to. If the plan must change, stop and ask first.
 
-Use the agreed verification section as the definition of done.
+The agreed verification section is the definition of done.
 
-First, write a complete check-to-case mapping to notes/verify-results.md, before adding tests or feature code:
-- Each agreed check, the exact test or command that will cover it, the input, and the expected result
+First, write a short test map (which test proves each check) to notes/verify-results.md, before any tests or feature code:
+- Each agreed check: the exact test or command, the input, and the expected result
 - The existing tests you will run as a baseline
-- Any extra tests you are tempted to add. Do not add them unless they are required to cover an agreed check. If a check has no covering test or command, say so and stop.
+If a check has no covering test or command, say so and stop. Do not add tests beyond the agreed checks.
 
-Do not wait for approval of this mapping. After it is written, continue immediately:
+Do not wait for approval of the mapping. Continue immediately:
+1. Run the baseline tests named in the plan and record the results. Record tests that already fail; do not fix them unless they block this slice.
+2. Write the new checks from the mapping before the feature works. Where there is a test framework, add tests that fail now. Otherwise use the agreed command and expected output. Do not change a check just to make it pass.
+3. Implement the slice.
+4. As soon as the first agreed check passes, commit only the files you changed, with a message that names this slice. If this commit also includes tests for later checks, and those tests still fail, say so in the commit message.
+5. Finish the slice until all agreed checks pass, then re-run the baseline tests and all checks.
+6. Update notes/verify-results.md with evidence for each check: the test or command, the result, and whether it really covers the check. Note any check still not covered. If something fails, say what failed and stop after one short retry. Do not weaken tests or skip checks.
+7. Commit again with a message that names this slice. Then add a short Next note at the end of notes/verify-results.md: the build is done, and the user should follow the interview runbook. Do not run /diff or /code-review yourself.
 
-1. Run the existing tests named in the plan first and record the baseline. If any of those tests already fail, record the failures. Do not fix unrelated failures unless they block this slice.
-2. Add or run the new tests from that mapping. They should fail if the behavior is not there yet. Write these tests from the mapping, not after the feature already works. Do not change those checks just to make them pass.
-3. Implement the thin slice until those same cases pass.
-4. Re-run the existing tests and the new checks.
-5. Update notes/verify-results.md with evidence for each agreed check: the test or command used, the result, and whether it actually covers that check. Call out extras that ran and any check that is still not covered. If something fails, say what failed and stop after a short retry. Do not weaken tests, skip checks, or invent new requirements.
-6. When the agreed checks pass, make a commit with a message that matches this slice. Then add a short Next note at the end of notes/verify-results.md: the build is done, and the user should follow the interview runbook for whether to review and then run /explain. Do not run /diff or /code-review yourself.
-
-If the user says the mapping is wrong, stop, fix the mapping, and only redo the affected tests and code.
-
+If the user says the mapping is wrong, stop, fix the mapping, and redo only the affected tests and code.
 Cite file paths for the changes. Do not invent files, types, or fields.
 Stop when the verification section is met and the Next note is written, or when you are blocked.

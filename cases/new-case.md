@@ -22,4 +22,4 @@ What every case will have, so you know what to expect:
 - `RUBRIC.md`: criteria for judgement, design and ownership, and a checklist for the last 10 minutes. No solution.
 - No solution code, no real people or health data.
 
-Ideas that fit Ode's domains: medical coding (ICD and CPT audit), claims denials and appeals, prior authorization, lending or card disputes, fraud alerts, insurance claims, retail pricing and promotions, inventory and replenishment, subscriptions and churn.
+Ideas that fit these domains: medical coding (ICD and CPT audit), claims denials and appeals, prior authorization, lending or card disputes, fraud alerts, insurance claims, retail pricing and promotions, inventory and replenishment, subscriptions and churn.

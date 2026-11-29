@@ -1,64 +1,81 @@
 # Interview runbook
 
-Our practice plan for the hour, not Ode's official schedule. The pre-read is one hour: a significant feature in about 40 minutes, then the final 10 minutes to explain. Most of the score is the explanation. You own the clock, the slice, and when to stop.
+Your checklist for the hour. Keep this on your computer. The stage docs have the command text to install.
 
-Use this as a checklist during the interview. Slide the minute marks if the intro runs long, but still stop coding with about four minutes before you have to talk. The stage docs still hold the command details.
+A slice is the one feature you will actually build and demo.
 
-## Setup (before 0, or 0 to 2 if needed)
+Timeline: 0-2 setup | 2-6 overview and pick | 6-8 slice map | 8-10 questions | 10-18 plan | 18-35 build | 35-40 explain and demo | 40-50 talk
 
-- [ ] tmux, two panes, start Claude
-- Don't spend long here
+Always stop coding at least 5 minutes before you have to talk.
+
+## Setup (before 0, or 0 to 2)
+
+- [ ] tmux, two panes. Start Claude in the repo folder
+- [ ] bash ~/cc-kit/vm-setup.sh
+  If the repo is not on the VM, use the paste bootstrap, then the same setup.
+- [ ] bash ~/cc-kit/preflight.sh
+- [ ] echo notes/ >> .git/info/exclude
+  If there is no .git folder, git init and make a baseline commit first.
+- [ ] git rev-parse --short HEAD
+- [ ] claude --version
+  Shift+Tab should show auto mode. If not, use accept-edits.
+  Type / and confirm the kit commands and /code-review are listed. If /code-review is missing, skip review later.
 
 ## Explore (0 to 10)
 
-- [ ] Stay out of plan mode, so notes files can be written
-- [ ] `/explore-overview`
-- [ ] In the other pane, look at the records yourself (`head`, `less -N`, or a quick count). Note bad or surprising cases
-- [ ] Once the overview names the test command, start a baseline run in the other pane. If the suite looks heavy, wait until `/explore-slice` has named the tests that already touch this slice, then run only those. Do not have the Explore commands run the full suite themselves
-- [ ] `/explore-slice`
-- [ ] Confirm the constraints-and-resources list in `notes/project-overview.md` with the interviewer. Ask only whether you missed a hard constraint, not for them to list everything
-- [ ] Once you have the records path, lock it with `bash ~/cc-kit/lock-records.sh <path>`. If the records are a database file, copy them to `/tmp` instead of locking in place
-- [ ] Ask the interviewer the feature questions in `notes/feature-map.md`. Paste answers and update the notes only if the slice, files, I/O, or a hard constraint changes. Keep this Q&A to a minute or two
-- Leave by minute 10 even if the map is still thin
+Stay out of plan mode.
 
-## Design (10 to 20)
+- [ ] /explore-overview <the customer request>
+- [ ] Look at the records in the other pane. Note anything bad or surprising.
+- [ ] Optional: chmod -R a-w <path>
+  To undo: chmod -R u+w <path>
+  Skip a database file; copy that to /tmp instead.
+- [ ] Pick the slice about 2 minutes after the overview lands, no later than minute 7. Say: I'm building X because Y, not Z. Any hard constraint I've missed?
+- [ ] /explore-slice <the slice>
+- [ ] Start a baseline in the other pane once you have the test command. If the suite is heavy, run only the tests /explore-slice names.
+- [8] Ask at most 4 questions from notes/feature-map.md (feature details only).
+- [ ] Paste an answer only if it changes the slice, files, I/O, or a constraint. No answer: say your assumption. If an answer kills the slice, switch to the runner-up.
 
-- [ ] Enter plan mode. Open the plan under `~/.claude/plans/` in the other pane
-- [ ] If the baseline is not already running, start it now and let Design continue. Do not wait for a long suite to finish before you leave Design
-- [ ] `/design-alts`. It should start from the confirmed constraints-and-resources list. Ask only remaining questions that would still change the choice. If the answers change the pick, run `/design-decide`; otherwise skip it and go to `/design-plan`
-- [ ] `/design-plan` for the chosen approach. At the top it should say, in this order: it covers the feature, it respects the confirmed constraints, and it is the simplest option. It should also use the exact test command and slice-related tests from Explore, and treat already-failing baseline tests as known, not as work for this slice, unless they block you or the interviewer wants them fixed
-- [ ] Read those three points and agree the verification checks with the interviewer. If a point is wrong, shrink or fix the plan first, then approve
-- Leave by minute 20 with a thin approved plan. A prettier plan is not worth a late build or a rushed talk
-- An independent design-review subagent is not the default. Spend extra time on a review only if the plan still feels shaky and you have a few minutes left
+STOP: Leave by minute 10 even if the map is thin.
 
-## Build and test (20 to 36)
+## Design (10 to 18)
 
-- [ ] Leave plan mode. Switch to auto, or accept-edits if you want more control over shell commands. Do not use bypass, and do not use sandbox-plus-bypass
-- [ ] `/build-slice`. Open `notes/verify-results.md` in the other pane
-- [ ] Review the check-to-case mapping while it builds. Esc if the mapping is wrong, a check is uncovered, extra cases creep in, the work goes out of scope, tests get weakened, or records or sample data are edited without the plan. Then fix the mapping and only redo the affected tests and code
-- [ ] When the agreed checks pass, check the commit and the evidence. If existing tests were already failing at the baseline, those should be recorded, not fixed unless they blocked this slice
-- Stop coding by minute 36
-- Do not write a separate test-plan document
+- [ ] Plan mode (Shift+Tab). Open ~/.claude/plans/ in the other pane.
+- [ ] /design-plan <the slice>
+- [ ] Read the three checks: covers the feature, respects the constraints, simplest option. Shrink or fix first if one is wrong.
+- [ ] If the plan lists an open question with a default, you decide whether to ask it.
+- [ ] Say the verification checks aloud. Don't ask for sign-off.
 
-## Prepare (36 to 40)
+STOP: Approve by minute 18.
 
-- [ ] If you still have a few minutes before you must start `/explain`, run `/diff`, then `/code-review low` on the change. If you are tight, skip the review and go to `/explain`. Never use `/code-review ultra`. Claude should not run these itself. Only fold a finding back into the code if it is a clear, in-scope bug and you still have time; otherwise mention it as a risk or a next step
-- [ ] `/explain`
-- [ ] Skim `notes/explain.md` and drop any claim you cannot defend
-- [ ] Pick the demo command and run it once so the output is on screen
+## Build and test (18 to 35)
+
+- [ ] Approve into auto mode, or accept-edits. Never bypass.
+- [ ] /build-slice
+  Open notes/verify-results.md in the other pane.
+- [ ] Check the test map while it builds. Esc if a check is uncovered, scope creeps, tests get weakened, or records are edited.
+- [ ] Narrate each design decision in one sentence.
+- [ ] Confirm the two commits with git log --oneline
+- [ ] If you are ahead and the last check has passed by about minute 31: /diff, then /code-review low. Never /code-review ultra. Fix one only if it is a clear, in-scope bug and you have time.
+
+STOP: Stop coding by minute 35, finished or not.
+
+## Prepare (35 to 40)
+
+- [ ] /explain
+  Open notes/explain.md in the other pane.
+- [ ] Drop any claim you cannot defend. Run the demo once.
+- [ ] After /explain, review findings are talking points only. Do not start a new fix.
 
 ## Present (40 to 50)
 
-- [ ] You talk. Claude stays quiet unless you ask
-- Do not read the code line by line
-- Nothing may leave the VM
+- [ ] You talk. Claude stays quiet unless you ask.
+- Need and slice 1; why this and not the others 3; what you built and the demo 2.5; risks 1.5; next steps 1; questions 1.
 
 ## If you are behind
 
-Cut Design questions to the ones that would change the choice, skip `/design-decide` if the pick is already clear, and skip the optional review. Never steal time from `/explain` and the talk.
-
-## Mode and tools
-
-This is a scored, attended session, so don't set it and walk away. Use auto, or accept-edits; never bypass or sandbox-plus-bypass.
-
-Use the built-in Explore agent from the Explore commands, then let the main session write the notes files. Use built-in plan mode for Design. After the build, if the checklist above says yes, use built-in `/diff` and `/code-review low`. Do not define custom Explore, Plan, or review agents. `/explain` stays in the main session so it can see the interviewer Q&A.
+- Overview not back by 5: pick from what you have.
+- Plan not approved by 18: approve the thin version.
+- First check not passing by 28: cut to that one check.
+- Minute 35: stop.
+- Cut questions to 2. Skip the optional review. Never take time from /explain and the talk.

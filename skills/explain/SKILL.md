@@ -9,26 +9,26 @@ Do not edit any code except writing the outline file at the end. Do not present 
 
 Write a one-screen speaking outline I can talk from, not a script to read verbatim.
 
-Use these sources, and say so when one is missing:
+Use these sources, and say when one is missing:
 - This conversation: interviewer Q&A, decisions, and alternatives already discussed
-- The Explore notes if they exist: notes/project-overview.md and notes/feature-map.md
-- The approved plan, including alternatives, the chosen approach, and the agreed verification section. Look in this conversation and under ~/.claude/plans/.
+- The Explore notes: notes/project-overview.md (including the candidate slices) and notes/feature-map.md
+- The approved plan, including the approaches compared and the verification section. Look in this conversation and under ~/.claude/plans/.
 - notes/verify-results.md
-- The actual diff: run git status and git diff. If there is a commit for this slice, include that commit. List untracked files that are part of the change. Do not git add or commit unless the user asks.
+- The actual change: run git status, git log --oneline -5, and git diff against the starting commit recorded in Setup (the git rev-parse --short HEAD value from the start of the session). If that commit was not recorded, use the commit before this slice's first commit. List untracked files that are part of the change. Do not git add or commit.
 
 If the user passed a focus, use it only to tighten the outline: $ARGUMENTS
 
 The outline, in this order:
 1. The need, and the slice I chose (judgement)
-2. Why that was the best thing to build in 40 minutes, including the strongest alternatives I rejected, and any interviewer answers that changed the choice
+2. Why that was the best thing to build in 40 minutes: the candidate slices I rejected and why, and any interviewer answers that changed the choice
 3. What I built, with evidence from the diff and notes/verify-results.md, plus a short demo command I can run
-4. Risks and tradeoffs of this implementation (design sense)
-5. What I would do next
+4. Risks and tradeoffs of this implementation (design sense), including anything unverified
+5. What I would do next, in priority order
 
-Then list 3 to 5 hard "why not X?" questions an interviewer is likely to ask, each with a short honest answer grounded in the code, the plan, or the conversation.
+Then list 3 to 5 hard "why not X?" questions an interviewer is likely to ask, each with a short, honest answer grounded in the code, the plan, or the conversation.
 
-Flag any claim that the diff, a test, a command output, a note file, or a clear exchange in this conversation does not support. If a decision or Q&A is missing or unclear, say so. Do not invent files, types, fields, answers, or results.
+Flag any claim that the diff, a test, a command output, a notes file, or a clear exchange in this conversation does not support. Do not invent files, types, fields, answers, or results.
 
-Use plain language and plain ASCII if a diagram helps, readable in a terminal on a dark background. No Mermaid, no color.
+Use plain language, and plain ASCII if a diagram helps, readable in a terminal on a dark background. No Mermaid, no color.
 
 Write the outline to notes/explain.md and stop. Don't edit anything else.
