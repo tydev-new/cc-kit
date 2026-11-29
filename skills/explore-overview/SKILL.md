@@ -16,6 +16,7 @@ Give a short project overview:
 - A short profile of those records: shape, and any bad or surprising cases (missing fields, wrong types, duplicates, empty or truncated files), with one concrete example each. If you cannot inspect them, say so.
 - Input and output data and formats on the main path only
 - How to run the existing tests: the exact command, where the tests live, and where you found that (the project's CLAUDE.md, README, package.json, Makefile, CI, or similar). If you cannot find a command, say so. Do not run the full suite in this pass.
+- A short constraints-and-resources list, drawn from the items above plus any other tools, data, or stated must-nots already visible in the brief or repo. Cite the path or place you found each item. If you cannot find something, say so. Do not invent constraints, and do not write questions that ask the interviewer to list these.
 
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.
 

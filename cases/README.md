@@ -68,9 +68,9 @@ If you have a partner or a bot to play the customer, give them `.customer-answer
 
 **6. Follow the runbook on your own computer**
 
-`interview-runbook.md` in the kit repo is the checklist (Explore, Design, Build, Present). It is not installed on the VM. The commands are `/explore-overview`, `/explore-slice`, `/design-alts`, `/design-decide`, `/design-plan`, `/build-slice`, and `/explain`.
+`interview-runbook.md` in the kit repo is the checklist (Explore, Design, Build, Present). It is not installed on the VM. Confirm the constraints-and-resources list with the interviewer, then lock the records path. `/design-decide` is only for when those answers change the pick. `/design-plan` starts with three checks: covers the feature, respects the confirmed constraints, simplest option.
 
-After Explore names the records path, lock that path. Pass it explicitly. Database files in the tree are not chmod'd; copy those to `/tmp` and query the copy.
+After the records path is confirmed, lock that path. Pass it explicitly. If the records are a database file, copy them to `/tmp` instead of locking in place.
 
 ```bash
 bash ~/cc-kit/lock-records.sh ~/work/$case/records

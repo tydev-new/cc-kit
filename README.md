@@ -63,8 +63,8 @@ Follow `interview-runbook.md` on your own computer. Minute marks live there, not
 
 | Stage | You type | Mode |
 |---|---|---|
-| Explore | `/explore-overview`, then `/explore-slice` | Stay out of plan mode so the notes files can be written |
-| Design | `/design-alts`, `/design-decide`, `/design-plan` | Plan mode |
+| Explore | `/explore-overview`, then `/explore-slice`. Confirm the constraints-and-resources list. Lock the records path. | Stay out of plan mode so the notes files can be written |
+| Design | `/design-alts`. Run `/design-decide` only if the answers change the pick. Then `/design-plan`. The plan starts with three checks: covers the feature, respects the confirmed constraints, simplest option. | Plan mode |
 | Build | `/build-slice` | Leave plan mode. Auto, or accept-edits. Not bypass |
 | Present | `/explain` | You talk. Claude does not present |
 

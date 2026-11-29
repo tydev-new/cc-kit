@@ -5,9 +5,14 @@ argument-hint: [chosen approach]
 disable-model-invocation: true
 ---
 
-You are in plan mode. Do not edit source or write code. Use the Explore notes if they exist: notes/project-overview.md and notes/feature-map.md. Plan only the approach already chosen: $ARGUMENTS
+You are in plan mode. Do not edit source or write code. Use the Explore notes if they exist: notes/project-overview.md and notes/feature-map.md, including the confirmed constraints-and-resources list and the chosen feature. Plan only the approach already chosen: $ARGUMENTS
 
-Write a short plan that includes:
+Start the plan with three short checks, in this order:
+- Covers the feature: what this slice will and will not deliver against the feature in the Explore notes
+- Respects the constraints: how the plan honors each confirmed constraint and resource, or flag a conflict
+- Simplest option: why this is simpler than the alternatives from /design-alts (fewer new pieces, reuse what already exists). If a simpler option was rejected, say why
+
+Then write a short plan that includes:
 - The thin slice we will build, and what we will not build
 - The files we expect to touch
 - Input and output data and formats for this slice
@@ -19,7 +24,7 @@ Then add 2 or 3 questions for the interviewer about that verification section, o
 - Whether any check should be added or dropped
 - Whether a specific test input or dataset is required
 
-Do not repeat the Design A questions about alternatives, extra resources, or broader constraints. Do not treat unanswered questions as facts.
+Do not repeat Explore or /design-alts questions about the feature, extra resources, or constraints already confirmed. Do not treat unanswered questions as facts.
 
 Use plain ASCII diagrams if a diagram helps, readable in a terminal on a dark background. No Mermaid, no color.
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.

@@ -51,6 +51,7 @@ Give a short project overview:
 - A short profile of those records: shape, and any bad or surprising cases (missing fields, wrong types, duplicates, empty or truncated files), with one concrete example each. If you cannot inspect them, say so.
 - Input and output data and formats on the main path only
 - How to run the existing tests: the exact command, where the tests live, and where you found that (the project's CLAUDE.md, README, package.json, Makefile, CI, or similar). If you cannot find a command, say so. Do not run the full suite in this pass.
+- A short constraints-and-resources list, drawn from the items above plus any other tools, data, or stated must-nots already visible in the brief or repo. Cite the path or place you found each item. If you cannot find something, say so. Do not invent constraints, and do not write questions that ask the interviewer to list these.
 
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.
 
@@ -99,23 +100,22 @@ argument-hint: [task]
 disable-model-invocation: true
 ---
 
-You are in plan mode. Do not edit source or write code. Use the Explore notes if they exist: notes/project-overview.md and notes/feature-map.md.
+You are in plan mode. Do not edit source or write code. Use the Explore notes if they exist: notes/project-overview.md and notes/feature-map.md. Start from the confirmed constraints-and-resources list and the feature already chosen. Treat those as given. Do not re-ask them.
 
 For: $ARGUMENTS
 
 Give 2 or 3 design alternatives, no more. For each one, include:
 - A short description of the approach
-- Pros and cons
+- Pros and cons, including how it fits the confirmed constraints and resources
 - Assumptions this depends on
 - When this would be the wrong choice
 
-Then list 4 to 6 questions to ask the interviewer, only ones that could change the choice. Cover, if relevant:
+Then list only remaining questions that could still change the choice, as few as possible. Zero is fine if Explore already settled the choice. Do not repeat questions or facts already answered in the Explore notes. Cover, only if still unsettled:
 - Additional resources, including extra data sets or test data
-- Constraints we must follow
-- What must not change
+- A constraint that is still ambiguous, or what must not change
 - What success means for this slice
 
-Recommend one option provisionally and say why, including which answers would change that recommendation. Do not treat it as final. Stop and wait for the interviewer's answers.
+Recommend one option provisionally and say why, including which answers would change that recommendation. Do not treat it as final. Stop and wait if there are remaining questions; if there are none, say so and stop.
 
 Use plain ASCII if a diagram helps, readable in a terminal on a dark background. No Mermaid, no color.
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.
@@ -130,7 +130,7 @@ argument-hint: [interviewer's answers]
 disable-model-invocation: true
 ---
 
-You are in plan mode. Do not edit source or write code. Use the existing alternatives in this plan or conversation, plus the Explore notes if they exist.
+You are in plan mode. Do not edit source or write code. Use the existing alternatives in this plan or conversation, plus the Explore notes if they exist, including the confirmed constraints-and-resources list.
 
 The interviewer answered: $ARGUMENTS
 
@@ -147,9 +147,14 @@ argument-hint: [chosen approach]
 disable-model-invocation: true
 ---
 
-You are in plan mode. Do not edit source or write code. Use the Explore notes if they exist: notes/project-overview.md and notes/feature-map.md. Plan only the approach already chosen: $ARGUMENTS
+You are in plan mode. Do not edit source or write code. Use the Explore notes if they exist: notes/project-overview.md and notes/feature-map.md, including the confirmed constraints-and-resources list and the chosen feature. Plan only the approach already chosen: $ARGUMENTS
 
-Write a short plan that includes:
+Start the plan with three short checks, in this order:
+- Covers the feature: what this slice will and will not deliver against the feature in the Explore notes
+- Respects the constraints: how the plan honors each confirmed constraint and resource, or flag a conflict
+- Simplest option: why this is simpler than the alternatives from /design-alts (fewer new pieces, reuse what already exists). If a simpler option was rejected, say why
+
+Then write a short plan that includes:
 - The thin slice we will build, and what we will not build
 - The files we expect to touch
 - Input and output data and formats for this slice
@@ -161,7 +166,7 @@ Then add 2 or 3 questions for the interviewer about that verification section, o
 - Whether any check should be added or dropped
 - Whether a specific test input or dataset is required
 
-Do not repeat the Design A questions about alternatives, extra resources, or broader constraints. Do not treat unanswered questions as facts.
+Do not repeat Explore or /design-alts questions about the feature, extra resources, or constraints already confirmed. Do not treat unanswered questions as facts.
 
 Use plain ASCII diagrams if a diagram helps, readable in a terminal on a dark background. No Mermaid, no color.
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.

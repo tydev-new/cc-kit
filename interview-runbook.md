@@ -14,18 +14,20 @@ Use this as a checklist during the interview. Slide the minute marks if the intr
 - [ ] Stay out of plan mode, so notes files can be written
 - [ ] `/explore-overview`
 - [ ] In the other pane, look at the records yourself (`head`, `less -N`, or a quick count). Note bad or surprising cases
-- [ ] Once the overview names the test command, start a baseline run in the other pane. If the suite looks heavy, run only the tests that already touch this slice. Do not have the Explore commands run the full suite themselves
+- [ ] Once the overview names the test command, start a baseline run in the other pane. If the suite looks heavy, wait until `/explore-slice` has named the tests that already touch this slice, then run only those. Do not have the Explore commands run the full suite themselves
 - [ ] `/explore-slice`
-- [ ] Ask the interviewer the feature questions in `notes/feature-map.md`. Paste answers and update that file only if the slice, files, or I/O change
+- [ ] Confirm the constraints-and-resources list in `notes/project-overview.md` with the interviewer. Ask only whether you missed a hard constraint, not for them to list everything
+- [ ] Once you have the records path, lock it with `bash ~/cc-kit/lock-records.sh <path>`. If the records are a database file, copy them to `/tmp` instead of locking in place
+- [ ] Ask the interviewer the feature questions in `notes/feature-map.md`. Paste answers and update the notes only if the slice, files, I/O, or a hard constraint changes. Keep this Q&A to a minute or two
 - Leave by minute 10 even if the map is still thin
 
 ## Design (10 to 20)
 
 - [ ] Enter plan mode. Open the plan under `~/.claude/plans/` in the other pane
 - [ ] If the baseline is not already running, start it now and let Design continue. Do not wait for a long suite to finish before you leave Design
-- [ ] `/design-alts`, ask the questions, `/design-decide` with the answers
-- [ ] `/design-plan` for the chosen approach. It should use the exact test command and slice-related tests from Explore, and treat already-failing baseline tests as known, not as work for this slice, unless they block you or the interviewer wants them fixed
-- [ ] Agree the checks with the interviewer, then approve the plan
+- [ ] `/design-alts`. It should start from the confirmed constraints-and-resources list. Ask only remaining questions that would still change the choice. If the answers change the pick, run `/design-decide`; otherwise skip it and go to `/design-plan`
+- [ ] `/design-plan` for the chosen approach. At the top it should say, in this order: it covers the feature, it respects the confirmed constraints, and it is the simplest option. It should also use the exact test command and slice-related tests from Explore, and treat already-failing baseline tests as known, not as work for this slice, unless they block you or the interviewer wants them fixed
+- [ ] Read those three points and agree the verification checks with the interviewer. If a point is wrong, shrink or fix the plan first, then approve
 - Leave by minute 20 with a thin approved plan. A prettier plan is not worth a late build or a rushed talk
 - An independent design-review subagent is not the default. Spend extra time on a review only if the plan still feels shaky and you have a few minutes left
 
@@ -53,7 +55,7 @@ Use this as a checklist during the interview. Slide the minute marks if the intr
 
 ## If you are behind
 
-Cut Design questions to the ones that would change the choice, and skip the optional review. Never steal time from `/explain` and the talk.
+Cut Design questions to the ones that would change the choice, skip `/design-decide` if the pick is already clear, and skip the optional review. Never steal time from `/explain` and the talk.
 
 ## Mode and tools
 

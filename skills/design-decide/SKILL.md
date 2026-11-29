@@ -5,7 +5,7 @@ argument-hint: [interviewer's answers]
 disable-model-invocation: true
 ---
 
-You are in plan mode. Do not edit source or write code. Use the existing alternatives in this plan or conversation, plus the Explore notes if they exist.
+You are in plan mode. Do not edit source or write code. Use the existing alternatives in this plan or conversation, plus the Explore notes if they exist, including the confirmed constraints-and-resources list.
 
 The interviewer answered: $ARGUMENTS
 
