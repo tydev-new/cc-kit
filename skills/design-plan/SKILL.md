@@ -5,7 +5,7 @@ argument-hint: [chosen slice]
 disable-model-invocation: true
 ---
 
-You are in plan mode. Do not edit source or write code. Use notes/project-overview.md and notes/feature-map.md if they exist, including the constraints list and any interviewer answers in this conversation. Treat those as given and do not re-ask them.
+You are in plan mode. Do not edit source. Use notes/project-overview.md and notes/feature-map.md if they exist, including the constraints list and any interviewer answers in this conversation. Treat those as given and do not re-ask them.
 
 The slice: $ARGUMENTS
 

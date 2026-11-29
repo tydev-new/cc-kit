@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 Do not edit any code except writing the overview file at the end.
 
-Use the Explore subagent if helpful. Keep this pass thin. Do not inventory every data structure or map unused packages.
+Use the Explore subagent if helpful, with thoroughness quick. Keep this pass thin. Do not inventory every data structure or map unused packages.
 
 The customer request: $ARGUMENTS
 
@@ -28,4 +28,4 @@ Recommend one, say why, and say what would change your pick. Do not choose for m
 
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.
 
-When Explore returns, write the overview and the candidate slices to notes/project-overview.md and stop. Don't edit anything else.
+When you have the findings, write the overview and the candidate slices to notes/project-overview.md and stop. Don't edit anything else.

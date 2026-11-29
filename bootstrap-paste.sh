@@ -40,7 +40,7 @@ disable-model-invocation: true
 
 Do not edit any code except writing the overview file at the end.
 
-Use the Explore subagent if helpful. Keep this pass thin. Do not inventory every data structure or map unused packages.
+Use the Explore subagent if helpful, with thoroughness quick. Keep this pass thin. Do not inventory every data structure or map unused packages.
 
 The customer request: $ARGUMENTS
 
@@ -61,7 +61,7 @@ Recommend one, say why, and say what would change your pick. Do not choose for m
 
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.
 
-When Explore returns, write the overview and the candidate slices to notes/project-overview.md and stop. Don't edit anything else.
+When you have the findings, write the overview and the candidate slices to notes/project-overview.md and stop. Don't edit anything else.
 KITEOF
 
 write "$kit/skills/explore-slice/SKILL.md" <<'KITEOF'
@@ -74,7 +74,7 @@ disable-model-invocation: true
 
 Do not edit any code except writing the map file at the end.
 
-Use the Explore subagent if helpful. Scope: only the code needed for: $ARGUMENTS
+Use the Explore subagent if helpful, with thoroughness medium. Scope: only the code needed for: $ARGUMENTS
 Skip unrelated packages. If notes/project-overview.md exists, use it as context and do not repeat the overview.
 
 Give a short map of that slice:
@@ -87,7 +87,7 @@ Cite a file path for every claim. If you cannot find something, say so. Do not i
 
 Then add up to 4 questions for the interviewer, best first, only ones whose answer would change the slice, the files, the I/O, or the checks. These are feature-detail questions. Do not ask whether a hard constraint is missing; that was already asked when the slice was picked. Do not treat unanswered questions as facts.
 
-When Explore returns, write the map and the questions to notes/feature-map.md and stop. Don't edit anything else.
+When you have the findings, write the map and the questions to notes/feature-map.md and stop. Don't edit anything else.
 KITEOF
 
 write "$kit/skills/design-plan/SKILL.md" <<'KITEOF'
@@ -98,7 +98,7 @@ argument-hint: [chosen slice]
 disable-model-invocation: true
 ---
 
-You are in plan mode. Do not edit source or write code. Use notes/project-overview.md and notes/feature-map.md if they exist, including the constraints list and any interviewer answers in this conversation. Treat those as given and do not re-ask them.
+You are in plan mode. Do not edit source. Use notes/project-overview.md and notes/feature-map.md if they exist, including the constraints list and any interviewer answers in this conversation. Treat those as given and do not re-ask them.
 
 The slice: $ARGUMENTS
 
