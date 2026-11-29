@@ -1,14 +1,27 @@
 #!/usr/bin/env bash
-# Installs the interview kit into ~/.claude (or $CLAUDE_CONFIG_DIR).
+# Installs the interview skills into ~/.claude (or $CLAUDE_CONFIG_DIR).
+# Does not install agents or commands. Does not write or edit any CLAUDE.md.
+# Does not copy the interview runbook or start a timer. Does not start Claude.
 # Any existing file that would change is backed up first as <file>.bak.<timestamp>.
 set -euo pipefail
 
 src="$(cd "$(dirname "$0")" && pwd)"
 dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-mkdir -p "$dest/agents" "$dest/commands" "$dest/skills"
+mkdir -p "$dest/skills"
+
+skills=(
+  explore-overview
+  explore-slice
+  design-alts
+  design-decide
+  design-plan
+  build-slice
+  explain
+)
 
 install_file() {
   local from="$1" to="$2"
+  mkdir -p "$(dirname "$to")"
   if [ -e "$to" ]; then
     if cmp -s "$from" "$to"; then
       echo "unchanged  $to"
@@ -21,27 +34,28 @@ install_file() {
   echo "installed  $to"
 }
 
-install_file "$src/CLAUDE.md" "$dest/CLAUDE.md"
-for dir in agents commands; do
-  for f in "$src/$dir"/*.md; do
-    install_file "$f" "$dest/$dir/$(basename "$f")"
-  done
-done
-for d in "$src"/skills/*/; do
-  [ -f "$d/SKILL.md" ] || continue
-  name="$(basename "$d")"
-  mkdir -p "$dest/skills/$name"
-  install_file "$d/SKILL.md" "$dest/skills/$name/SKILL.md"
+# commands/explain.md would register another /explain and clash with skills/explain.
+if [ -e "$dest/commands/explain.md" ]; then
+  bak="$dest/commands/explain.md.bak.$(date +%s)"
+  mv "$dest/commands/explain.md" "$bak"
+  echo "moved aside $dest/commands/explain.md -> $bak"
+  echo "           (old command conflicts with ~/.claude/skills/explain/SKILL.md)"
+fi
+
+for name in "${skills[@]}"; do
+  from="$src/skills/$name/SKILL.md"
+  if [ ! -f "$from" ]; then
+    echo "missing skill: $from" >&2
+    exit 1
+  fi
+  install_file "$from" "$dest/skills/$name/SKILL.md"
 done
 
-# Guards: merge the deny rules in settings.json into the user's settings.json.
-#   Bash(cmd:*) rules: nothing leaves the VM. Edit/Write(records/**) etc.: the main records write lock.
-# Needs python3. Existing rules are kept, and only missing ones are added. The rule syntax is an assumption:
-# check it on the VM's Claude Code version (/permissions lists the active rules).
+# Off-VM deny rules only. Existing rules are kept. Records paths are not hard-coded here.
 if command -v python3 >/dev/null 2>&1; then
   target="$dest/settings.json"
   python3 - "$src/settings.json" "$target" <<'PY'
-import json, os, sys
+import json, os, shutil, sys, time
 src, dst = sys.argv[1], sys.argv[2]
 new = json.load(open(src))
 cur = json.load(open(dst)) if os.path.exists(dst) else {}
@@ -50,7 +64,6 @@ added = [r for r in new["permissions"]["deny"] if r not in deny]
 deny.extend(added)
 if added:
     if os.path.exists(dst):
-        import shutil, time
         shutil.copy(dst, "%s.bak.%d" % (dst, int(time.time())))
     with open(dst, "w") as f:
         json.dump(cur, f, indent=2)
@@ -61,5 +74,9 @@ else
   echo "python3 not found: skipped the deny rules. Add the ones in $src/settings.json to $dest/settings.json by hand."
 fi
 
-echo "Next: after the mapper has run, in the project root: bash $src/lock-records.sh   (chmod backup for Bash writes; --unlock undoes it)"
-echo "Done. Start claude (or restart it), run /memory to confirm CLAUDE.md loaded, ask 'what subagents and skills do you have?' (expect codebase-mapper, qa-tester and inspect-records), then type / to see /explain and /question."
+echo
+echo "Installed skills under $dest/skills/. Did not install agents or commands."
+echo "Did not modify CLAUDE.md, did not copy the runbook, and did not start a timer or Claude."
+echo "Suggested tmux session (run it yourself; it does not open the runbook):"
+echo "  tmux new-session -s interview \\; split-window -h"
+echo "Records lock, after Explore names the path: bash $src/lock-records.sh path/to/records"

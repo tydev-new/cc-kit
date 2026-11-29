@@ -26,8 +26,10 @@ There are no solutions in this repo. The records are synthetic: no real people o
 **1. Set up the kit, once**
 
 ```bash
-git clone https://github.com/tydev-new/cc-kit ~/cc-kit && bash ~/cc-kit/vm-setup.sh && bash ~/cc-kit/install.sh
+git clone https://github.com/tydev-new/cc-kit.git ~/cc-kit && bash ~/cc-kit/vm-setup.sh
 ```
+
+That command installs skills, nano, tmux, and the mouse clipboard. It does not copy `interview-runbook.md` onto the VM, and it does not start a timer. Keep the runbook and the clock on your own computer.
 
 (If the clone is not possible, use `bash bootstrap-paste.sh` as described in the main README.)
 
@@ -46,40 +48,35 @@ bash ~/cc-kit/preflight.sh
 cat README.md | head -30          # the run and test commands are in the case README
 ```
 
-**4. Open tmux and put the timer in its own window**
+**4. Open tmux**
 
 ```bash
-tmux new -s work
-# Ctrl-b c   opens a new window.  Ctrl-b 0 / 1 / 2 jumps between them.
+tmux new-session -s interview \; split-window -h
 ```
 
-- Window 0: `claude`, started in `~/work/<case>` (start it in the project root so the records rules match).
-- Window 1: a plain shell in the same folder, for `git diff`, `less -N`, the tests.
-- Window 2: the timer.
+- One pane: `claude`, started in `~/work/<case>`.
+- The other pane: a shell in the same folder, for `git diff`, `less -N`, and the tests.
+- The runbook and the clock stay on your own computer. Setup does not copy `interview-runbook.md` and does not start a timer.
 
-**5. Start the clock and the customer**
+**5. Read the customer paragraph**
 
 ```bash
-bash ~/cc-kit/cases/timer.sh          # 50 minutes. Warnings at 10, 30, 36, 40 and 50.
-cat ~/cc-kit/cases/$case/CUSTOMER.md  # read the customer's paragraph out loud
+cat ~/cc-kit/cases/$case/CUSTOMER.md
 ```
 
 If you have a partner or a bot to play the customer, give them `.customer-answers.md`. Alone, ask a question aloud, then look up only that answer.
 
-**6. Build, with the kit's flow**
+**6. Follow the runbook on your own computer**
 
-| Minutes | What |
-|---|---|
-| 0 to 3 | `/question <customer paragraph>` and start the `codebase-mapper`. Ask your top 2 questions. |
-| 3 to 10 | Read the map (saved in `NOTES.md`). Look at the records yourself with `less -N` and `head`. |
-| about 10 | `bash ~/cc-kit/lock-records.sh` (read-only backup lock, after the mapper has run). |
-| 10 to 13 | Read the whole plan. Choose a slice, say why aloud, log what you rejected. |
-| 13 to 30 | Thin slice on real data first, then one addition at a time. Commit each working step. |
-| 30 to 36 | Verify: diff, `/code-review low`, `qa-tester`. Write what is unverified in `NOTES.md`. |
-| 36 to 40 | Stop coding. Commit. `/explain`. Fix any claim you cannot defend. |
-| 40 to 50 | **Explain aloud, to nobody or to a recorder on your laptop.** Use the checklist at the end of `RUBRIC.md`. |
+`interview-runbook.md` in the kit repo is the checklist (Explore, Design, Build, Present). It is not installed on the VM. The commands are `/explore-overview`, `/explore-slice`, `/design-alts`, `/design-decide`, `/design-plan`, `/build-slice`, and `/explain`.
 
-Rules for the run: the VM's own Claude Code does the work, you check it. Nothing leaves the VM (the kit blocks `git push`, `scp`, `rsync` and `sftp`). Do not edit `records/`.
+After Explore names the records path, lock that path. Pass it explicitly. Database files in the tree are not chmod'd; copy those to `/tmp` and query the copy.
+
+```bash
+bash ~/cc-kit/lock-records.sh ~/work/$case/records
+```
+
+Rules for the run: the VM's own Claude Code does the work, you check it. Nothing leaves the VM (the kit blocks `git push`, `scp`, `rsync` and `sftp`). Do not edit the records. Use Esc if the work leaves the approved plan.
 
 **7. After the run:** read `RUBRIC.md`, then fill in the debrief below.
 
@@ -96,7 +93,7 @@ Copy this into a note and fill it in within 10 minutes of finishing.
 
 ```
 Case:                     Date:
-Time at which I chose a slice:        (target: 13 min)
+Time at which I chose a slice:        (target: minute 20)
 Time at which I stopped coding:       (target: 36 min)
 
 1. The customer's need, in one sentence:
@@ -116,8 +113,10 @@ Time at which I stopped coding:       (target: 36 min)
 
 These are open items from the design: confirm them on the VM's Claude Code version.
 
-- `/permissions` shows the deny rules, including `Edit(records/**)`. Ask Claude to edit a file under `records/`. It should be refused. If it is not, the path pattern does not match on this version and `lock-records.sh` is the only layer.
-- The `/question` command's tool list really restricts it to reading.
+- `/permissions` shows deny rules for `git push`, `scp`, `rsync`, and `sftp`. Setup does not add `Edit` or `Write` rules for `records/`, `data/`, or `extracted/`.
+- `bash ~/cc-kit/lock-records.sh <records path>` makes a non-database file unwritable. A database file is refused; copy it to `/tmp`.
+- Typing `/` shows the seven skills. The kit does not install custom subagents.
+- Setup does not change `CLAUDE.md` and does not create `~/interview-runbook.md`.
 - `git push` is refused.
 
 More cases: see [`new-case.md`](new-case.md).
