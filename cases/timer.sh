@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Practice timer. Prints the elapsed time every minute and a banner at 10, 30, 36, 40 and 50 minutes.
+# Practice timer kept in the repo. vm-setup.sh and install.sh do not install or start it.
+# The interview clock stays on your own computer.
 #   bash timer.sh          50 minute run
 #   bash timer.sh 20       shorter run (warnings that are past the end are skipped)
 # Testing the timer itself: SECS_PER_MIN=1 bash timer.sh 3   (one second per "minute")
-# Put it in its own tmux window or pane so it keeps running.
 set -u
 total="${1:-50}"
 spm="${SECS_PER_MIN:-60}"
@@ -12,11 +12,11 @@ last=-1
 
 msg() {
   case "$1" in
-    10) echo "MIN 10: orient is done. Plan with 2-3 slices should be on screen. Pick one by minute 13 and say why out loud." ;;
-    30) echo "MIN 30: stop adding features. Verify what you have: tests, git diff, qa-tester. Write what is unverified in NOTES.md." ;;
-    36) echo "MIN 36: stop coding. Commit. Run /explain and fix any claim you cannot defend." ;;
-    40) echo "MIN 40: explanation starts. Talk out loud, as if the customer is listening. Need, findings, why this slice, what you rejected, demo, risks, next steps." ;;
-    50) echo "MIN 50: time. Stop. Do the self-debrief (cases/README.md) while it is fresh." ;;
+    10) echo "MIN 10: Explore is done. Leave even if the map is still thin." ;;
+    20) echo "MIN 20: Design is done. Leave with a thin approved plan." ;;
+    36) echo "MIN 36: stop coding. Check the commit and the evidence." ;;
+    40) echo "MIN 40: explanation starts. You talk. The runbook is on your own computer." ;;
+    50) echo "MIN 50: time. Stop. Nothing leaves the VM." ;;
     *) return 1 ;;
   esac
 }

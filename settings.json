@@ -4,13 +4,7 @@
       "Bash(git push:*)",
       "Bash(scp:*)",
       "Bash(rsync:*)",
-      "Bash(sftp:*)",
-      "Edit(records/**)",
-      "Write(records/**)",
-      "Edit(data/**)",
-      "Write(data/**)",
-      "Edit(extracted/**)",
-      "Write(extracted/**)"
+      "Bash(sftp:*)"
     ]
   }
 }
