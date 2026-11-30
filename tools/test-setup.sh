@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Covers vm-setup.sh, install.sh, and setup.sh (including a piped run).
+# Covers setup.sh, including a piped run, a re-run, and --check.
 # Uses a fake HOME. Does not start Claude, tmux, or a timer.
 set -euo pipefail
 
@@ -23,10 +23,32 @@ retired=(
   inspect-records
 )
 
+link_cmd() {
+  local dir="$1" cmd="$2" src
+  src="$(command -v "$cmd")" || fail "host is missing $cmd"
+  ln -sf "$src" "$dir/$cmd"
+}
+
+stub_ok() {
+  printf '#!/bin/sh\nexit 0\n' > "$1/$2"
+  chmod +x "$1/$2"
+}
+
+extract_skill() { # $1 name, $2 dest file
+  local name="$1" dest="$2" marker="CCKIT_SKILL_${name}"
+  awk -v marker="$marker" '
+    index($0, "<<" "\047" marker "\047") { grab=1; next }
+    grab && $0 == marker { exit }
+    grab { print }
+  ' "$root/setup.sh" > "$dest"
+}
+
 for name in "${skills[@]}"; do
   skill="$root/skills/$name/SKILL.md"
   [ -f "$skill" ] || fail "missing $skill"
   grep -q '^disable-model-invocation: true$' "$skill" || fail "$name missing disable-model-invocation"
+  extract_skill "$name" "$tmp/embedded.md"
+  cmp -s "$tmp/embedded.md" "$skill" || fail "embedded $name does not match skills/$name/SKILL.md"
 done
 for name in "${retired[@]}"; do
   [ ! -e "$root/skills/$name" ] || fail "$name is still in the kit"
@@ -53,6 +75,11 @@ fi
 [ ! -e "$root/agents/qa-tester.md" ] || fail "qa-tester still in the kit"
 [ ! -e "$root/commands/explain.md" ] || fail "commands/explain.md still in the kit"
 [ ! -e "$root/commands/question.md" ] || fail "commands/question.md still in the kit"
+[ ! -e "$root/vm-setup.sh" ] || fail "vm-setup.sh is still in the kit"
+[ ! -e "$root/install.sh" ] || fail "install.sh is still in the kit"
+[ ! -e "$root/preflight.sh" ] || fail "preflight.sh is still in the kit"
+[ ! -e "$root/settings.json" ] || fail "settings.json is still in the kit"
+[ ! -e "$root/tools/gen-bootstrap.sh" ] || fail "gen-bootstrap.sh is still in the kit"
 if grep -RIn --exclude-dir=records --exclude=test-setup.sh -E '\bOde\b|pre-read|official score|official schedule' "$root"; then
   fail "company name or an official pre-read phrase remains"
 fi
@@ -67,8 +94,21 @@ fi
 grep -q 'wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash' "$root/interview-runbook.md" || fail "runbook missing the wget setup line"
 grep -q 'No internet on the VM: paste setup.sh into the shell instead.' "$root/interview-runbook.md" || fail "runbook missing the paste note"
 grep -q 'wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash' "$root/README.md" || fail "README missing the wget setup line"
+if grep -q 'interview-runbook' "$root/setup.sh"; then
+  fail "setup.sh names interview-runbook"
+fi
+if grep -q 'settings.json' "$root/setup.sh"; then
+  fail "setup.sh still mentions settings.json"
+fi
+for doc in README.md cases/README.md interview-runbook.md setup.sh; do
+  if grep -nE 'vm-setup\.sh|install\.sh|preflight\.sh|gen-bootstrap|bash ~/cc-kit/preflight\.sh' "$root/$doc"; then
+    fail "$doc still names a removed installer"
+  fi
+done
 
-# --- vm-setup: skills, no CLAUDE.md, no runbook, tmux merge, retired leftovers removed ---
+mkdir -p "$tmp/empty"
+
+# --- setup: skills, no CLAUDE.md, no runbook, tmux merge, retired leftovers removed ---
 home="$tmp/home"
 dest="$home/.claude"
 proj="$tmp/proj"
@@ -87,14 +127,20 @@ for name in "${retired[@]}"; do
   mkdir -p "$dest/skills/$name"
   printf 'old %s\n' "$name" > "$dest/skills/$name/SKILL.md"
 done
-printf '%s\n' '{"permissions":{"deny":["Bash(git push:*)","Edit(records/**)","Bash(curl:*)"]}}' > "$dest/settings.json"
+printf '%s\n' '{"permissions":{"deny":["Edit(records/**)","Bash(curl:*)"]}}' > "$dest/settings.json"
+cp "$dest/settings.json" "$tmp/settings.before"
 printf 'set -g history-limit 1000\n' > "$home/.tmux.conf"
 
-out="$(HOME="$home" CLAUDE_CONFIG_DIR="$dest" bash "$root/vm-setup.sh")"
+(
+  cd "$tmp/empty"
+  HOME="$home" CLAUDE_CONFIG_DIR="$dest" bash "$root/setup.sh" >"$tmp/run.out"
+)
+out="$(cat "$tmp/run.out")"
 printf '%s\n' "$out"
 
 echo "$out" | grep -q 'Installed skills' || fail "setup did not report skills"
 echo "$out" | grep -q 'tmux new-session -s interview' || fail "missing tmux suggestion"
+echo "$out" | grep -q 'Start Claude yourself' || fail "setup does not tell you to start Claude"
 if echo "$out" | grep -q 'interview-runbook'; then
   fail "setup output names interview-runbook"
 fi
@@ -105,6 +151,7 @@ if echo "$out" | grep 'tmux new-session' | grep -Eq 'nano|timer\.sh|interview-ru
   fail "tmux suggestion opens the runbook or a timer"
 fi
 [ ! -e "$home/interview-runbook.md" ] || fail "setup copied the runbook onto the VM"
+[ ! -e "$home/cc-kit" ] || fail "setup wrote ~/cc-kit"
 [ ! -e "$dest/cc-kit.md" ] || fail "setup left cc-kit.md"
 cmp -s "$dest/CLAUDE.md" "$tmp/user-claude.before" || fail "user CLAUDE.md changed"
 cmp -s "$proj/CLAUDE.md" "$tmp/proj-claude.before" || fail "project CLAUDE.md changed"
@@ -122,63 +169,48 @@ for name in "${skills[@]}"; do
   cmp -s "$root/skills/$name/SKILL.md" "$dest/skills/$name/SKILL.md" || fail "skill $name was not copied verbatim"
 done
 
-python3 - "$dest/settings.json" <<'PY'
-import json, sys
-deny = json.load(open(sys.argv[1]))["permissions"]["deny"]
-need = ["Bash(git push:*)", "Bash(scp:*)", "Bash(rsync:*)", "Bash(sftp:*)", "Edit(records/**)", "Bash(curl:*)"]
-missing = [r for r in need if r not in deny]
-extra = [r for r in deny if r not in need]
-if missing or extra:
-    raise SystemExit("deny rules %s missing %s extra %s" % (deny, missing, extra))
-if deny.count("Bash(git push:*)") != 1:
-    raise SystemExit("duplicate git push rule")
-PY
+cmp -s "$dest/settings.json" "$tmp/settings.before" || fail "setup changed settings.json"
 
 grep -q 'set -g mouse on' "$home/.tmux.conf" || fail "mouse not set"
 grep -q 'set -s set-clipboard on' "$home/.tmux.conf" || fail "set-clipboard not set"
 grep -q '# BEGIN cc-kit tmux' "$home/.tmux.conf" || fail "tmux block not marked"
 grep -q 'history-limit 1000' "$home/.tmux.conf" || fail "existing tmux line was dropped"
-# one of each required setting
 [ "$(grep -c 'set -g mouse on' "$home/.tmux.conf")" -eq 1 ] || fail "mouse duplicated"
 [ "$(grep -c 'set -s set-clipboard on' "$home/.tmux.conf")" -eq 1 ] || fail "clipboard duplicated"
 
 before="$(cat "$home/.tmux.conf")"
-HOME="$home" CLAUDE_CONFIG_DIR="$dest" bash "$root/vm-setup.sh" >/dev/null
+(
+  cd "$tmp/empty"
+  HOME="$home" CLAUDE_CONFIG_DIR="$dest" bash "$root/setup.sh" >/dev/null
+)
 cmp -s "$dest/CLAUDE.md" "$tmp/user-claude.before" || fail "second run changed CLAUDE.md"
+cmp -s "$dest/settings.json" "$tmp/settings.before" || fail "second run changed settings.json"
 [ "$(grep -c '# BEGIN cc-kit tmux' "$home/.tmux.conf")" -eq 1 ] || fail "second run duplicated the tmux block"
 [ "$before" = "$(cat "$home/.tmux.conf")" ] || fail "second run changed tmux.conf"
+if find "$dest/skills" -name '*.bak.*' | grep -q .; then
+  fail "second run backed up unchanged skills"
+fi
 
 # both settings already present, no marker: leave the file alone
 printf 'set -g mouse on\nset -s set-clipboard on\n' > "$home/.tmux.conf"
-HOME="$home" CLAUDE_CONFIG_DIR="$dest" bash "$root/vm-setup.sh" >/dev/null
+(
+  cd "$tmp/empty"
+  HOME="$home" CLAUDE_CONFIG_DIR="$dest" bash "$root/setup.sh" >/dev/null
+)
 [ "$(grep -c 'set -g mouse on' "$home/.tmux.conf")" -eq 1 ] || fail "pre-set mouse was duplicated"
 [ "$(grep -c 'set -s set-clipboard on' "$home/.tmux.conf")" -eq 1 ] || fail "pre-set clipboard was duplicated"
 grep -q 'BEGIN cc-kit tmux' "$home/.tmux.conf" && fail "block added when settings already existed"
 
 # fresh file
 rm -f "$home/.tmux.conf"
-HOME="$home" CLAUDE_CONFIG_DIR="$dest" bash "$root/vm-setup.sh" >/dev/null
+(
+  cd "$tmp/empty"
+  HOME="$home" CLAUDE_CONFIG_DIR="$dest" bash "$root/setup.sh" >/dev/null
+)
 grep -q 'set -g mouse on' "$home/.tmux.conf" || fail "fresh tmux.conf missing mouse"
 grep -q 'set -s set-clipboard on' "$home/.tmux.conf" || fail "fresh tmux.conf missing clipboard"
 
-# fresh Claude dir: do not create CLAUDE.md, do not add records denies
-fresh="$tmp/fresh"
-mkdir -p "$fresh/home"
-HOME="$fresh/home" CLAUDE_CONFIG_DIR="$fresh/home/.claude" bash "$root/install.sh" >/dev/null
-[ ! -e "$fresh/home/.claude/CLAUDE.md" ] || fail "install created CLAUDE.md"
-[ ! -e "$fresh/home/interview-runbook.md" ] || fail "install copied the runbook"
-[ ! -e "$fresh/home/.claude/cc-kit.md" ] || fail "install created cc-kit.md"
-[ ! -d "$fresh/home/.claude/agents" ] || fail "install created agents"
-[ ! -e "$fresh/home/.claude/lock-records.sh" ] || fail "install wrote lock-records.sh"
-python3 - "$fresh/home/.claude/settings.json" <<'PY'
-import json, sys
-deny = json.load(open(sys.argv[1]))["permissions"]["deny"]
-want = ["Bash(git push:*)", "Bash(scp:*)", "Bash(rsync:*)", "Bash(sftp:*)"]
-if deny != want:
-    raise SystemExit("fresh deny %s" % deny)
-PY
-
-# --- missing nano: try the package manager, then fail closed ---
+# --- missing nano and tmux: try the package manager, then fail closed ---
 bindir="$tmp/bin"
 mkdir -p "$bindir"
 cat > "$bindir/sudo" <<'EOF'
@@ -195,18 +227,157 @@ exit 0
 EOF
 chmod +x "$bindir/sudo" "$bindir/apt-get"
 for cmd in dirname id env grep tail cat chmod cp mkdir mktemp date python3 cmp mv find head dd stat rm; do
-  ln -s "$(command -v "$cmd")" "$bindir/$cmd"
+  link_cmd "$bindir" "$cmd"
 done
 miss_home="$tmp/miss/home"
 mkdir -p "$miss_home"
 set +e
-PATH="$bindir" HOME="$miss_home" CLAUDE_CONFIG_DIR="$miss_home/.claude" /bin/bash "$root/vm-setup.sh" >"$tmp/miss.out" 2>"$tmp/miss.err"
+(
+  cd "$tmp/empty"
+  PATH="$bindir" HOME="$miss_home" CLAUDE_CONFIG_DIR="$miss_home/.claude" /bin/bash "$root/setup.sh" >"$tmp/miss.out" 2>"$tmp/miss.err"
+)
 miss_ec=$?
 set -e
 [ "$miss_ec" -ne 0 ] || fail "missing nano/tmux setup succeeded"
 grep -q 'install -y -qq nano tmux' "$tmp/apt.log" || fail "did not try to install nano and tmux: $(cat "$tmp/apt.log" 2>/dev/null)"
+grep -q 'missing    nano tmux; installing' "$tmp/miss.out" || fail "did not say both tools were missing"
 [ ! -e "$miss_home/interview-runbook.md" ] || fail "failed setup still copied the runbook"
+[ ! -e "$miss_home/cc-kit" ] || fail "failed setup wrote ~/cc-kit"
 [ ! -e "$miss_home/.claude/CLAUDE.md" ] || fail "failed setup created CLAUDE.md"
+
+# --- only tmux is missing: install that one, leave nano alone ---
+onebin="$tmp/onebin"
+mkdir -p "$onebin"
+cat > "$onebin/sudo" <<'EOF'
+#!/bin/sh
+if [ "$1" = "-n" ]; then
+  exit 0
+fi
+exec "$@"
+EOF
+cat > "$onebin/apt-get" <<EOF
+#!/bin/sh
+printf '%s\n' "\$*" >> "$tmp/one-apt.log"
+exit 0
+EOF
+chmod +x "$onebin/sudo" "$onebin/apt-get"
+stub_ok "$onebin" nano
+for cmd in dirname id env grep tail cat chmod cp mkdir mktemp date python3 cmp mv find head dd stat rm; do
+  link_cmd "$onebin" "$cmd"
+done
+one_home="$tmp/one/home"
+mkdir -p "$one_home"
+set +e
+(
+  cd "$tmp/empty"
+  PATH="$onebin" HOME="$one_home" CLAUDE_CONFIG_DIR="$one_home/.claude" /bin/bash "$root/setup.sh" >"$tmp/one.out" 2>"$tmp/one.err"
+)
+one_ec=$?
+set -e
+[ "$one_ec" -ne 0 ] || fail "tmux-only install succeeded without tmux on PATH"
+grep -q 'found      nano ' "$tmp/one.out" || fail "did not report nano as found"
+grep -q 'missing    tmux; installing' "$tmp/one.out" || fail "did not install only tmux"
+grep -qx 'install -y -qq tmux' "$tmp/one-apt.log" || fail "apt was not asked for tmux alone: $(cat "$tmp/one-apt.log" 2>/dev/null)"
+if grep 'install -y' "$tmp/one-apt.log" | grep -q nano; then
+  fail "apt was asked for nano when it was already present"
+fi
+grep -q 'FAILED    tmux is still not on PATH' "$tmp/one.err" || fail "missing tmux did not fail closed"
+
+# --- both nano and tmux present: do not call the package manager or sudo to install ---
+bothbin="$tmp/bothbin"
+bothlog="$tmp/bothlog"
+mkdir -p "$bothbin" "$bothlog"
+cat > "$bothbin/sudo" <<EOF
+#!/bin/sh
+printf '%s\n' "\$*" >> "$bothlog/sudo.log"
+if [ "\$1" = "-n" ]; then
+  exit 0
+fi
+exec "\$@"
+EOF
+for mgr in apt-get dnf yum apk; do
+  cat > "$bothbin/$mgr" <<EOF
+#!/bin/sh
+printf '%s\n' "$mgr \$*" >> "$bothlog/pkg.log"
+exit 0
+EOF
+  chmod +x "$bothbin/$mgr"
+done
+chmod +x "$bothbin/sudo"
+# rg and jq are missing on purpose. Setup must not install them.
+for cmd in nano tmux; do
+  stub_ok "$bothbin" "$cmd"
+done
+for cmd in dirname id env grep tail cat chmod cp mkdir mktemp date python3 cmp mv find head dd stat rm ls git tput wc; do
+  link_cmd "$bothbin" "$cmd"
+done
+both_home="$tmp/both/home"
+both_dest="$both_home/.claude"
+mkdir -p "$both_home"
+(
+  cd "$tmp/empty"
+  PATH="$bothbin" HOME="$both_home" CLAUDE_CONFIG_DIR="$both_dest" /bin/bash "$root/setup.sh" >"$tmp/both.out"
+)
+grep -q 'found      nano ' "$tmp/both.out" || fail "both-present run did not report nano found"
+grep -q 'found      tmux ' "$tmp/both.out" || fail "both-present run did not report tmux found"
+if grep -q 'missing    ' "$tmp/both.out"; then
+  fail "both-present run tried to install: $(grep 'missing    ' "$tmp/both.out")"
+fi
+if grep -q 'installing' "$tmp/both.out"; then
+  fail "both-present run said it was installing"
+fi
+if grep -q '== optional' "$tmp/both.out"; then
+  fail "setup still tries an optional package install"
+fi
+grep -qE '^  rg +MISSING$' "$tmp/both.out" || fail "preflight dropped rg"
+grep -qE '^  jq +MISSING$' "$tmp/both.out" || fail "preflight dropped jq"
+if grep -E -q '^installed  (nano|tmux) ' "$tmp/both.out"; then
+  fail "both-present run reported an install"
+fi
+[ ! -s "$bothlog/pkg.log" ] || fail "package manager ran when nano and tmux were present: $(cat "$bothlog/pkg.log")"
+[ "$(grep -c . "$bothlog/sudo.log")" -eq 1 ] || fail "sudo was used for more than the preflight probe: $(cat "$bothlog/sudo.log")"
+grep -qx -- '-n true' "$bothlog/sudo.log" || fail "unexpected sudo call: $(cat "$bothlog/sudo.log")"
+for name in "${skills[@]}"; do
+  cmp -s "$root/skills/$name/SKILL.md" "$both_dest/skills/$name/SKILL.md" || fail "both-present skill $name differs"
+done
+: > "$bothlog/sudo.log"
+: > "$bothlog/pkg.log"
+before_both_tmux="$(cat "$both_home/.tmux.conf")"
+(
+  cd "$tmp/empty"
+  PATH="$bothbin" HOME="$both_home" CLAUDE_CONFIG_DIR="$both_dest" /bin/bash "$root/setup.sh" >/dev/null
+)
+[ ! -s "$bothlog/pkg.log" ] || fail "second run called the package manager: $(cat "$bothlog/pkg.log")"
+[ "$(grep -c . "$bothlog/sudo.log")" -eq 1 ] || fail "second run used sudo to install: $(cat "$bothlog/sudo.log")"
+[ "$before_both_tmux" = "$(cat "$both_home/.tmux.conf")" ] || fail "second both-present run changed tmux.conf"
+[ ! -e "$both_dest/settings.json" ] || fail "both-present run created settings.json"
+
+# --- setup.sh --check is preflight only ---
+check_home="$tmp/check/home"
+mkdir -p "$check_home"
+(
+  cd "$tmp/empty"
+  HOME="$check_home" bash "$root/setup.sh" --check >"$tmp/check.out"
+)
+grep -q '^== tools$' "$tmp/check.out" || fail "--check missing tools section"
+grep -q '^== versions$' "$tmp/check.out" || fail "--check missing versions section"
+grep -q '^== repo$' "$tmp/check.out" || fail "--check missing repo section"
+grep -q '^== terminal$' "$tmp/check.out" || fail "--check missing terminal section"
+if grep -q 'Installed skills' "$tmp/check.out"; then
+  fail "--check installed skills"
+fi
+if grep -q 'cc-kit is ready' "$tmp/check.out"; then
+  fail "--check printed the install finish line"
+fi
+[ ! -e "$check_home/.claude" ] || fail "--check created a Claude config"
+[ ! -e "$check_home/.tmux.conf" ] || fail "--check wrote tmux.conf"
+[ ! -e "$check_home/cc-kit" ] || fail "--check wrote ~/cc-kit"
+(
+  cd "$tmp/empty"
+  cat "$root/setup.sh" | HOME="$check_home" bash -s -- --check >"$tmp/check-pipe.out"
+)
+grep -q '^== tools$' "$tmp/check-pipe.out" || fail "piped --check missing tools section"
+[ ! -e "$check_home/.claude" ] || fail "piped --check created a Claude config"
 
 # --- setup.sh: piped into bash, HOME is a temp dir, then a file re-run ---
 bhome="$tmp/boot/home"
@@ -225,11 +396,7 @@ rm -f "$bhome/.tmux.conf"
 )
 cmp -s "$bdest/CLAUDE.md" "$tmp/boot-claude.before" || fail "setup changed CLAUDE.md"
 [ ! -e "$bhome/interview-runbook.md" ] || fail "setup copied the runbook"
-[ ! -e "$bhome/cc-kit/interview-runbook.md" ] || fail "setup wrote the runbook into the kit"
-[ ! -e "$bhome/cc-kit/lock-records.sh" ] || fail "setup wrote lock-records.sh"
-[ ! -e "$bhome/cc-kit/CLAUDE.md" ] || fail "setup wrote a kit CLAUDE.md"
-[ ! -d "$bhome/cc-kit/agents" ] || fail "setup wrote agents"
-[ ! -d "$bhome/cc-kit/commands" ] || fail "setup wrote commands"
+[ ! -e "$bhome/cc-kit" ] || fail "setup wrote ~/cc-kit"
 [ ! -e "$bdest/cc-kit.md" ] || fail "setup left cc-kit.md"
 [ ! -e "$bdest/commands/explain.md" ] || fail "setup left commands/explain.md"
 find "$bdest/commands" -name 'explain.md.bak.*' | grep -q . || fail "setup did not move explain.md aside"
@@ -237,27 +404,20 @@ find "$bdest/commands" -name 'explain.md.bak.*' | grep -q . || fail "setup did n
 [ ! -e "$bdest/lock-records.sh" ] || fail "setup left lock-records.sh"
 [ ! -d "$bdest/agents" ] || [ -z "$(find "$bdest/agents" -type f)" ] || fail "setup installed agents"
 for name in "${skills[@]}"; do
-  cmp -s "$root/skills/$name/SKILL.md" "$bhome/cc-kit/skills/$name/SKILL.md" || fail "setup kit skill $name differs"
   cmp -s "$root/skills/$name/SKILL.md" "$bdest/skills/$name/SKILL.md" || fail "setup installed skill $name differs"
 done
-cmp -s "$root/vm-setup.sh" "$bhome/cc-kit/vm-setup.sh" || fail "setup vm-setup.sh differs"
-cmp -s "$root/install.sh" "$bhome/cc-kit/install.sh" || fail "setup install.sh differs"
-cmp -s "$root/preflight.sh" "$bhome/cc-kit/preflight.sh" || fail "setup preflight.sh differs"
-cmp -s "$root/settings.json" "$bhome/cc-kit/settings.json" || fail "setup settings.json differs"
-[ -x "$bhome/cc-kit/vm-setup.sh" ] || fail "setup vm-setup.sh is not executable"
-[ -x "$bhome/cc-kit/install.sh" ] || fail "setup install.sh is not executable"
-[ -x "$bhome/cc-kit/preflight.sh" ] || fail "setup preflight.sh is not executable"
 grep -q 'set -g mouse on' "$bhome/.tmux.conf" || fail "setup tmux missing mouse"
 grep -q 'set -s set-clipboard on' "$bhome/.tmux.conf" || fail "setup tmux missing clipboard"
 grep -q 'cc-kit is ready' "$tmp/boot.out" || fail "setup missing the finish message"
+grep -q 'Start Claude yourself' "$tmp/boot.out" || fail "setup finish line does not say to start Claude"
 grep -q '^== tools$' "$tmp/boot.out" || fail "setup did not run preflight"
-grep -q 'Installed skills' "$tmp/boot.out" || fail "setup did not run vm-setup"
-kit_line="$(grep -n 'installed  .*/cc-kit/preflight.sh' "$tmp/boot.out" | head -1 | cut -d: -f1)"
+grep -q 'Installed skills' "$tmp/boot.out" || fail "setup did not install skills"
+nano_line="$(grep -n '== nano and tmux' "$tmp/boot.out" | head -1 | cut -d: -f1)"
 skill_line="$(grep -n 'Installed skills' "$tmp/boot.out" | head -1 | cut -d: -f1)"
 pre_line="$(grep -n '^== tools$' "$tmp/boot.out" | head -1 | cut -d: -f1)"
 done_line="$(grep -n 'cc-kit is ready' "$tmp/boot.out" | head -1 | cut -d: -f1)"
-[ -n "$kit_line" ] && [ -n "$skill_line" ] && [ -n "$pre_line" ] && [ -n "$done_line" ] || fail "setup output missing a stage"
-[ "$kit_line" -lt "$skill_line" ] && [ "$skill_line" -lt "$pre_line" ] && [ "$pre_line" -lt "$done_line" ] || fail "setup stages out of order"
+[ -n "$nano_line" ] && [ -n "$skill_line" ] && [ -n "$pre_line" ] && [ -n "$done_line" ] || fail "setup output missing a stage"
+[ "$nano_line" -lt "$skill_line" ] && [ "$skill_line" -lt "$pre_line" ] && [ "$pre_line" -lt "$done_line" ] || fail "setup stages out of order"
 if grep -q 'interview-runbook' "$tmp/boot.out"; then
   fail "setup output names interview-runbook"
 fi
@@ -270,13 +430,7 @@ fi
 if grep 'tmux new-session' "$tmp/boot.out" | grep -Eq 'nano|timer\.sh|interview-runbook'; then
   fail "setup tmux suggestion opens the runbook or a timer"
 fi
-python3 - "$bdest/settings.json" <<'PY'
-import json, sys
-deny = json.load(open(sys.argv[1]))["permissions"]["deny"]
-want = ["Bash(git push:*)", "Bash(scp:*)", "Bash(rsync:*)", "Bash(sftp:*)"]
-if deny != want:
-    raise SystemExit("setup deny %s" % deny)
-PY
+[ ! -e "$bdest/settings.json" ] || fail "setup created settings.json"
 
 before_tmux="$(cat "$bhome/.tmux.conf")"
 (
@@ -284,11 +438,12 @@ before_tmux="$(cat "$bhome/.tmux.conf")"
   HOME="$bhome" CLAUDE_CONFIG_DIR="$bdest" bash "$root/setup.sh" >"$tmp/boot2.out"
 )
 cmp -s "$bdest/CLAUDE.md" "$tmp/boot-claude.before" || fail "second setup changed CLAUDE.md"
+[ ! -e "$bdest/settings.json" ] || fail "second setup created settings.json"
 [ "$before_tmux" = "$(cat "$bhome/.tmux.conf")" ] || fail "second setup changed tmux.conf"
 [ "$(grep -c 'set -g mouse on' "$bhome/.tmux.conf")" -eq 1 ] || fail "second setup duplicated mouse"
 [ "$(grep -c 'set -s set-clipboard on' "$bhome/.tmux.conf")" -eq 1 ] || fail "second setup duplicated clipboard"
 grep -q 'cc-kit is ready' "$tmp/boot2.out" || fail "second setup missing the finish message"
 [ ! -e "$bdest/cc-kit.md" ] || fail "second setup created cc-kit.md"
-bash "$root/tools/gen-bootstrap.sh" --check >/dev/null || fail "setup.sh is stale"
+[ ! -e "$bhome/cc-kit" ] || fail "second setup wrote ~/cc-kit"
 
 echo "ok"

@@ -33,7 +33,7 @@ wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bas
 
 No internet on the VM: paste `setup.sh` into the shell instead.
 
-`setup.sh` writes the kit into `~/cc-kit`, then installs the five skills, nano, tmux, and the mouse clipboard. It does not copy `interview-runbook.md` onto the VM, and it does not start a timer. Keep the runbook and the clock on your own computer.
+`setup.sh` installs the five skills, nano, tmux, and the mouse clipboard. It does not copy `interview-runbook.md` onto the VM, and it does not start a timer. Keep the runbook and the clock on your own computer.
 
 **2. Copy one case out of the kit and make it its own repo.** Copy only `repo/`. Do not work inside `~/cc-kit`, and do not copy `RUBRIC.md` or `.customer-answers.md` into the project.
 
@@ -50,9 +50,11 @@ That short hash is the starting commit for `/explain`.
 **3. Check the tools before the clock starts**
 
 ```bash
-bash ~/cc-kit/preflight.sh
+wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- --check
 cat README.md | head -30          # the run and test commands are in the case README
 ```
+
+`bash setup.sh --check` is the same read-only check when `setup.sh` is already on the VM.
 
 **4. Open tmux**
 
@@ -88,7 +90,7 @@ If you have a partner or a bot to play the customer, give them `.customer-answer
 - Stop coding by minute 35. `/explain` against the starting commit. Open `notes/explain.md`. After `/explain`, review findings are talking points only.
 - Minutes 40 to 50: you talk. Claude stays quiet unless you ask.
 
-Rules for the run: the VM's own Claude Code does the work, you check it. Nothing leaves the VM (the kit blocks `git push`, `scp`, `rsync` and `sftp`). Do not edit the records. Use Esc if a check is uncovered, scope creeps, tests get weakened, or records are edited.
+Rules for the run: the VM's own Claude Code does the work, you check it. Do not edit the records. Use Esc if a check is uncovered, scope creeps, tests get weakened, or records are edited.
 
 **7. After the run:** read `RUBRIC.md`, then fill in the debrief below.
 
@@ -125,11 +127,10 @@ Time at which I stopped coding:       (target: minute 35)
 
 Confirm these on the VM's Claude Code version.
 
-- `/permissions` shows deny rules for `git push`, `scp`, `rsync`, and `sftp`.
 - Typing `/` shows `explore-overview`, `explore-slice`, `design-plan`, `build-slice`, and `explain`. The kit does not install custom subagents.
 - `/code-review` is listed, or you have already decided to skip review. `/review` is not a stand-in.
 - Setup does not change `CLAUDE.md` and does not create `~/interview-runbook.md`.
-- `git push` is refused.
+- Setup does not create or edit `~/.claude/settings.json`.
 - Optional `chmod -R a-w <path>` makes a non-database file unwritable. A database file is skipped; copy it to `/tmp`.
 
 More cases: see [`new-case.md`](new-case.md).
