@@ -31,6 +31,7 @@ Say the pick and why in one line.
 - Cap its cost, time, and steps. Read-only tools for an agent.
 - New checks: 1 to 3. Exact command and expected result.
 - If a task uses a model, one check is a 3 to 5 case eval.
+- For an agent, the eval also checks the path: tools called, within caps, stopped cleanly.
 - Existing tests and baseline failures
 - Risks and unknowns
 If a model task cannot name its guardrails, use the lower step if it still solves the problem; otherwise shrink the slice.
