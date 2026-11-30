@@ -1,6 +1,6 @@
 ---
 name: design-plan
-description: Compare two ways to build the chosen slice, pick one, and write a one-screen plan with three checks and a short verification section.
+description: Compare two ways to build the slice, pick with the checks in order, and write a one-screen plan.
 argument-hint: [chosen slice]
 disable-model-invocation: true
 ---
@@ -9,30 +9,31 @@ You are in plan mode. Do not edit source. Use notes/project-overview.md and note
 
 The slice: $ARGUMENTS
 
-1. Approaches. Give 2 ways to build this slice, 2 or 3 lines each: the approach, its main tradeoff, and when it would be the wrong choice. Pick one and say why in one line. If the ways include plain code, one model call, or an agent loop, the first test is whether it solves the customer's actual problem in the request. Among approaches that do, pick the simplest. Do not let simplest win over solving the real problem.
+1. Approaches. Give 2 ways to build this slice, 2 or 3 lines each.
+Say the approach, its main tradeoff, and when it would be wrong.
+Keep the per-task split from Explore.
+Each task is plain code, one model call, or an agent loop.
+Give one reason the lower step falls short.
 
-2. Three checks, one or two lines each, in this order:
-- Covers the feature: what this slice delivers, and does not deliver, against the customer request
-- Respects the constraints: how it honors each confirmed constraint, or the conflict
-- Simplest option: why the pick is simpler than the other approach (fewer new pieces, reuses what exists)
+2. Pick, using these checks in order:
+- Solves the problem: does it fix the customer's actual problem in the request, on the real records? Drop any that don't.
+- Respects the constraints: each confirmed constraint, or the conflict.
+- Simplest: among what's left, the lowest step per task, fewer new pieces, reuses what exists.
+Say the pick and why in one line.
 
 3. The plan:
 - What we build, and what we deliberately do not
-- The files to touch
+- Files to touch
 - Input and output data and formats
-- New checks: 1 to 3 checks for the new behavior, each with the exact test or command and the expected result. Where there is no test framework, a command plus its expected output is fine.
-- Existing tests: the exact command from the Explore notes, and which tests already touch this slice
-- Baseline failures: treat tests that already fail at baseline as known, not as work for this slice, unless they block the slice or the interviewer wants them fixed
+- For each task that uses a model, name where the call is
+- Name its output schema and how it is checked
+- Name its fallback on bad output, failure, or timeout
+- Cap its cost, time, and steps. Read-only tools for an agent.
+- New checks: 1 to 3. Exact command and expected result.
+- If a task uses a model, one check is a 3 to 5 case eval.
+- Existing tests and baseline failures
 - Risks and unknowns
-
-If the plan uses a model, name the guardrails:
-- Where the call happens
-- The output shape (a JSON schema) and how it is validated
-- The fallback when the output is bad, or the call fails or times out
-- Caps on cost, time, and agent steps
-- Read-only tools by default for an agent
-- How the eval checks it
-If the plan cannot name these, choose plain code if it still solves the problem; otherwise shrink the slice.
+If a model task cannot name its guardrails, use the lower step if it still solves the problem; otherwise shrink the slice.
 
 If one question is still open and the answer would change the plan, list it with a default: "Open: X. Assuming Y." Do not ask the interviewer yourself. Wait; the user will decide whether to ask.
 

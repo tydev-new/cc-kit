@@ -57,7 +57,12 @@ Then give 2 or 3 candidate slices for the customer request. Each must be buildab
 
 Slice | Value | Effort | Risk | Files
 
-For each slice, state the approach that fits: plain code, one model call, or an agent loop. The first test is whether the approach solves the customer's actual problem in the request. Among approaches that do, pick the simplest and give one reason. Do not let simplest win over solving the real problem.
+For each candidate slice, list its tasks.
+For each task, use the lowest step that does the job on the real records.
+Plain code first.
+A single model call if plain code cannot.
+An agent loop only if one call is still not enough.
+Give one reason why the lower step falls short.
 
 Recommend one, say why, and say what would change your pick. Do not choose for me.
 
@@ -95,7 +100,7 @@ KITEOF
 write "$kit/skills/design-plan/SKILL.md" <<'KITEOF'
 ---
 name: design-plan
-description: Compare two ways to build the chosen slice, pick one, and write a one-screen plan with three checks and a short verification section.
+description: Compare two ways to build the slice, pick with the checks in order, and write a one-screen plan.
 argument-hint: [chosen slice]
 disable-model-invocation: true
 ---
@@ -104,30 +109,31 @@ You are in plan mode. Do not edit source. Use notes/project-overview.md and note
 
 The slice: $ARGUMENTS
 
-1. Approaches. Give 2 ways to build this slice, 2 or 3 lines each: the approach, its main tradeoff, and when it would be the wrong choice. Pick one and say why in one line. If the ways include plain code, one model call, or an agent loop, the first test is whether it solves the customer's actual problem in the request. Among approaches that do, pick the simplest. Do not let simplest win over solving the real problem.
+1. Approaches. Give 2 ways to build this slice, 2 or 3 lines each.
+Say the approach, its main tradeoff, and when it would be wrong.
+Keep the per-task split from Explore.
+Each task is plain code, one model call, or an agent loop.
+Give one reason the lower step falls short.
 
-2. Three checks, one or two lines each, in this order:
-- Covers the feature: what this slice delivers, and does not deliver, against the customer request
-- Respects the constraints: how it honors each confirmed constraint, or the conflict
-- Simplest option: why the pick is simpler than the other approach (fewer new pieces, reuses what exists)
+2. Pick, using these checks in order:
+- Solves the problem: does it fix the customer's actual problem in the request, on the real records? Drop any that don't.
+- Respects the constraints: each confirmed constraint, or the conflict.
+- Simplest: among what's left, the lowest step per task, fewer new pieces, reuses what exists.
+Say the pick and why in one line.
 
 3. The plan:
 - What we build, and what we deliberately do not
-- The files to touch
+- Files to touch
 - Input and output data and formats
-- New checks: 1 to 3 checks for the new behavior, each with the exact test or command and the expected result. Where there is no test framework, a command plus its expected output is fine.
-- Existing tests: the exact command from the Explore notes, and which tests already touch this slice
-- Baseline failures: treat tests that already fail at baseline as known, not as work for this slice, unless they block the slice or the interviewer wants them fixed
+- For each task that uses a model, name where the call is
+- Name its output schema and how it is checked
+- Name its fallback on bad output, failure, or timeout
+- Cap its cost, time, and steps. Read-only tools for an agent.
+- New checks: 1 to 3. Exact command and expected result.
+- If a task uses a model, one check is a 3 to 5 case eval.
+- Existing tests and baseline failures
 - Risks and unknowns
-
-If the plan uses a model, name the guardrails:
-- Where the call happens
-- The output shape (a JSON schema) and how it is validated
-- The fallback when the output is bad, or the call fails or times out
-- Caps on cost, time, and agent steps
-- Read-only tools by default for an agent
-- How the eval checks it
-If the plan cannot name these, choose plain code if it still solves the problem; otherwise shrink the slice.
+If a model task cannot name its guardrails, use the lower step if it still solves the problem; otherwise shrink the slice.
 
 If one question is still open and the answer would change the plan, list it with a default: "Open: X. Assuming Y." Do not ask the interviewer yourself. Wait; the user will decide whether to ask.
 
@@ -152,7 +158,13 @@ The agreed verification section is the definition of done.
 First, write a short test map (which test proves each check) to notes/verify-results.md, before any tests or feature code:
 - Each agreed check: the exact test or command, the input, and the expected result
 - The existing tests you will run as a baseline
-If the slice calls a model, the test map has two kinds of checks. Unit tests fake the model so they stay fast and repeatable. A small eval runs 3 to 5 real inputs from the records against the live API, with the expected answer or rule written down. Record the eval results in notes/verify-results.md.
+If the slice calls a model, the test map has two kinds of checks.
+Unit tests fake the model so they stay fast and repeatable.
+A small eval runs 3 to 5 real inputs from the records against the live API, with the expected answer or rule written down.
+Record the eval results in notes/verify-results.md.
+For an agent loop, the eval also checks the path, not just the final answer.
+Check which tools it called, that it stayed within the step and cost caps, and that it stopped cleanly.
+Fake the tools in unit tests so each step can be checked alone.
 If a check has no covering test or command, say so and stop. Do not add tests beyond the agreed checks.
 
 Do not wait for approval of the mapping. Continue immediately:
@@ -198,6 +210,7 @@ The outline, in this order:
 5. What I would do next, in priority order
 
 If the slice uses a model, the risks cover wrong or made-up answers, cost and latency per call, prompt injection from the records, and how a person catches a bad answer.
+For an agent, also wrong tool choices and runaway loops.
 
 Then list 3 to 5 hard "why not X?" questions an interviewer is likely to ask, each with a short, honest answer grounded in the code, the plan, or the conversation.
 

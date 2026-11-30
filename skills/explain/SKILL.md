@@ -26,6 +26,7 @@ The outline, in this order:
 5. What I would do next, in priority order
 
 If the slice uses a model, the risks cover wrong or made-up answers, cost and latency per call, prompt injection from the records, and how a person catches a bad answer.
+For an agent, also wrong tool choices and runaway loops.
 
 Then list 3 to 5 hard "why not X?" questions an interviewer is likely to ask, each with a short, honest answer grounded in the code, the plan, or the conversation.
 
