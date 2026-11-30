@@ -10,20 +10,15 @@ Our practice timing: 0-2 setup | 2-6 overview and pick | 6-8 slice map | 8-10 qu
 
 ## Install
 
-Clone this kit into your home folder, never inside the customer's project. If a clone is not allowed, paste `bootstrap-paste.sh`. That file is self-contained and does not download this repo. Then:
+On the VM, one command:
 
 ```bash
-bash ~/cc-kit/vm-setup.sh
-bash ~/cc-kit/preflight.sh
+wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash
 ```
 
-With a clone:
+No internet on the VM: paste `setup.sh` into the shell instead.
 
-```bash
-git clone https://github.com/tydev-new/cc-kit.git ~/cc-kit
-bash ~/cc-kit/vm-setup.sh
-bash ~/cc-kit/preflight.sh
-```
+That writes the kit into `~/cc-kit`, never inside the customer's project, then runs `vm-setup.sh` and `preflight.sh`. Safe to re-run. `setup.sh` contains the kit. It does not clone the repo or download any other kit file. Regenerate it with `bash tools/gen-bootstrap.sh` when kit files change.
 
 `vm-setup.sh` is safe to re-run. It:
 
@@ -41,8 +36,6 @@ tmux new-session -s interview \; split-window -h
 ```
 
 Start `claude` yourself in one pane, from the project directory. Use the other pane for a shell (`less`, tests, `git diff`). Keep the runbook and the clock on your own computer.
-
-`bootstrap-paste.sh` writes the same scripts and skills into `~/cc-kit` so you can run `vm-setup.sh` and `preflight.sh` after the paste. Regenerate it with `bash tools/gen-bootstrap.sh` when kit files change.
 
 Before the clock, from the project directory, record the starting commit with `git rev-parse --short HEAD`. If there is no `.git` folder, `git init` and make a baseline commit first. Shift+Tab should show auto mode. If it does not, use accept-edits. Type `/` and confirm the kit commands and `/code-review` are listed.
 
@@ -97,11 +90,11 @@ Guardrails on the VM are plan mode, auto or accept-edits, Esc, and the off-VM de
 |---|---|
 | `skills/*/SKILL.md` | Installed under `~/.claude/skills/`. Each has `disable-model-invocation: true`. |
 | `interview-runbook.md` | Repo only. Open it on your own computer. Setup does not copy it. |
-| `vm-setup.sh` | The one setup command. |
+| `setup.sh` | The one install command. Writes `~/cc-kit`, then runs `vm-setup.sh` and `preflight.sh`. |
+| `vm-setup.sh` | Installs nano, tmux, the skills, and the deny rules. `setup.sh` runs it. |
 | `install.sh` | Skills and deny rules. `vm-setup.sh` calls it. |
 | `settings.json` | Deny rules for `git push`, `scp`, `rsync`, `sftp`. |
-| `preflight.sh` | Read-only check of tools, the repo, and the starting commit. |
-| `bootstrap-paste.sh` | Writes `~/cc-kit` when the kit cannot be cloned. No network fetch. |
+| `preflight.sh` | Read-only check of tools, the repo, and the starting commit. `setup.sh` runs it. |
 | `cases/timer.sh` | Not installed or started. Use a clock on your own computer. |
 | `cases/` | Practice cases. Start at `cases/README.md`. |
 

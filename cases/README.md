@@ -27,14 +27,13 @@ There are no solutions in this repo. The records are synthetic: no real people o
 
 **1. Set up the kit, once**
 
-Clone, or paste `bootstrap-paste.sh` when a clone is not allowed. Then:
-
 ```bash
-bash ~/cc-kit/vm-setup.sh
-bash ~/cc-kit/preflight.sh
+wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash
 ```
 
-`vm-setup.sh` installs the five skills, nano, tmux, and the mouse clipboard. It does not copy `interview-runbook.md` onto the VM, and it does not start a timer. Keep the runbook and the clock on your own computer.
+No internet on the VM: paste `setup.sh` into the shell instead.
+
+`setup.sh` writes the kit into `~/cc-kit`, then installs the five skills, nano, tmux, and the mouse clipboard. It does not copy `interview-runbook.md` onto the VM, and it does not start a timer. Keep the runbook and the clock on your own computer.
 
 **2. Copy one case out of the kit and make it its own repo.** Copy only `repo/`. Do not work inside `~/cc-kit`, and do not copy `RUBRIC.md` or `.customer-answers.md` into the project.
 
