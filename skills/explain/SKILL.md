@@ -25,7 +25,7 @@ The outline, in this order:
 4. Risks and tradeoffs of this implementation (design sense), including anything unverified
 5. What I would do next, in priority order
 If more than one agent was considered and not built, say why, and list it as a next step.
-Next steps include the production loop: what to log, which outputs to sample for human review, how corrections become new eval cases, and moving to a cheaper model only if the eval still passes.
+Next steps include the production loop: what to log, which outputs to sample for human review, how corrections become new cases for the score check, and moving to a cheaper model only if the score check still passes.
 
 If the slice uses a model, the risks cover wrong or made-up answers, cost and latency per call, prompt injection from the records, and how a person catches a bad answer.
 For an agent, also wrong tool choices and runaway loops.

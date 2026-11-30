@@ -31,16 +31,15 @@ Say the pick and why in one line.
 - Name its output schema and how it is checked
 - Name its fallback on bad output, failure, or timeout
 - Cap its cost, time, and steps. Read-only tools for an agent.
-- New checks: 1 to 3. Exact command and expected result.
-- One of them is a score check for every slice, model or not: a small script or test in the repo that runs the slice over the real records, or the labeled subset, and prints agreement with ground truth, for example 46 of 50 agree.
+- New checks: 1 to 3. Exact command and expected result. The score check is one of them.
+- The score check is the slice's one eval, for every slice, model or not. It is a small script or test in the repo that runs the slice over the real records, or the labeled subset, and prints agreement with ground truth, for example 9 of 10 agree.
 - Keep the score check small: under about 20 lines and at most 10 labeled cases. If no ground truth exists, use 5 hand-labeled cases and call them draft truth.
-- Tie the pass bar to the costly error, for example zero wrong approvals and at most 1 of 5 wrong denials.
+- Tie the pass bar to the costly error, for example zero wrong approvals and at most 1 wrong denial.
 - Include some bad or surprising records in the cases, not only easy ones.
-- If the slice chains steps, such as parse, decide, act, check each step and the end-to-end result. Judge a decision step on the input it was given.
-- If a task uses a model, the checks are unit tests with the model (and tools) faked, plus a 3 to 5 case live eval.
-- Write a pass bar for the eval, for example 4 of 5 cases pass.
-- For an agent, the eval also checks the path: tools called, within caps, stopped cleanly.
-- For more than one agent, the eval also checks the handoffs between agents and caps across the whole run.
+- Check end to end. Add a per-step check only when the slice really chains steps, such as parse, decide, act. Keep the total within the 1 to 3. Judge a decision step on the input it was given.
+- If a task uses a model, keep unit tests with the model and tools faked. The score check runs against the live model.
+- For an agent, the score check also checks the path: tools called, within caps, stopped cleanly.
+- For more than one agent, the score check also checks the handoffs between agents and caps across the whole run.
 - Existing tests and baseline failures
 - Risks and unknowns
 If a model task cannot name its guardrails, use the lower step if it still solves the problem; otherwise shrink the slice.
