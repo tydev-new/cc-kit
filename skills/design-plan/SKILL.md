@@ -26,11 +26,16 @@ Say the pick and why in one line.
 - What we build, and what we deliberately do not
 - Files to touch
 - Input and output data and formats
+- The decision the slice makes and its costly error, from the overview
 - For each task that uses a model, name where the call is
 - Name its output schema and how it is checked
 - Name its fallback on bad output, failure, or timeout
 - Cap its cost, time, and steps. Read-only tools for an agent.
 - New checks: 1 to 3. Exact command and expected result.
+- One of them is a score check for every slice, model or not: a small script or test in the repo that runs the slice over the real records, or the labeled subset, and prints agreement with ground truth, for example 46 of 50 agree.
+- Tie the pass bar to the costly error, for example zero wrong approvals and at most 1 of 5 wrong denials.
+- Include some bad or surprising records in the cases, not only easy ones.
+- If the slice chains steps, such as parse, decide, act, check each step and the end-to-end result. Judge a decision step on the input it was given.
 - If a task uses a model, the checks are unit tests with the model (and tools) faked, plus a 3 to 5 case live eval.
 - Write a pass bar for the eval, for example 4 of 5 cases pass.
 - For an agent, the eval also checks the path: tools called, within caps, stopped cleanly.

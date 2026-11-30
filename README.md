@@ -78,7 +78,7 @@ Follow `interview-runbook.md` on your own computer.
 |---|---|---|
 | Explore | `/explore-overview` with the customer request. It writes a constraints list and ends with 2 or 3 candidate slices and a recommendation. You pick. Then `/explore-slice` for that slice. | Stay out of plan mode so the notes files can be written |
 | Design | One `/design-plan`. Read the three checks in order: covers the feature, respects the constraints, simplest option. Say the verification checks aloud. | Plan mode |
-| Build and test | `/build-slice`. It writes a test map to `notes/verify-results.md` first, then continues. Two commits. | Auto, or accept-edits. Never bypass |
+| Build and test | `/build-slice`. It writes a test map to `notes/verify-results.md` first, then continues. Every slice gets a committed score script you can rerun in the demo. Two commits. | Auto, or accept-edits. Never bypass |
 | Present | `/explain` against the starting commit from setup. | You talk. Claude does not present |
 
 Pick the slice about 2 minutes after the overview lands, and no later than minute 7. Say what you are building and why, and ask whether you missed a hard constraint. At minute 8, ask at most 4 feature-detail questions from `notes/feature-map.md`. If an answer kills the slice, switch to the runner-up.
