@@ -13,6 +13,7 @@ if sudo -n true 2>/dev/null; then echo "  sudo: yes"; else echo "  sudo: no (pla
 if python3 -c "import pytest" 2>/dev/null; then echo "  pytest: installed"; else echo "  pytest: not installed"; fi
 echo "== repo"
 git status -sb 2>&1 | head -5
+echo "  starting commit: $(git rev-parse --short HEAD 2>&1)"
 git log --oneline -3 2>&1
 ls -1 | head -20
 ls pyproject.toml setup.cfg pytest.ini tox.ini Makefile package.json requirements*.txt 2>/dev/null

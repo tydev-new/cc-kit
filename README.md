@@ -1,30 +1,40 @@
 # cc-kit
 
-Claude Code skills for a timed live build on an unfamiliar codebase: Explore, Design, Build, then Present.
+Claude Code skills for a timed live build on an unfamiliar codebase. Four stages: Explore, Design, Build and test, Present.
 
-`interview-runbook.md` is the checklist. Keep it open on your own computer. The VM setup does not copy it, open it, or start a timer. The clock stays on your own computer.
+A slice is the one feature you will actually build and demo. The skills are procedures you trigger. They do not choose the slice. There are no custom subagents. Use the built-in Explore subagent, plan mode, `/diff`, and `/code-review low`. Never `/code-review ultra`. If `/code-review` is missing, skip review. Do not use `/review` as a substitute. `/explain` stays in the main session.
 
-The skills are procedures you trigger. They do not choose the slice.
+`interview-runbook.md` is the checklist for the hour. Keep it open on your own computer. Setup does not copy it, open it, or start a timer. The talk split is in the runbook.
 
-## One command
+Our practice timing: 0-2 setup | 2-6 overview and pick | 6-8 slice map | 8-10 questions | 10-18 plan | 18-35 build | 35-40 explain and demo | 40-50 talk. Always stop coding at least 5 minutes before the talk.
 
-After the kit is on the VM:
+## Install
+
+Clone this kit into your home folder, never inside the customer's project. If a clone is not allowed, paste `bootstrap-paste.sh`. That file is self-contained and does not download this repo. Then:
+
+```bash
+bash ~/cc-kit/vm-setup.sh
+bash ~/cc-kit/preflight.sh
+```
+
+With a clone:
 
 ```bash
 git clone https://github.com/tydev-new/cc-kit.git ~/cc-kit
 bash ~/cc-kit/vm-setup.sh
+bash ~/cc-kit/preflight.sh
 ```
 
 `vm-setup.sh` is safe to re-run. It:
 
 1. Installs `nano` and `tmux` if they are not on PATH. It detects apt-get, dnf, yum, or apk, and uses sudo only when you are not root.
 2. Merges mouse selection and an OSC 52 clipboard into `~/.tmux.conf`.
-3. Runs `install.sh`, which copies these skills into `~/.claude/skills/`: `explore-overview`, `explore-slice`, `design-alts`, `design-decide`, `design-plan`, `build-slice`, `explain`.
+3. Runs `install.sh`, which copies these skills into `~/.claude/skills/`: `explore-overview`, `explore-slice`, `design-plan`, `build-slice`, `explain`. A re-run removes retired skills if a previous install left them (`design-alts`, `design-decide`, `inspect-records`), and moves `~/.claude/commands/explain.md` aside when that old command is present.
 4. Merges off-VM deny rules (`git push`, `scp`, `rsync`, `sftp`) into `~/.claude/settings.json`. Existing rules are kept.
 
-It does not start Claude. It does not write or edit a user or project `CLAUDE.md`. It does not copy the runbook onto the VM. It does not install or start a timer. It does not install anything under `agents/` or `commands/`. If a previous install left `~/.claude/commands/explain.md`, that file is moved aside so it does not conflict with `~/.claude/skills/explain/SKILL.md`.
+It does not start Claude. It does not write or edit a user or project `CLAUDE.md`. It does not ship or write `CLAUDE.md` or `~/.claude/cc-kit.md`. It does not copy the runbook onto the VM. It does not install or start a timer. It does not install anything under `agents/` or `commands/`.
 
-Suggested tmux session. The script prints this and does not run it. It does not open the runbook:
+Suggested tmux session. The script prints this and does not run it:
 
 ```bash
 tmux new-session -s interview \; split-window -h
@@ -32,11 +42,9 @@ tmux new-session -s interview \; split-window -h
 
 Start `claude` yourself in one pane, from the project directory. Use the other pane for a shell (`less`, tests, `git diff`). Keep the runbook and the clock on your own computer.
 
-Then, from the project directory: `bash ~/cc-kit/preflight.sh`
+`bootstrap-paste.sh` writes the same scripts and skills into `~/cc-kit` so you can run `vm-setup.sh` and `preflight.sh` after the paste. Regenerate it with `bash tools/gen-bootstrap.sh` when kit files change.
 
-No clone possible? Paste or run `bootstrap-paste.sh`. It installs the same skills, the deny rules, `lock-records.sh`, and the tmux clipboard lines, with no network. It also leaves `CLAUDE.md` alone, does not copy the runbook, and does not start a timer or Claude. Regenerate it with `bash tools/gen-bootstrap.sh` when kit files change.
-
-Clone this kit into your home folder, never inside the customer's project.
+Before the clock, from the project directory, record the starting commit with `git rev-parse --short HEAD`. If there is no `.git` folder, `git init` and make a baseline commit first. Shift+Tab should show auto mode. If it does not, use accept-edits. Type `/` and confirm the kit commands and `/code-review` are listed.
 
 ## Mouse copy over SSH
 
@@ -59,24 +67,29 @@ If the terminal blocks OSC 52, hold Shift and drag. That bypasses tmux and uses 
 
 ## Flow
 
-Follow `interview-runbook.md` on your own computer. Minute marks live there, not in a file the VM setup installs.
+Follow `interview-runbook.md` on your own computer.
 
 | Stage | You type | Mode |
 |---|---|---|
-| Explore | `/explore-overview`, then `/explore-slice`. Confirm the constraints-and-resources list. Lock the records path. | Stay out of plan mode so the notes files can be written |
-| Design | `/design-alts`. Run `/design-decide` only if the answers change the pick. Then `/design-plan`. The plan starts with three checks: covers the feature, respects the confirmed constraints, simplest option. | Plan mode |
-| Build | `/build-slice` | Leave plan mode. Auto, or accept-edits. Not bypass |
-| Present | `/explain` | You talk. Claude does not present |
+| Explore | `/explore-overview` with the customer request. It writes a constraints list and ends with 2 or 3 candidate slices and a recommendation. You pick. Then `/explore-slice` for that slice. | Stay out of plan mode so the notes files can be written |
+| Design | One `/design-plan`. Read the three checks in order: covers the feature, respects the constraints, simplest option. Say the verification checks aloud. | Plan mode |
+| Build and test | `/build-slice`. It writes a test map to `notes/verify-results.md` first, then continues. Two commits. | Auto, or accept-edits. Never bypass |
+| Present | `/explain` against the starting commit from setup. | You talk. Claude does not present |
 
-After Explore names the records path, lock that path:
+Pick the slice about 2 minutes after the overview lands, and no later than minute 7. Say what you are building and why, and ask whether you missed a hard constraint. At minute 8, ask at most 4 feature-detail questions from `notes/feature-map.md`. If an answer kills the slice, switch to the runner-up.
+
+Optional, after you have looked at the records:
 
 ```bash
-bash ~/cc-kit/lock-records.sh path/to/records
+chmod -R a-w <path>
+# undo: chmod -R u+w <path>
 ```
 
-Pass the path. The script does not search for `records/`, `data/`, or `extracted/`. It does not chmod database files, because SQLite breaks when the file mode changes. Copy a database to `/tmp` and query the copy. `--unlock` with the same path undoes the lock.
+Skip a database file. Copy that file to `/tmp` instead.
 
-Guardrails on the VM are plan mode, auto or accept-edits, Esc, the off-VM deny rules, and `lock-records.sh`. The playbook itself is the skills plus the runbook on your computer.
+If you are ahead and a check has passed by about minute 31, you may run `/diff`, then `/code-review low`, and only before `/explain`. Never `/code-review ultra`. If `/code-review` is missing, skip review. Do not use `/review` as a substitute. After `/explain`, review findings are talking points only.
+
+Guardrails on the VM are plan mode, auto or accept-edits, Esc, and the off-VM deny rules.
 
 ## What's inside
 
@@ -86,19 +99,17 @@ Guardrails on the VM are plan mode, auto or accept-edits, Esc, the off-VM deny r
 | `interview-runbook.md` | Repo only. Open it on your own computer. Setup does not copy it. |
 | `vm-setup.sh` | The one setup command. |
 | `install.sh` | Skills and deny rules. `vm-setup.sh` calls it. |
-| `settings.json` | `git push`, `scp`, `rsync`, `sftp`. No hard-coded records path denies. |
-| `lock-records.sh` | You run it with the records path from the Explore notes. |
-| `preflight.sh` | Read-only check of tools and the repo. Not part of install. |
-| `bootstrap-paste.sh` | Same Claude-side install when the kit cannot be cloned. |
-| `agents/`, `commands/`, `skills/inspect-records/` | History. Not installed. |
+| `settings.json` | Deny rules for `git push`, `scp`, `rsync`, `sftp`. |
+| `preflight.sh` | Read-only check of tools, the repo, and the starting commit. |
+| `bootstrap-paste.sh` | Writes `~/cc-kit` when the kit cannot be cloned. No network fetch. |
 | `cases/timer.sh` | Not installed or started. Use a clock on your own computer. |
 | `cases/` | Practice cases. Start at `cases/README.md`. |
 
-There is no kit `CLAUDE.md`. Setup does not create `~/.claude/cc-kit.md` and does not add an import line to `~/.claude/CLAUDE.md`.
+There is no kit `CLAUDE.md`. Setup does not create `~/.claude/cc-kit.md` and does not edit `~/.claude/CLAUDE.md` or the project's `CLAUDE.md`.
 
 ## Confirm
 
-- Typing `/` lists the seven skills above.
+- Typing `/` lists `explore-overview`, `explore-slice`, `design-plan`, `build-slice`, and `explain`, plus `/code-review` when that built-in is installed.
 - The kit does not add custom subagents.
 - `/permissions` lists deny rules for `git push`, `scp`, `rsync`, and `sftp`.
 - `~/.claude/CLAUDE.md` and the project's `CLAUDE.md` are unchanged.

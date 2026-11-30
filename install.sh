@@ -12,11 +12,16 @@ mkdir -p "$dest/skills"
 skills=(
   explore-overview
   explore-slice
-  design-alts
-  design-decide
   design-plan
   build-slice
   explain
+)
+
+# Previous kits installed these. A re-run removes them so / does not list retired commands.
+retired_skills=(
+  design-alts
+  design-decide
+  inspect-records
 )
 
 install_file() {
@@ -51,6 +56,38 @@ for name in "${skills[@]}"; do
   install_file "$from" "$dest/skills/$name/SKILL.md"
 done
 
+for name in "${retired_skills[@]}"; do
+  if [ -e "$dest/skills/$name" ]; then
+    rm -rf "$dest/skills/$name"
+    echo "removed    $dest/skills/$name"
+  fi
+done
+
+# Old paste installs dropped this next to the Claude config. The runbook uses chmod directly.
+if [ -e "$dest/lock-records.sh" ]; then
+  rm -f "$dest/lock-records.sh"
+  echo "removed    $dest/lock-records.sh"
+fi
+
+# A kit must not leave its own CLAUDE.md or cc-kit.md in the Claude config.
+# Leave a user or project CLAUDE.md alone.
+if [ -e "$dest/cc-kit.md" ]; then
+  rm -f "$dest/cc-kit.md"
+  echo "removed    $dest/cc-kit.md"
+fi
+
+# These agents and commands are not part of the kit. Drop them if an older copy left them.
+for leftover in \
+  "$dest/agents/codebase-mapper.md" \
+  "$dest/agents/qa-tester.md" \
+  "$dest/commands/question.md"
+do
+  if [ -e "$leftover" ]; then
+    rm -f "$leftover"
+    echo "removed    $leftover"
+  fi
+done
+
 # Off-VM deny rules only. Existing rules are kept. Records paths are not hard-coded here.
 if command -v python3 >/dev/null 2>&1; then
   target="$dest/settings.json"
@@ -79,4 +116,3 @@ echo "Installed skills under $dest/skills/. Did not install agents or commands."
 echo "Did not modify CLAUDE.md, did not copy the runbook, and did not start a timer or Claude."
 echo "Suggested tmux session (run it yourself; it does not open the runbook):"
 echo "  tmux new-session -s interview \\; split-window -h"
-echo "Records lock, after Explore names the path: bash $src/lock-records.sh path/to/records"
