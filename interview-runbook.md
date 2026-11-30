@@ -78,3 +78,45 @@ STOP: Stop coding by minute 35, finished or not.
 - First check not passing by 28: cut to that one check.
 - Minute 35: stop.
 - Cut questions to 2. Skip the optional review. Never take time from /explain and the talk.
+
+## Common tools
+
+Some of these may be missing on the VM. Preflight shows which. Claude can run them for you.
+
+tmux. Keep Claude in one pane. Use the other for records, git, and tests. Split, switch pane, or scroll.
+`Ctrl-b %` and `Ctrl-b o`
+`Ctrl-b [` (q to leave)
+
+nano. Change a few lines in a note or a small file.
+`nano notes/feature-map.md`
+
+less. Read a long file or a record without editing it.
+`less -N records/file.csv`
+
+git. See what changed, set a mess aside, or put one file back.
+`git status` and `git diff` and `git log --oneline -5`
+`git stash` and `git restore path/to/file`
+
+rg. Search the code, and limit it to one language.
+`rg "amount" -t py`
+
+fd. Find files by name. On some VMs the command is fdfind.
+`fd csv` or `fdfind csv`
+
+jq. Peek at the first JSON record to see its shape.
+`jq '.[0]' records/file.json`
+
+mlr. Head, a count (stats1), or a filter on a CSV while you look at the records.
+`mlr --csv head -n 5 records/file.csv`
+`mlr --csv filter '$amount > 0' records/file.csv`
+
+duckdb. Run SQL straight on a CSV or a JSON file.
+`duckdb -c "SELECT * FROM 'records/file.csv' LIMIT 5"`
+
+sqlite3. Open a .db and list the tables or the schema.
+`sqlite3 app.db ".tables"`
+`sqlite3 app.db ".schema"`
+
+pytest. Run one test, stop at the first failure, or match a name.
+`python3 -m pytest tests/test_one.py -x`
+`python3 -m pytest -k amount`
