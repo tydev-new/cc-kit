@@ -16,6 +16,11 @@ Give a short map of that slice:
 - Existing tests that already touch this slice, with file paths. If there are none, say so.
 - One plain ASCII flow diagram of the path, readable in a terminal on a dark background. No Mermaid, no color.
 
+If a task needs a model, confirm model access.
+The SDK is installed.
+The API key is present in the environment. Never print it.
+One tiny call works. Note the result.
+
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.
 
 Then add up to 4 questions for the interviewer, best first, only ones whose answer would change the slice, the files, the I/O, or the checks. These are feature-detail questions. Do not ask whether a hard constraint is missing; that was already asked when the slice was picked. Do not treat unanswered questions as facts.

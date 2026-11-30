@@ -24,11 +24,13 @@ The outline, in this order:
 3. What I built, with evidence from the diff and notes/verify-results.md, plus a short demo command I can run
 4. Risks and tradeoffs of this implementation (design sense), including anything unverified
 5. What I would do next, in priority order
+If more than one agent was considered and not built, say why, and list it as a next step.
 
 If the slice uses a model, the risks cover wrong or made-up answers, cost and latency per call, prompt injection from the records, and how a person catches a bad answer.
 For an agent, also wrong tool choices and runaway loops.
 
 Then list 3 to 5 hard "why not X?" questions an interviewer is likely to ask, each with a short, honest answer grounded in the code, the plan, or the conversation.
+If the slice uses a model or an agent, include "why not one step lower?"
 
 Flag any claim that the diff, a test, a command output, a notes file, or a clear exchange in this conversation does not support. Do not invent files, types, fields, answers, or results.
 

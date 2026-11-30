@@ -22,13 +22,16 @@ Give a short project overview:
 
 Then give 2 or 3 candidate slices for the customer request. Each must be buildable in about 20 minutes and demoable on the real records. Present them as a table:
 
-Slice | Value | Effort | Risk | Files
+Slice | Value | Effort | Risk | Approach | Files
+
+Approach is the step per task: plain code, one model call, an agent loop, or more than one agent.
 
 For each candidate slice, list its tasks.
 For each task, use the lowest step that does the job on the real records.
 Plain code first.
 A single model call if plain code cannot.
 An agent loop only if one call is still not enough.
+More than one agent only if a single agent cannot do it: the subtasks are truly independent and can run in parallel, or one context cannot hold the work. Name the reason.
 Give one reason why the lower step falls short.
 
 Recommend one, say why, and say what would change your pick. Do not choose for me.

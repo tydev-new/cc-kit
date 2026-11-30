@@ -13,6 +13,7 @@ The slice: $ARGUMENTS
 Say the approach, its main tradeoff, and when it would be wrong.
 Keep the per-task split from Explore.
 Each task is plain code, one model call, or an agent loop.
+More than one agent only if a single agent cannot do it: the subtasks are truly independent and can run in parallel, or one context cannot hold the work. Name the reason.
 Give one reason the lower step falls short.
 
 2. Pick, using these checks in order:
@@ -30,8 +31,10 @@ Say the pick and why in one line.
 - Name its fallback on bad output, failure, or timeout
 - Cap its cost, time, and steps. Read-only tools for an agent.
 - New checks: 1 to 3. Exact command and expected result.
-- If a task uses a model, one check is a 3 to 5 case eval.
+- If a task uses a model, the checks are unit tests with the model (and tools) faked, plus a 3 to 5 case live eval.
+- Write a pass bar for the eval, for example 4 of 5 cases pass.
 - For an agent, the eval also checks the path: tools called, within caps, stopped cleanly.
+- For more than one agent, the eval also checks the handoffs between agents and caps across the whole run.
 - Existing tests and baseline failures
 - Risks and unknowns
 If a model task cannot name its guardrails, use the lower step if it still solves the problem; otherwise shrink the slice.

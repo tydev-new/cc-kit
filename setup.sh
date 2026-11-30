@@ -55,13 +55,16 @@ Give a short project overview:
 
 Then give 2 or 3 candidate slices for the customer request. Each must be buildable in about 20 minutes and demoable on the real records. Present them as a table:
 
-Slice | Value | Effort | Risk | Files
+Slice | Value | Effort | Risk | Approach | Files
+
+Approach is the step per task: plain code, one model call, an agent loop, or more than one agent.
 
 For each candidate slice, list its tasks.
 For each task, use the lowest step that does the job on the real records.
 Plain code first.
 A single model call if plain code cannot.
 An agent loop only if one call is still not enough.
+More than one agent only if a single agent cannot do it: the subtasks are truly independent and can run in parallel, or one context cannot hold the work. Name the reason.
 Give one reason why the lower step falls short.
 
 Recommend one, say why, and say what would change your pick. Do not choose for me.
@@ -90,6 +93,11 @@ Give a short map of that slice:
 - Existing tests that already touch this slice, with file paths. If there are none, say so.
 - One plain ASCII flow diagram of the path, readable in a terminal on a dark background. No Mermaid, no color.
 
+If a task needs a model, confirm model access.
+The SDK is installed.
+The API key is present in the environment. Never print it.
+One tiny call works. Note the result.
+
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.
 
 Then add up to 4 questions for the interviewer, best first, only ones whose answer would change the slice, the files, the I/O, or the checks. These are feature-detail questions. Do not ask whether a hard constraint is missing; that was already asked when the slice was picked. Do not treat unanswered questions as facts.
@@ -113,6 +121,7 @@ The slice: $ARGUMENTS
 Say the approach, its main tradeoff, and when it would be wrong.
 Keep the per-task split from Explore.
 Each task is plain code, one model call, or an agent loop.
+More than one agent only if a single agent cannot do it: the subtasks are truly independent and can run in parallel, or one context cannot hold the work. Name the reason.
 Give one reason the lower step falls short.
 
 2. Pick, using these checks in order:
@@ -130,8 +139,10 @@ Say the pick and why in one line.
 - Name its fallback on bad output, failure, or timeout
 - Cap its cost, time, and steps. Read-only tools for an agent.
 - New checks: 1 to 3. Exact command and expected result.
-- If a task uses a model, one check is a 3 to 5 case eval.
+- If a task uses a model, the checks are unit tests with the model (and tools) faked, plus a 3 to 5 case live eval.
+- Write a pass bar for the eval, for example 4 of 5 cases pass.
 - For an agent, the eval also checks the path: tools called, within caps, stopped cleanly.
+- For more than one agent, the eval also checks the handoffs between agents and caps across the whole run.
 - Existing tests and baseline failures
 - Risks and unknowns
 If a model task cannot name its guardrails, use the lower step if it still solves the problem; otherwise shrink the slice.
@@ -163,9 +174,12 @@ If the slice calls a model, the test map has two kinds of checks.
 Unit tests fake the model so they stay fast and repeatable.
 A small eval runs 3 to 5 real inputs from the records against the live API, with the expected answer or rule written down.
 Record the eval results in notes/verify-results.md.
+Use the written pass bar in the plan to decide pass or fail, for example 4 of 5 cases pass.
+One short retry still applies.
 For an agent loop, the eval also checks the path, not just the final answer.
 Check which tools it called, that it stayed within the step and cost caps, and that it stopped cleanly.
 Fake the tools in unit tests so each step can be checked alone.
+For more than one agent, the eval also checks the handoffs between agents and caps across the whole run.
 If a check has no covering test or command, say so and stop. Do not add tests beyond the agreed checks.
 
 Do not wait for approval of the mapping. Continue immediately:
@@ -209,11 +223,13 @@ The outline, in this order:
 3. What I built, with evidence from the diff and notes/verify-results.md, plus a short demo command I can run
 4. Risks and tradeoffs of this implementation (design sense), including anything unverified
 5. What I would do next, in priority order
+If more than one agent was considered and not built, say why, and list it as a next step.
 
 If the slice uses a model, the risks cover wrong or made-up answers, cost and latency per call, prompt injection from the records, and how a person catches a bad answer.
 For an agent, also wrong tool choices and runaway loops.
 
 Then list 3 to 5 hard "why not X?" questions an interviewer is likely to ask, each with a short, honest answer grounded in the code, the plan, or the conversation.
+If the slice uses a model or an agent, include "why not one step lower?"
 
 Flag any claim that the diff, a test, a command output, a notes file, or a clear exchange in this conversation does not support. Do not invent files, types, fields, answers, or results.
 
