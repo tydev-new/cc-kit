@@ -53,7 +53,6 @@ fi
 main() {
   local dest bak cmd name leftover
   local -a need=()
-  local -a optional=()
 
   echo "== nano and tmux"
   for cmd in nano tmux; do
@@ -74,17 +73,6 @@ main() {
         exit 1
       fi
     done
-  fi
-
-  command -v rg >/dev/null 2>&1 || optional+=(ripgrep)
-  command -v jq >/dev/null 2>&1 || optional+=(jq)
-  if [ "${#optional[@]}" -gt 0 ]; then
-    echo "== optional: ${optional[*]}"
-    if install_packages "${optional[@]}"; then
-      echo "optional packages requested"
-    else
-      echo "optional packages were not installed; continuing"
-    fi
   fi
 
   echo "== tmux clipboard"

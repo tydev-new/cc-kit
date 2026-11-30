@@ -304,7 +304,8 @@ EOF
   chmod +x "$bothbin/$mgr"
 done
 chmod +x "$bothbin/sudo"
-for cmd in nano tmux rg jq; do
+# rg and jq are missing on purpose. Setup must not install them.
+for cmd in nano tmux; do
   stub_ok "$bothbin" "$cmd"
 done
 for cmd in dirname id env grep tail cat chmod cp mkdir mktemp date python3 cmp mv find head dd stat rm ls git tput wc; do
@@ -325,6 +326,11 @@ fi
 if grep -q 'installing' "$tmp/both.out"; then
   fail "both-present run said it was installing"
 fi
+if grep -q '== optional' "$tmp/both.out"; then
+  fail "setup still tries an optional package install"
+fi
+grep -qE '^  rg +MISSING$' "$tmp/both.out" || fail "preflight dropped rg"
+grep -qE '^  jq +MISSING$' "$tmp/both.out" || fail "preflight dropped jq"
 if grep -E -q '^installed  (nano|tmux) ' "$tmp/both.out"; then
   fail "both-present run reported an install"
 fi
