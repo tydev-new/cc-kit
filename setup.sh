@@ -260,7 +260,65 @@ Do not edit any code except writing the overview file at the end.
 
 Use the Explore subagent if helpful, with thoroughness quick. Keep this pass thin. Do not inventory every data structure or map unused packages.
 
+Time budget: 3 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60. This pass reads only the brief, the README, the main code path, and samples of the record files (a few rows or records from each file, not the full file).
+
+Steps, in order. Check the clock before each step after the first:
+1. Read the brief.
+2. Read the README.
+3. Read the main code path.
+4. Sample the record files. Do not read a record file through to the end.
+5. Write the card and the detail.
+
+When 3 minutes are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Overview budget used (3 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. Mark the notes file, and any section you did not finish, with the words not finished. Do not invent the missing parts.
+
 The customer request: $ARGUMENTS
+
+The chat reply and notes/project-overview.md are the same text. Both start with the summary card. Next, a line whose only characters are three hyphens. Then the detail. Do not put anything before the card, and do not add a second summary after it. The detail below the divider is the backup. Leave it complete.
+
+Summary card. A reader should understand it in about 60 seconds. Use complete, plain sentences. No fragments. No "label: value" shorthand. No arrows. No tables. No diagrams. Wrap near 100 columns. The card is about 15 to 25 lines, counting headings and the blank lines between sections. The divider is not part of that count.
+
+Each section is a fixed bold heading alone on its line, then one short paragraph. Put a blank line between sections. Do not drop a heading. Keep each paragraph to one or two sentences and at most two lines. If the card would pass 25 lines, shorten the sentences.
+
+Every section ends with its source in parentheses, as the last words of the paragraph. Use one of these and no other ending:
+- File paths the sentences came from, for example (`CUSTOMER.md`, `records/past_decisions.csv`, `priorauth/engine.py`).
+- (Our recommendation, based on the sections above)
+- (Inference, not stated in any file)
+- (Not answered in any file)
+Cite paths when a file states it. Use the recommendation ending only when the section is our pick. Use the inference ending when we concluded it and no file states it. Use the last ending when nothing answers it. Do not stack two endings. If the only source is this conversation and no file contains it, use the inference ending. Do not invent a file path.
+
+Numbers come before the explanation. Write "9 of 10 labeled cases agree, so the pass bar holds." Do not write "Agreement: 9/10 -> pass."
+
+Only the 3 data problems that change the build go in the card. A problem changes the build when it would change the slice, the files, or the checks. If more than three would, keep the three with the biggest effect. Every other bad or surprising case stays in the detail. Lead with the count, then say why it changes the build.
+
+The score check is the slice's one eval, for every slice. It runs the slice on the real records, or the labeled subset, and prints agreement with ground truth. The pass bar is tied to the costly error, the wrong answer that costs more. Never invent a score. The ladder, the pick checks, the score check model, and ASCII-only diagrams stay in the detail, in the wording below. Do not rewrite them.
+
+The lines under the headings below are instructions. Do not copy them into the card.
+
+**Customer**
+Who they are and what they asked for.
+
+**What's the issue**
+The problem in their operation, as stated.
+
+**Our goal**
+The outcome this build is for.
+
+**What the code does today**
+What the program does on the main path. Name the entry point in the sentence.
+
+**Data problems that change the build**
+At most three problems that change the build, numbers first. If none change the build, say that and cite what you inspected. If you could not inspect the records, say so.
+
+**Ground truth**
+Historical decisions, labels, or expected outputs, with the file and field. If no file states one, say so, and say the draft is 5 hand-labeled cases.
+
+**What we'll build first**
+The one slice you recommend, the costly error, and the score check with its pass bar. Phrase it as a recommendation. End with (Our recommendation, based on the sections above).
+
+**Additional questions for the customer**
+Questions whose answers would change the slice, as complete sentences. If none, say so.
+
+Detail, below the divider. Write the overview this skill asks for, in full. Do not drop it, shorten it, or move it into the card. The ladder and any ASCII diagram stay here.
 
 Give a short project overview:
 - What the project does
@@ -272,7 +330,7 @@ Give a short project overview:
 - How to run the existing tests: the exact command, where the tests live, and where you found that (the project's CLAUDE.md, README, package.json, Makefile, CI, or similar). If you cannot find a command, say so. Do not run the full suite in this pass.
 - A short constraints list: tools, data, and stated must-nots already visible in the brief or repo. Cite where you found each one. Do not invent constraints.
 
-Then give 2 or 3 candidate slices for the customer request. Each must be buildable in about 20 minutes and demoable on the real records. Present them as a table:
+Then give 2 or 3 candidate slices for the customer request. Each must be buildable in the 11 minute build and demoable on the real records. Present them as a table:
 
 Slice | Value | Effort | Risk | Approach | Files
 
@@ -292,7 +350,7 @@ Recommend one, say why, and say what would change your pick. Do not choose for m
 
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.
 
-When you have the findings, write the overview and the candidate slices to notes/project-overview.md and stop. Don't edit anything else.
+When you have the findings, write the card, the divider, and the detail (the overview and the candidate slices) to notes/project-overview.md, use that same text as the chat reply, and stop. Don't edit anything else.
 CCKIT_SKILL_explore-overview
 
   install_text "$dest/skills/explore-slice/SKILL.md" <<'CCKIT_SKILL_explore-slice'
@@ -307,6 +365,60 @@ Do not edit any code except writing the map file at the end.
 
 Use the Explore subagent if helpful, with thoroughness medium. Scope: only the code needed for: $ARGUMENTS
 Skip unrelated packages. If notes/project-overview.md exists, use it as context and do not repeat the overview.
+
+Time budget: 2 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60.
+
+Steps, in order. Check the clock before each step after the first:
+1. Read notes/project-overview.md.
+2. Read only the code and tests this slice needs.
+3. If a task needs a model, confirm model access.
+4. Write the card and the detail.
+
+When 2 minutes are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Slice budget used (2 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. Mark the notes file, and any section you did not finish, with the words not finished. Do not invent the missing parts.
+
+The chat reply and notes/feature-map.md are the same text. Both start with the summary card. Next, a line whose only characters are three hyphens. Then the detail. Do not put anything before the card, and do not add a second summary after it. The detail below the divider is the backup. Leave it complete.
+
+Summary card. A reader should understand it in about 60 seconds. Use complete, plain sentences. No fragments. No "label: value" shorthand. No arrows. No tables. No diagrams. Wrap near 100 columns. The card is about 15 to 25 lines, counting headings and the blank lines between sections. The divider is not part of that count.
+
+Each section is a fixed bold heading alone on its line, then one short paragraph. Put a blank line between sections. Do not drop a heading. Keep each paragraph to one or two sentences and at most two lines. If the card would pass 25 lines, shorten the sentences.
+
+Every section ends with its source in parentheses, as the last words of the paragraph. Use one of these and no other ending:
+- File paths the sentences came from, for example (`CUSTOMER.md`, `records/past_decisions.csv`, `priorauth/engine.py`).
+- (Our recommendation, based on the sections above)
+- (Inference, not stated in any file)
+- (Not answered in any file)
+Cite paths when a file states it. Use the recommendation ending only when the section is our pick. Use the inference ending when we concluded it and no file states it. Use the last ending when nothing answers it. Do not stack two endings. If the only source is this conversation and no file contains it, use the inference ending. Do not invent a file path.
+
+Numbers come before the explanation. Write "9 of 10 labeled cases agree, so the pass bar holds." Do not write "Agreement: 9/10 -> pass."
+
+Only the 3 data problems that change the build go in the card. A problem changes the build when it would change the slice, the files, or the checks. If more than three would, keep the three with the biggest effect. Every other bad or surprising case stays in the detail. Lead with the count, then say why it changes the build.
+
+The score check is the slice's one eval, for every slice. It runs the slice on the real records, or the labeled subset, and prints agreement with ground truth. The pass bar is tied to the costly error, the wrong answer that costs more. Never invent a score. The ladder, the pick checks, the score check model, and ASCII-only diagrams stay in the detail, in the wording below. Do not rewrite them.
+
+The lines under the headings below are instructions. Do not copy them into the card.
+
+**The slice**
+What we are mapping in this pass, in sentences.
+
+**What's the issue for this slice**
+The part of the customer's problem this slice takes on.
+
+**Our goal**
+What done looks like for this slice.
+
+**What the code does today here**
+The path through the files that matter, in sentences. No diagram in the card.
+
+**Data problems that matter**
+At most three problems that change this slice, numbers first. The rest stay in the detail.
+
+**How we'll check it**
+The score check and the pass bar, numbers first. If you are proposing them, end with the recommendation ending. If a file already states them, cite it.
+
+**Open questions**
+The feature-detail questions as complete sentences, best first, at most four. If none, say so.
+
+Detail, below the divider. Write the map this skill asks for, in full. Do not drop it, shorten it, or move it into the card. Any ASCII diagram stays here.
 
 Give a short map of that slice:
 - What this slice does and which files matter
@@ -323,20 +435,75 @@ Cite a file path for every claim. If you cannot find something, say so. Do not i
 
 Then add up to 4 questions for the interviewer, best first, only ones whose answer would change the slice, the files, the I/O, or the checks. These are feature-detail questions. Do not ask whether a hard constraint is missing; that was already asked when the slice was picked. Do not treat unanswered questions as facts.
 
-When you have the findings, write the map and the questions to notes/feature-map.md and stop. Don't edit anything else.
+When you have the findings, write the card, the divider, and the detail (the map and the questions) to notes/feature-map.md, use that same text as the chat reply, and stop. Don't edit anything else.
 CCKIT_SKILL_explore-slice
 
   install_text "$dest/skills/design-plan/SKILL.md" <<'CCKIT_SKILL_design-plan'
 ---
 name: design-plan
-description: Compare two ways to build the slice, pick with the checks in order, and write a one-screen plan.
+description: Compare two ways to build the slice, pick with the checks in order, and write a one-screen plan. After approval, save it to notes/plan.md.
 argument-hint: [chosen slice]
 disable-model-invocation: true
 ---
 
-You are in plan mode. Do not edit source. Use notes/project-overview.md and notes/feature-map.md if they exist, including the constraints list and any interviewer answers in this conversation. Treat those as given and do not re-ask them.
+You are in plan mode while you draft. Do not edit source, and do not write notes/plan.md yet. Plan mode cannot write files. Use notes/project-overview.md and notes/feature-map.md if they exist, including the constraints list and any interviewer answers in this conversation. Treat those as given and do not re-ask them.
+
+Time budget: 2 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60. Time spent waiting for the user does not count. When you stop to wait, record the epoch, and when you resume, subtract that wait from the elapsed time.
+
+Steps, in order. Check the clock before each step after the first:
+1. Read the explore notes.
+2. Compare two approaches and pick.
+3. Write the card and the detail, and show them.
+4. Wait for approval. This wait does not count.
+5. Write notes/plan.md.
+
+When 2 minutes of working time are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Plan budget used (2 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. If they have approved, notes/plan.md still gets written, and it is marked not finished where the plan is thin. Do not invent the missing parts. Do not start implementation.
 
 The slice: $ARGUMENTS
+
+The chat reply starts with the summary card. Next, a line whose only characters are three hyphens. Then the detail. Do not put anything before the card, and do not add a second summary after it. The detail below the divider is the backup. Leave it complete. notes/plan.md is written only after approval, and it is that same approved text.
+
+Summary card. A reader should understand it in about 60 seconds. Use complete, plain sentences. No fragments. No "label: value" shorthand. No arrows. No tables. No diagrams. Wrap near 100 columns. The card is about 15 to 25 lines, counting headings and the blank lines between sections. The divider is not part of that count. The one-screen limit applies to the detail under the divider. The card is not part of that screen.
+
+Each section is a fixed bold heading alone on its line, then one short paragraph. Put a blank line between sections. Do not drop a heading. Keep each paragraph to one or two sentences and at most two lines. If the card would pass 25 lines, shorten the sentences.
+
+Every section ends with its source in parentheses, as the last words of the paragraph. Use one of these and no other ending:
+- File paths the sentences came from, for example (`CUSTOMER.md`, `records/past_decisions.csv`, `priorauth/engine.py`).
+- (Our recommendation, based on the sections above)
+- (Inference, not stated in any file)
+- (Not answered in any file)
+Cite paths when a file states it. Use the recommendation ending only when the section is our pick. Use the inference ending when we concluded it and no file states it. Use the last ending when nothing answers it. Do not stack two endings. If the only source is this conversation and no file contains it, use the inference ending. Do not invent a file path.
+
+Numbers come before the explanation. Write "9 of 10 labeled cases agree, so the pass bar holds." Do not write "Agreement: 9/10 -> pass."
+
+Only the 3 data problems that change the build go in the card. A problem changes the build when it would change the slice, the files, or the checks. If more than three would, keep the three with the biggest effect. Every other bad or surprising case stays in the detail. Lead with the count, then say why it changes the build.
+
+The score check is the slice's one eval, for every slice. It runs the slice on the real records, or the labeled subset, and prints agreement with ground truth. The pass bar is tied to the costly error, the wrong answer that costs more. Never invent a score. The ladder, the pick checks, the score check model, and ASCII-only diagrams stay in the detail, in the wording below. Do not rewrite them.
+
+The lines under the headings below are instructions. Do not copy them into the card.
+
+**Customer and goal**
+Who the customer is and the outcome this plan serves.
+
+**The plan in one paragraph**
+What we will build and what we will not, in one paragraph. End with the recommendation ending.
+
+**Approach and why not one step lower**
+The pick, and the one reason the next step down the ladder falls short. End with the recommendation ending.
+
+**Steps**
+The tasks in order, each a sentence, and whether it is plain code, one model call, or an agent loop. Put counts and caps before the reason.
+
+**How we'll check it**
+The score check and the pass bar, numbers first. Tie the bar to the costly error.
+
+**Risks**
+The risks that could make the score check fail.
+
+**Open questions**
+The open question and its default, as complete sentences, or say there is none.
+
+Detail, below the divider. Write the plan this skill asks for, in full. Do not drop it, shorten it, or move it into the card. The ladder, the pick checks, the score check model, and any ASCII diagram stay here.
 
 1. Approaches. Give 2 ways to build this slice, 2 or 3 lines each.
 Say the approach, its main tradeoff, and when it would be wrong.
@@ -378,20 +545,74 @@ If one question is still open and the answer would change the plan, list it with
 Use plain ASCII diagrams only if they help, readable in a terminal on a dark background. No Mermaid, no color.
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.
 
-Keep it to one screen. Stop when the plan is written and wait for approval. Do not start implementation.
+Keep it to one screen. Show the plan and wait for approval. Do not start implementation.
+
+When the user approves the plan, or exits plan mode with the plan accepted, write the approved plan to notes/plan.md and then stop. The file starts with the summary card, then a line whose only characters are three hyphens, then the detail. If the approval changes a line, the file has that change. The last chat reply is that same text. Do not start implementation.
 CCKIT_SKILL_design-plan
 
   install_text "$dest/skills/build-slice/SKILL.md" <<'CCKIT_SKILL_build-slice'
 ---
 name: build-slice
-description: Implement only the approved plan and verify it with the agreed checks, committing after the first passing check and at the end.
-argument-hint: [optional plan note]
+description: Implement the approved plan in notes/plan.md and verify it with the agreed checks, committing after the first passing check and at the end.
+argument-hint: [optional plan path]
 disable-model-invocation: true
 ---
 
-Implement only the approved plan. If a plan file or verification section is in this conversation or at $ARGUMENTS, follow that. Do not add features, expand scope, or make unrelated cleanups or refactors. Do not edit extracted records or sample data unless the plan says to. If the plan must change, stop and ask first.
+Implement only the approved plan. Read notes/plan.md by default. If $ARGUMENTS is a path to a file, read that file instead. If $ARGUMENTS is not a path, keep notes/plan.md and treat the argument as a note on the plan. Follow the verification section in the plan, and any verification section in this conversation. Do not add features, expand scope, or make unrelated cleanups or refactors. Do not edit extracted records or sample data unless the plan says to. If the plan must change, stop and ask first. If notes/plan.md is missing and no path was given, say so and stop.
 
 The agreed verification section is the definition of done.
+
+Time budget: 11 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60. Time spent waiting for the user does not count. When you stop to wait, record the epoch, and when you resume, subtract that wait from the elapsed time.
+
+At 9 minutes, stop adding features and go straight to the tests and the score check, even if the slice is incomplete.
+
+Steps, in order. Check the clock before each step after the first:
+1. Read the plan.
+2. Write the test map.
+3. Run the baseline tests.
+4. Write the new checks.
+5. Implement the slice, until the 9 minute mark.
+6. Run the tests and the score check, record the numbers, and commit.
+
+When 11 minutes are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Build budget used (11 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. Mark notes/verify-results.md, and any section you did not finish, with the words not finished. Do not invent a score. Do not say the build is done.
+
+The chat reply and notes/verify-results.md are the same text. Both start with the summary card. Next, a line whose only characters are three hyphens. Then the detail. Do not put anything before the card. The file has one card above one divider. When you update the file, replace the card. Do not add a second card or a second divider. The detail below the divider is the test map and the evidence. Leave that detail complete.
+
+Summary card. A reader should understand it in about 60 seconds. Use complete, plain sentences. No fragments. No "label: value" shorthand. No arrows. No tables. No diagrams. Wrap near 100 columns. The card is about 15 to 25 lines, counting headings and the blank lines between sections. The divider is not part of that count.
+
+Each section is a fixed bold heading alone on its line, then one short paragraph. Put a blank line between sections. Do not drop a heading. Keep each paragraph to one or two sentences and at most two lines. If the card would pass 25 lines, shorten the sentences.
+
+Every section ends with its source in parentheses, as the last words of the paragraph. Use one of these and no other ending:
+- File paths the sentences came from, for example (`CUSTOMER.md`, `records/past_decisions.csv`, `priorauth/engine.py`).
+- (Our recommendation, based on the sections above)
+- (Inference, not stated in any file)
+- (Not answered in any file)
+Cite paths when a file states it. Use the recommendation ending only when the section is our pick. Use the inference ending when we concluded it and no file states it. Use the last ending when nothing answers it. Do not stack two endings. If the only source is this conversation and no file contains it, use the inference ending. Do not invent a file path.
+
+Numbers come before the explanation. Write "9 of 10 labeled cases agree, so the pass bar holds." Do not write "Agreement: 9/10 -> pass." Put only numbers a command in this session printed into the card. Never invent a score.
+
+Only the 3 data problems that change the build go in the card. Every other bad or surprising case stays in the detail.
+
+The ladder, the pick checks, the score check model, and ASCII-only diagrams stay in the detail, in the wording below. Do not rewrite them.
+
+The lines under the headings below are instructions. Do not copy them into the card.
+
+**What we built**
+The slice that landed, in sentences. On the first write, before implementation, say what the plan will build and that it has not landed yet.
+
+**What changed**
+The files, named in sentences. On the first write, say that no files have changed yet.
+
+**Tests and score check result**
+The score first, then the pass bar, and only numbers a command printed. If none have run, say the checks have not been run and end with (Not answered in any file).
+
+**What's not done**
+What the plan left out, or any check still failing.
+
+**Next step**
+The single next action. When the build is done, say the user should follow the interview runbook.
+
+Detail, below the divider. Write the test map and the evidence this skill asks for, in full. Do not drop them or move them into the card.
 
 First, write a short test map (which test proves each check) to notes/verify-results.md, before any tests or feature code:
 - Each agreed check: the exact test or command, the input, and the expected result
@@ -413,42 +634,99 @@ If a check has no covering test or command, say so and stop. Do not add tests be
 Do not wait for approval of the mapping. Continue immediately:
 1. Run the baseline tests named in the plan and record the results. Record tests that already fail; do not fix them unless they block this slice.
 2. Write the new checks from the mapping before the feature works. Where there is a test framework, add tests that fail now. Otherwise use the agreed command and expected output. Do not change a check just to make it pass.
-3. Implement the slice.
+3. Implement the slice. If the clock hits 9 minutes during this step, stop adding features and go straight to the tests and the score check.
 4. As soon as the first agreed check passes, commit only the files you changed, with a message that names this slice. If this commit also includes tests for later checks, and those tests still fail, say so in the commit message.
 5. Finish the slice until all agreed checks pass, then re-run the baseline tests and all checks.
 6. Update notes/verify-results.md with evidence for each check: the test or command, the result, and whether it really covers the check. Note any check still not covered. If something fails, say what failed and stop after one short retry. Do not weaken tests or skip checks.
    If the score check misses, list the failing cases in notes/verify-results.md, name the step that caused each, and say whether it changes the final decision. Use the one short retry only on those that do, and only within scope.
+   When you update the file, replace the card so the test section matches that evidence.
 7. Commit again with a message that names this slice. Then add a short Next note at the end of notes/verify-results.md: the build is done, and the user should follow the interview runbook. Do not run /diff or /code-review yourself.
 
 If the user says the mapping is wrong, stop, fix the mapping, and redo only the affected tests and code.
 Cite file paths for the changes. Do not invent files, types, or fields.
+The final chat reply is the card, the divider, and the detail in notes/verify-results.md. When you are blocked, use the same shape and say what blocked you under What's not done.
 Stop when the verification section is met and the Next note is written, or when you are blocked.
 CCKIT_SKILL_build-slice
 
   install_text "$dest/skills/explain/SKILL.md" <<'CCKIT_SKILL_explain'
 ---
 name: explain
-description: Draft a one-screen speaking outline of what was built and why, for the 10-minute explanation.
+description: Draft a one-screen speaking outline of what was built and why, for the 11-minute explanation.
 argument-hint: [optional focus]
 disable-model-invocation: true
 ---
 
 Do not edit any code except writing the outline file at the end. Do not present to the interviewer. Do not send, copy, or upload anything off this machine.
 
-Write a one-screen speaking outline I can talk from, not a script to read verbatim.
+Time budget: 2 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60.
+
+Steps, in order. Check the clock before each step after the first:
+1. Read the notes and the diff.
+2. Write the card and the outline.
+
+When 2 minutes are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Explain budget used (2 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. Mark notes/explain.md, and any section you did not finish, with the words not finished. Do not invent the missing parts.
+
+Write a one-screen speaking outline I can talk from, not a script to read verbatim. The one-screen limit applies to the detail under the divider. The card is the part a reader can take in about 60 seconds, and it is not part of that screen.
 
 Use these sources, and say when one is missing:
 - This conversation: interviewer Q&A, decisions, and alternatives already discussed
 - The Explore notes: notes/project-overview.md (including the candidate slices) and notes/feature-map.md
-- The approved plan, including the approaches compared and the verification section. Look in this conversation and under ~/.claude/plans/.
+- The approved plan in notes/plan.md, including the approaches compared and the verification section. Also look in this conversation and under ~/.claude/plans/. Say when notes/plan.md is missing.
 - notes/verify-results.md
 - The actual change: run git status, git log --oneline -5, and git diff against the starting commit recorded in Setup (the git rev-parse --short HEAD value from the start of the session). If that commit was not recorded, use the commit before this slice's first commit. List untracked files that are part of the change. Do not git add or commit.
 
 If the user passed a focus, use it only to tighten the outline: $ARGUMENTS
 
+The chat reply and notes/explain.md are the same text. Both start with the summary card. Next, a line whose only characters are three hyphens. Then the detail. Do not put anything before the card, and do not add a second summary after it. The detail below the divider is the backup. Leave it complete. The card follows the same rule as the detail: do not invent files, types, fields, answers, or results.
+
+Summary card. A reader should understand it in about 60 seconds. Use complete, plain sentences. No fragments. No "label: value" shorthand. No arrows. No tables. No diagrams. Wrap near 100 columns. The card is about 15 to 25 lines, counting headings and the blank lines between sections. The divider is not part of that count.
+
+Each section is a fixed bold heading alone on its line, then one short paragraph. Put a blank line between sections. Do not drop a heading. Keep each paragraph to one or two sentences and at most two lines. If the card would pass 25 lines, shorten the sentences.
+
+Every section ends with its source in parentheses, as the last words of the paragraph. Use one of these and no other ending:
+- File paths the sentences came from, for example (`CUSTOMER.md`, `records/past_decisions.csv`, `priorauth/engine.py`).
+- (Our recommendation, based on the sections above)
+- (Inference, not stated in any file)
+- (Not answered in any file)
+Cite paths when a file states it. Use the recommendation ending only when the section is our pick. Use the inference ending when we concluded it and no file states it. Use the last ending when nothing answers it. Do not stack two endings. If the only source is this conversation and no file contains it, use the inference ending. Do not invent a file path.
+
+Numbers come before the explanation. Write "9 of 10 labeled cases agree, so the pass bar holds." Do not write "Agreement: 9/10 -> pass." The score in the card is a number recorded in notes/verify-results.md or printed by a command in this session. Never invent a score.
+
+Only the 3 data problems that change the build go in the card. Every other bad or surprising case stays in the detail.
+
+The ladder, the pick checks, the score check model, and ASCII-only diagrams stay in the detail, in the wording below. Do not rewrite them.
+
+The lines under the headings below are instructions. Do not copy them into the card.
+
+**Customer**
+Who they are and what they asked for.
+
+**What was the issue**
+The problem, and the slice that was chosen.
+
+**What we built**
+What the diff actually contains.
+
+**The demo**
+The command to run, and what the audience should see. If you have no command, say so.
+
+**The score and what it means**
+The recorded score, numbers first, then what it means for the costly error. If no score was recorded, say so.
+
+**How would you know if this broke**
+The check that would go red, and what a person would notice.
+
+**Next steps**
+The first next step, then the production loop: what to log, which outputs a person samples, how corrections become new cases for the score check, and a cheaper model only if the score check still passes.
+
+**Questions for the customer**
+Questions still worth asking the customer, as complete sentences. The why-not questions stay in the detail. If none are open, say so.
+
+Detail, below the divider. Write the outline this skill asks for, in full. Do not drop it, shorten it, or move it into the card.
+
 The outline, in this order:
 1. The need, and the slice I chose (judgement)
-2. Why that was the best thing to build in 40 minutes: the candidate slices I rejected and why, and any interviewer answers that changed the choice
+2. Why that was the best thing to build in this 45-minute build: the candidate slices I rejected and why, and any interviewer answers that changed the choice
 3. What I built, with evidence from the diff and notes/verify-results.md, plus a short demo command I can run. State the score from the score check and the result on the costly error.
 4. Risks and tradeoffs of this implementation (design sense), including anything unverified
 5. What I would do next, in priority order
@@ -466,7 +744,7 @@ Flag any claim that the diff, a test, a command output, a notes file, or a clear
 
 Use plain language, and plain ASCII if a diagram helps, readable in a terminal on a dark background. No Mermaid, no color.
 
-Write the outline to notes/explain.md and stop. Don't edit anything else.
+Write the card, the divider, and the outline to notes/explain.md, use that same text as the chat reply, and stop. Don't edit anything else.
 CCKIT_SKILL_explain
 }
 

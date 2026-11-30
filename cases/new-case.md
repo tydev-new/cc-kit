@@ -19,7 +19,7 @@ What every case will have, so you know what to expect:
 - `repo/records/`: many synthetic records (CSV, JSON or SQLite) from a fixed random seed, with hidden problems and more than one possible direction, so choosing matters.
 - `CUSTOMER.md`: a loose one-paragraph vision in the customer's voice.
 - `.customer-answers.md`: the customer's answers to likely questions, with a warning to read it only when asking.
-- `RUBRIC.md`: criteria for judgement, design and ownership, and a checklist for the last 10 minutes. No solution.
+- `RUBRIC.md`: criteria for judgement, design and ownership, and a checklist for the 11-minute present. No solution.
 - No solution code, no real people or health data.
 
 Ideas that fit these domains: medical coding (ICD and CPT audit), claims denials and appeals, prior authorization, lending or card disputes, fraud alerts, insurance claims, retail pricing and promotions, inventory and replenishment, subscriptions and churn.

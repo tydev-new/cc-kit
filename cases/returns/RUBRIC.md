@@ -2,7 +2,7 @@
 
 > Read this AFTER the run, not before. It describes what a strong run looks like, in general terms. It is not a solution, and there is no single right answer. It does not list the problems in the data or the code to write.
 
-This practice rubric covers judgement, design, and ownership, with a checklist for the 10-minute explanation.
+This practice rubric covers judgement, design, and ownership, with a checklist for the 11-minute explanation.
 
 ## 1. Judgement: choosing the problem
 
@@ -12,7 +12,7 @@ Strong:
 - Restates the customer's need in one sentence, in the customer's words, not yours.
 - Picks among the 2 or 3 candidate slices from the overview. Each slice is demoable on the real records. Says the pick about 2 minutes after the overview lands, and no later than minute 7: what you are building, why, and which candidate you rejected.
 - Asks the hard-constraint question at pick time: "Any hard constraint I've missed?"
-- Asks at most 4 feature-detail questions, in one batch around minute 8 (see `.customer-answers.md` only for the ones you ask). Pastes an answer only when it changes the slice, the files, the I/O, or a constraint. If there is no answer, states the assumption. If an answer kills the slice, switches to the runner-up.
+- Asks at most 4 feature-detail questions, during the 2 minute skim (minutes 9 to 11) (see `.customer-answers.md` only for the ones you ask). Pastes an answer only when it changes the slice, the files, the I/O, or a constraint. If there is no answer, states the assumption. If an answer kills the slice, switches to the runner-up.
 - Cuts scope on purpose and says what is out of scope.
 
 Weak:
@@ -53,9 +53,9 @@ Data handling:
 ## 3. Ownership: explaining and defending
 
 Strong:
-- Stops coding by minute 35. The build commits twice: once the first agreed check passes, and again when the agreed checks pass.
-- Runs `/explain` by minute 35 against the setup starting commit, and can defend that outline.
-- Uses `/diff` and `/code-review low` only when ahead and a check has passed by about minute 31, and only before `/explain`. Skips review when `/code-review` is missing. After `/explain`, any review findings are talking points only.
+- Stops coding by minute 28. The build commits twice: once the first agreed check passes, and again when the agreed checks pass.
+- Runs `/explain` by minute 34 against the setup starting commit, and can defend that outline.
+- Uses `/diff` and `/code-review low` during the review (minutes 28 to 32), and only before `/explain`. Skips review when `/code-review` is missing. After `/explain`, any review findings are talking points only.
 - Can explain every line in the diff, including one thing Claude suggested that you rejected or fixed.
 - Defends why this slice was the best thing to build.
 - Separates what Claude did from what you decided and checked.
@@ -67,11 +67,11 @@ Weak:
 - "Claude wrote it, it passed the tests."
 - Claims that no command or test supports.
 - Cannot say what the data looked like.
-- Keeps coding past minute 35, or starts a new fix after `/explain`.
+- Keeps coding past minute 28, or starts a new fix after `/explain`.
 
-## Checklist for the 10-minute explanation
+## Checklist for the 11-minute explanation
 
-Use this as a coverage check. The minute split for the talk is in `interview-runbook.md`. Finish inside the 10 minutes.
+Use this as a coverage check. The minute split for the talk is in `interview-runbook.md`. Finish inside the 11 minutes.
 
 - [ ] The customer's need, in one sentence, and the slice I chose.
 - [ ] Why this and not the other candidate slices.
@@ -82,8 +82,8 @@ Use this as a coverage check. The minute split for the talk is in `interview-run
 - [ ] The risks and tradeoffs of this implementation.
 - [ ] Next steps, in order.
 - [ ] One thing Claude got wrong or I changed, and how I caught it.
-- [ ] I stopped coding by minute 35 and ran `/explain` before the talk.
-- [ ] I did not run past 10 minutes and did not read from the screen.
+- [ ] I stopped coding by minute 28 and ran `/explain` before the talk.
+- [ ] I did not run past 11 minutes and did not read from the screen.
 
 ## Questions to expect, and rehearse
 
