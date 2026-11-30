@@ -24,6 +24,8 @@ Then give 2 or 3 candidate slices for the customer request. Each must be buildab
 
 Slice | Value | Effort | Risk | Files
 
+For each slice, state the approach that fits: plain code, one model call, or an agent loop. The first test is whether the approach solves the customer's actual problem in the request. Among approaches that do, pick the simplest and give one reason. Do not let simplest win over solving the real problem.
+
 Recommend one, say why, and say what would change your pick. Do not choose for me.
 
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.

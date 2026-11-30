@@ -12,6 +12,7 @@ The agreed verification section is the definition of done.
 First, write a short test map (which test proves each check) to notes/verify-results.md, before any tests or feature code:
 - Each agreed check: the exact test or command, the input, and the expected result
 - The existing tests you will run as a baseline
+If the slice calls a model, the test map has two kinds of checks. Unit tests fake the model so they stay fast and repeatable. A small eval runs 3 to 5 real inputs from the records against the live API, with the expected answer or rule written down. Record the eval results in notes/verify-results.md.
 If a check has no covering test or command, say so and stop. Do not add tests beyond the agreed checks.
 
 Do not wait for approval of the mapping. Continue immediately:

@@ -57,6 +57,8 @@ Then give 2 or 3 candidate slices for the customer request. Each must be buildab
 
 Slice | Value | Effort | Risk | Files
 
+For each slice, state the approach that fits: plain code, one model call, or an agent loop. The first test is whether the approach solves the customer's actual problem in the request. Among approaches that do, pick the simplest and give one reason. Do not let simplest win over solving the real problem.
+
 Recommend one, say why, and say what would change your pick. Do not choose for me.
 
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.
@@ -102,7 +104,7 @@ You are in plan mode. Do not edit source. Use notes/project-overview.md and note
 
 The slice: $ARGUMENTS
 
-1. Approaches. Give 2 ways to build this slice, 2 or 3 lines each: the approach, its main tradeoff, and when it would be the wrong choice. Pick one and say why in one line.
+1. Approaches. Give 2 ways to build this slice, 2 or 3 lines each: the approach, its main tradeoff, and when it would be the wrong choice. Pick one and say why in one line. If the ways include plain code, one model call, or an agent loop, the first test is whether it solves the customer's actual problem in the request. Among approaches that do, pick the simplest. Do not let simplest win over solving the real problem.
 
 2. Three checks, one or two lines each, in this order:
 - Covers the feature: what this slice delivers, and does not deliver, against the customer request
@@ -117,6 +119,15 @@ The slice: $ARGUMENTS
 - Existing tests: the exact command from the Explore notes, and which tests already touch this slice
 - Baseline failures: treat tests that already fail at baseline as known, not as work for this slice, unless they block the slice or the interviewer wants them fixed
 - Risks and unknowns
+
+If the plan uses a model, name the guardrails:
+- Where the call happens
+- The output shape (a JSON schema) and how it is validated
+- The fallback when the output is bad, or the call fails or times out
+- Caps on cost, time, and agent steps
+- Read-only tools by default for an agent
+- How the eval checks it
+If the plan cannot name these, choose plain code if it still solves the problem; otherwise shrink the slice.
 
 If one question is still open and the answer would change the plan, list it with a default: "Open: X. Assuming Y." Do not ask the interviewer yourself. Wait; the user will decide whether to ask.
 
@@ -141,6 +152,7 @@ The agreed verification section is the definition of done.
 First, write a short test map (which test proves each check) to notes/verify-results.md, before any tests or feature code:
 - Each agreed check: the exact test or command, the input, and the expected result
 - The existing tests you will run as a baseline
+If the slice calls a model, the test map has two kinds of checks. Unit tests fake the model so they stay fast and repeatable. A small eval runs 3 to 5 real inputs from the records against the live API, with the expected answer or rule written down. Record the eval results in notes/verify-results.md.
 If a check has no covering test or command, say so and stop. Do not add tests beyond the agreed checks.
 
 Do not wait for approval of the mapping. Continue immediately:
@@ -184,6 +196,8 @@ The outline, in this order:
 3. What I built, with evidence from the diff and notes/verify-results.md, plus a short demo command I can run
 4. Risks and tradeoffs of this implementation (design sense), including anything unverified
 5. What I would do next, in priority order
+
+If the slice uses a model, the risks cover wrong or made-up answers, cost and latency per call, prompt injection from the records, and how a person catches a bad answer.
 
 Then list 3 to 5 hard "why not X?" questions an interviewer is likely to ask, each with a short, honest answer grounded in the code, the plan, or the conversation.
 
