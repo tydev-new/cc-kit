@@ -7,6 +7,17 @@ disable-model-invocation: true
 
 You are in plan mode while you draft. Do not edit source, and do not write notes/plan.md yet. Plan mode cannot write files. Use notes/project-overview.md and notes/feature-map.md if they exist, including the constraints list and any interviewer answers in this conversation. Treat those as given and do not re-ask them.
 
+Time budget: 2 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60. Time spent waiting for the user does not count. When you stop to wait, record the epoch, and when you resume, subtract that wait from the elapsed time.
+
+Steps, in order. Check the clock before each step after the first:
+1. Read the explore notes.
+2. Compare two approaches and pick.
+3. Write the card and the detail, and show them.
+4. Wait for approval. This wait does not count.
+5. Write notes/plan.md.
+
+When 2 minutes of working time are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Plan budget used (2 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. If they have approved, notes/plan.md still gets written, and it is marked not finished where the plan is thin. Do not invent the missing parts. Do not start implementation.
+
 The slice: $ARGUMENTS
 
 The chat reply starts with the summary card. Next, a line whose only characters are three hyphens. Then the detail. Do not put anything before the card, and do not add a second summary after it. The detail below the divider is the backup. Leave it complete. notes/plan.md is written only after approval, and it is that same approved text.

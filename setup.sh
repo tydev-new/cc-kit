@@ -260,6 +260,17 @@ Do not edit any code except writing the overview file at the end.
 
 Use the Explore subagent if helpful, with thoroughness quick. Keep this pass thin. Do not inventory every data structure or map unused packages.
 
+Time budget: 3 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60. This pass reads only the brief, the README, the main code path, and samples of the record files (a few rows or records from each file, not the full file).
+
+Steps, in order. Check the clock before each step after the first:
+1. Read the brief.
+2. Read the README.
+3. Read the main code path.
+4. Sample the record files. Do not read a record file through to the end.
+5. Write the card and the detail.
+
+When 3 minutes are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Overview budget used (3 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. Mark the notes file, and any section you did not finish, with the words not finished. Do not invent the missing parts.
+
 The customer request: $ARGUMENTS
 
 The chat reply and notes/project-overview.md are the same text. Both start with the summary card. Next, a line whose only characters are three hyphens. Then the detail. Do not put anything before the card, and do not add a second summary after it. The detail below the divider is the backup. Leave it complete.
@@ -319,7 +330,7 @@ Give a short project overview:
 - How to run the existing tests: the exact command, where the tests live, and where you found that (the project's CLAUDE.md, README, package.json, Makefile, CI, or similar). If you cannot find a command, say so. Do not run the full suite in this pass.
 - A short constraints list: tools, data, and stated must-nots already visible in the brief or repo. Cite where you found each one. Do not invent constraints.
 
-Then give 2 or 3 candidate slices for the customer request. Each must be buildable in about 20 minutes and demoable on the real records. Present them as a table:
+Then give 2 or 3 candidate slices for the customer request. Each must be buildable in the 11 minute build and demoable on the real records. Present them as a table:
 
 Slice | Value | Effort | Risk | Approach | Files
 
@@ -354,6 +365,16 @@ Do not edit any code except writing the map file at the end.
 
 Use the Explore subagent if helpful, with thoroughness medium. Scope: only the code needed for: $ARGUMENTS
 Skip unrelated packages. If notes/project-overview.md exists, use it as context and do not repeat the overview.
+
+Time budget: 2 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60.
+
+Steps, in order. Check the clock before each step after the first:
+1. Read notes/project-overview.md.
+2. Read only the code and tests this slice needs.
+3. If a task needs a model, confirm model access.
+4. Write the card and the detail.
+
+When 2 minutes are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Slice budget used (2 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. Mark the notes file, and any section you did not finish, with the words not finished. Do not invent the missing parts.
 
 The chat reply and notes/feature-map.md are the same text. Both start with the summary card. Next, a line whose only characters are three hyphens. Then the detail. Do not put anything before the card, and do not add a second summary after it. The detail below the divider is the backup. Leave it complete.
 
@@ -426,6 +447,17 @@ disable-model-invocation: true
 ---
 
 You are in plan mode while you draft. Do not edit source, and do not write notes/plan.md yet. Plan mode cannot write files. Use notes/project-overview.md and notes/feature-map.md if they exist, including the constraints list and any interviewer answers in this conversation. Treat those as given and do not re-ask them.
+
+Time budget: 2 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60. Time spent waiting for the user does not count. When you stop to wait, record the epoch, and when you resume, subtract that wait from the elapsed time.
+
+Steps, in order. Check the clock before each step after the first:
+1. Read the explore notes.
+2. Compare two approaches and pick.
+3. Write the card and the detail, and show them.
+4. Wait for approval. This wait does not count.
+5. Write notes/plan.md.
+
+When 2 minutes of working time are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Plan budget used (2 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. If they have approved, notes/plan.md still gets written, and it is marked not finished where the plan is thin. Do not invent the missing parts. Do not start implementation.
 
 The slice: $ARGUMENTS
 
@@ -530,6 +562,20 @@ Implement only the approved plan. Read notes/plan.md by default. If $ARGUMENTS i
 
 The agreed verification section is the definition of done.
 
+Time budget: 11 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60. Time spent waiting for the user does not count. When you stop to wait, record the epoch, and when you resume, subtract that wait from the elapsed time.
+
+At 9 minutes, stop adding features and go straight to the tests and the score check, even if the slice is incomplete.
+
+Steps, in order. Check the clock before each step after the first:
+1. Read the plan.
+2. Write the test map.
+3. Run the baseline tests.
+4. Write the new checks.
+5. Implement the slice, until the 9 minute mark.
+6. Run the tests and the score check, record the numbers, and commit.
+
+When 11 minutes are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Build budget used (11 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. Mark notes/verify-results.md, and any section you did not finish, with the words not finished. Do not invent a score. Do not say the build is done.
+
 The chat reply and notes/verify-results.md are the same text. Both start with the summary card. Next, a line whose only characters are three hyphens. Then the detail. Do not put anything before the card. The file has one card above one divider. When you update the file, replace the card. Do not add a second card or a second divider. The detail below the divider is the test map and the evidence. Leave that detail complete.
 
 Summary card. A reader should understand it in about 60 seconds. Use complete, plain sentences. No fragments. No "label: value" shorthand. No arrows. No tables. No diagrams. Wrap near 100 columns. The card is about 15 to 25 lines, counting headings and the blank lines between sections. The divider is not part of that count.
@@ -588,7 +634,7 @@ If a check has no covering test or command, say so and stop. Do not add tests be
 Do not wait for approval of the mapping. Continue immediately:
 1. Run the baseline tests named in the plan and record the results. Record tests that already fail; do not fix them unless they block this slice.
 2. Write the new checks from the mapping before the feature works. Where there is a test framework, add tests that fail now. Otherwise use the agreed command and expected output. Do not change a check just to make it pass.
-3. Implement the slice.
+3. Implement the slice. If the clock hits 9 minutes during this step, stop adding features and go straight to the tests and the score check.
 4. As soon as the first agreed check passes, commit only the files you changed, with a message that names this slice. If this commit also includes tests for later checks, and those tests still fail, say so in the commit message.
 5. Finish the slice until all agreed checks pass, then re-run the baseline tests and all checks.
 6. Update notes/verify-results.md with evidence for each check: the test or command, the result, and whether it really covers the check. Note any check still not covered. If something fails, say what failed and stop after one short retry. Do not weaken tests or skip checks.
@@ -605,12 +651,20 @@ CCKIT_SKILL_build-slice
   install_text "$dest/skills/explain/SKILL.md" <<'CCKIT_SKILL_explain'
 ---
 name: explain
-description: Draft a one-screen speaking outline of what was built and why, for the 10-minute explanation.
+description: Draft a one-screen speaking outline of what was built and why, for the 11-minute explanation.
 argument-hint: [optional focus]
 disable-model-invocation: true
 ---
 
 Do not edit any code except writing the outline file at the end. Do not present to the interviewer. Do not send, copy, or upload anything off this machine.
+
+Time budget: 2 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60.
+
+Steps, in order. Check the clock before each step after the first:
+1. Read the notes and the diff.
+2. Write the card and the outline.
+
+When 2 minutes are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Explain budget used (2 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. Mark notes/explain.md, and any section you did not finish, with the words not finished. Do not invent the missing parts.
 
 Write a one-screen speaking outline I can talk from, not a script to read verbatim. The one-screen limit applies to the detail under the divider. The card is the part a reader can take in about 60 seconds, and it is not part of that screen.
 
@@ -672,7 +726,7 @@ Detail, below the divider. Write the outline this skill asks for, in full. Do no
 
 The outline, in this order:
 1. The need, and the slice I chose (judgement)
-2. Why that was the best thing to build in 40 minutes: the candidate slices I rejected and why, and any interviewer answers that changed the choice
+2. Why that was the best thing to build in this 45-minute build: the candidate slices I rejected and why, and any interviewer answers that changed the choice
 3. What I built, with evidence from the diff and notes/verify-results.md, plus a short demo command I can run. State the score from the score check and the result on the costly error.
 4. Risks and tradeoffs of this implementation (design sense), including anything unverified
 5. What I would do next, in priority order

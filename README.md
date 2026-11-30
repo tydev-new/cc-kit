@@ -6,7 +6,7 @@ A slice is the one feature you will actually build and demo. The skills are proc
 
 `interview-runbook.md` is the checklist for the hour. Keep it open on your own computer. Setup does not copy it, open it, or start a timer. The talk split is in the runbook.
 
-Our practice timing: 0-2 setup | 2-6 overview and pick | 6-8 slice map | 8-10 questions | 10-18 plan | 18-35 build | 35-40 explain and demo | 40-50 talk. Always stop coding at least 5 minutes before the talk.
+Our practice timing is a 45-minute build plus a 5 minute buffer, 50 minutes total. Setup is before the clock. Claude has 20 minutes: overview 3, slice 2, plan 2, build 11, explain 2. You have 25: explore read/pick 4, skim map 2, say plan and checks 4, review and diff 4, present including the demo and the score 11. Always stop coding at least 5 minutes before the talk. The clock is in `interview-runbook.md`.
 
 ## Install
 
@@ -81,7 +81,7 @@ Follow `interview-runbook.md` on your own computer.
 | Build and test | `/build-slice` reads `notes/plan.md`. A path argument overrides that file. It writes a test map to `notes/verify-results.md` first, then continues. Every slice gets a committed score script you can rerun in the demo. Two commits. | Auto, or accept-edits. Never bypass |
 | Present | `/explain` reads `notes/plan.md` and the other notes, against the starting commit from setup. | You talk. Claude does not present |
 
-Pick the slice about 2 minutes after the overview lands, and no later than minute 7. Say what you are building and why, and ask whether you missed a hard constraint. At minute 8, ask at most 4 feature-detail questions from `notes/feature-map.md`. If an answer kills the slice, switch to the runner-up.
+Pick the slice during your 4 minute read, no later than minute 7. Say what you are building and why, and ask whether you missed a hard constraint. During the 2 minute skim (minutes 9 to 11), ask at most 4 feature-detail questions from `notes/feature-map.md`. If an answer kills the slice, switch to the runner-up.
 
 Optional, after you have looked at the records:
 
@@ -92,7 +92,7 @@ chmod -R a-w <path>
 
 Skip a database file. Copy that file to `/tmp` instead.
 
-If you are ahead and a check has passed by about minute 31, you may run `/diff`, then `/code-review low`, and only before `/explain`. Never `/code-review ultra`. If `/code-review` is missing, skip review. Do not use `/review` as a substitute. After `/explain`, review findings are talking points only.
+During your 4 minute review (minutes 28 to 32), you may run `/diff`, then `/code-review low`, and only before `/explain`. Never `/code-review ultra`. If `/code-review` is missing, skip review. Do not use `/review` as a substitute. After that review, findings are talking points only.
 
 Guardrails on the VM are plan mode, auto or accept-edits, and Esc.
 

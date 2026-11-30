@@ -12,14 +12,15 @@ last=-1
 
 msg() {
   case "$1" in
-     5) echo "MIN 5: if the overview is not back, pick from what you have." ;;
+     3) echo "MIN 3: if the overview is not back, pick from what you have." ;;
      7) echo "MIN 7: the slice should be picked. Say what you are building and ask about a hard constraint." ;;
-    10) echo "MIN 10: leave Explore, even if the map is thin." ;;
-    18) echo "MIN 18: approve the plan, thin or not." ;;
-    28) echo "MIN 28: if the first check is not passing, cut to that one check." ;;
-    31) echo "MIN 31: optional /diff and /code-review low only if a check has passed and you are ahead. Never ultra." ;;
-    35) echo "MIN 35: stop coding. Run /explain." ;;
-    40) echo "MIN 40: you talk. Claude stays quiet unless you ask." ;;
+    11) echo "MIN 11: leave Explore, even if the map is thin." ;;
+    17) echo "MIN 17: approve the plan, thin or not." ;;
+    26) echo "MIN 26: 9 minutes into the build. Stop adding features and go to the tests and the score check." ;;
+    28) echo "MIN 28: stop coding." ;;
+    32) echo "MIN 32: end of review. /diff and /code-review low only, and only before /explain. Never ultra." ;;
+    34) echo "MIN 34: /explain should be done. Buffer until the talk." ;;
+    39) echo "MIN 39: you present, including the demo and the score. Claude stays quiet unless you ask." ;;
     50) echo "MIN 50: time. Stop." ;;
     *) return 1 ;;
   esac

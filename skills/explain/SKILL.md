@@ -1,11 +1,19 @@
 ---
 name: explain
-description: Draft a one-screen speaking outline of what was built and why, for the 10-minute explanation.
+description: Draft a one-screen speaking outline of what was built and why, for the 11-minute explanation.
 argument-hint: [optional focus]
 disable-model-invocation: true
 ---
 
 Do not edit any code except writing the outline file at the end. Do not present to the interviewer. Do not send, copy, or upload anything off this machine.
+
+Time budget: 2 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60.
+
+Steps, in order. Check the clock before each step after the first:
+1. Read the notes and the diff.
+2. Write the card and the outline.
+
+When 2 minutes are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Explain budget used (2 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. Mark notes/explain.md, and any section you did not finish, with the words not finished. Do not invent the missing parts.
 
 Write a one-screen speaking outline I can talk from, not a script to read verbatim. The one-screen limit applies to the detail under the divider. The card is the part a reader can take in about 60 seconds, and it is not part of that screen.
 
@@ -67,7 +75,7 @@ Detail, below the divider. Write the outline this skill asks for, in full. Do no
 
 The outline, in this order:
 1. The need, and the slice I chose (judgement)
-2. Why that was the best thing to build in 40 minutes: the candidate slices I rejected and why, and any interviewer answers that changed the choice
+2. Why that was the best thing to build in this 45-minute build: the candidate slices I rejected and why, and any interviewer answers that changed the choice
 3. What I built, with evidence from the diff and notes/verify-results.md, plus a short demo command I can run. State the score from the score check and the result on the costly error.
 4. Risks and tradeoffs of this implementation (design sense), including anything unverified
 5. What I would do next, in priority order

@@ -10,6 +10,16 @@ Do not edit any code except writing the map file at the end.
 Use the Explore subagent if helpful, with thoroughness medium. Scope: only the code needed for: $ARGUMENTS
 Skip unrelated packages. If notes/project-overview.md exists, use it as context and do not repeat the overview.
 
+Time budget: 2 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60.
+
+Steps, in order. Check the clock before each step after the first:
+1. Read notes/project-overview.md.
+2. Read only the code and tests this slice needs.
+3. If a task needs a model, confirm model access.
+4. Write the card and the detail.
+
+When 2 minutes are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Slice budget used (2 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. Mark the notes file, and any section you did not finish, with the words not finished. Do not invent the missing parts.
+
 The chat reply and notes/feature-map.md are the same text. Both start with the summary card. Next, a line whose only characters are three hyphens. Then the detail. Do not put anything before the card, and do not add a second summary after it. The detail below the divider is the backup. Leave it complete.
 
 Summary card. A reader should understand it in about 60 seconds. Use complete, plain sentences. No fragments. No "label: value" shorthand. No arrows. No tables. No diagrams. Wrap near 100 columns. The card is about 15 to 25 lines, counting headings and the blank lines between sections. The divider is not part of that count.

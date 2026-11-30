@@ -9,6 +9,20 @@ Implement only the approved plan. Read notes/plan.md by default. If $ARGUMENTS i
 
 The agreed verification section is the definition of done.
 
+Time budget: 11 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60. Time spent waiting for the user does not count. When you stop to wait, record the epoch, and when you resume, subtract that wait from the elapsed time.
+
+At 9 minutes, stop adding features and go straight to the tests and the score check, even if the slice is incomplete.
+
+Steps, in order. Check the clock before each step after the first:
+1. Read the plan.
+2. Write the test map.
+3. Run the baseline tests.
+4. Write the new checks.
+5. Implement the slice, until the 9 minute mark.
+6. Run the tests and the score check, record the numbers, and commit.
+
+When 11 minutes are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Build budget used (11 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. Mark notes/verify-results.md, and any section you did not finish, with the words not finished. Do not invent a score. Do not say the build is done.
+
 The chat reply and notes/verify-results.md are the same text. Both start with the summary card. Next, a line whose only characters are three hyphens. Then the detail. Do not put anything before the card. The file has one card above one divider. When you update the file, replace the card. Do not add a second card or a second divider. The detail below the divider is the test map and the evidence. Leave that detail complete.
 
 Summary card. A reader should understand it in about 60 seconds. Use complete, plain sentences. No fragments. No "label: value" shorthand. No arrows. No tables. No diagrams. Wrap near 100 columns. The card is about 15 to 25 lines, counting headings and the blank lines between sections. The divider is not part of that count.
@@ -67,7 +81,7 @@ If a check has no covering test or command, say so and stop. Do not add tests be
 Do not wait for approval of the mapping. Continue immediately:
 1. Run the baseline tests named in the plan and record the results. Record tests that already fail; do not fix them unless they block this slice.
 2. Write the new checks from the mapping before the feature works. Where there is a test framework, add tests that fail now. Otherwise use the agreed command and expected output. Do not change a check just to make it pass.
-3. Implement the slice.
+3. Implement the slice. If the clock hits 9 minutes during this step, stop adding features and go straight to the tests and the score check.
 4. As soon as the first agreed check passes, commit only the files you changed, with a message that names this slice. If this commit also includes tests for later checks, and those tests still fail, say so in the commit message.
 5. Finish the slice until all agreed checks pass, then re-run the baseline tests and all checks.
 6. Update notes/verify-results.md with evidence for each check: the test or command, the result, and whether it really covers the check. Note any check still not covered. If something fails, say what failed and stop after one short retry. Do not weaken tests or skip checks.

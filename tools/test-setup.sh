@@ -54,7 +54,15 @@ for name in "${retired[@]}"; do
   [ ! -e "$root/skills/$name" ] || fail "$name is still in the kit"
 done
 [ -f "$root/interview-runbook.md" ] || fail "runbook missing from the repo"
-grep -q '^\- \[8\]' "$root/interview-runbook.md" || fail "runbook lost the minute-8 mark"
+grep -q 'Ask at most 4 questions from notes/feature-map.md' "$root/interview-runbook.md" || fail "runbook lost the question checkpoint"
+grep -q 'explore read/pick 4' "$root/interview-runbook.md" || fail "runbook lost the user read/pick time"
+grep -q 'present including the demo and the score 11' "$root/interview-runbook.md" || fail "runbook lost the present time"
+grep -q 'Overview budget used (3 min)' "$root/skills/explore-overview/SKILL.md" || fail "explore-overview missing the 3 minute budget"
+grep -q 'Slice budget used (2 min)' "$root/skills/explore-slice/SKILL.md" || fail "explore-slice missing the 2 minute budget"
+grep -q 'Plan budget used (2 min)' "$root/skills/design-plan/SKILL.md" || fail "design-plan missing the 2 minute budget"
+grep -q 'Build budget used (11 min)' "$root/skills/build-slice/SKILL.md" || fail "build-slice missing the 11 minute budget"
+grep -q 'At 9 minutes, stop adding features' "$root/skills/build-slice/SKILL.md" || fail "build-slice missing the 9 minute feature stop"
+grep -q 'Explain budget used (2 min)' "$root/skills/explain/SKILL.md" || fail "explain missing the 2 minute budget"
 grep -q 'chmod -R a-w' "$root/interview-runbook.md" || fail "runbook lost the chmod line"
 grep -q 'chmod -R u+w' "$root/interview-runbook.md" || fail "runbook lost the undo line"
 if grep -q 'lock-records' "$root/interview-runbook.md"; then

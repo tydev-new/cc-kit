@@ -9,6 +9,17 @@ Do not edit any code except writing the overview file at the end.
 
 Use the Explore subagent if helpful, with thoroughness quick. Keep this pass thin. Do not inventory every data structure or map unused packages.
 
+Time budget: 3 minutes of working time. At the start, run `date +%s` and keep that epoch. Before each later step, run `date +%s` again. Elapsed minutes are (now - start) / 60. This pass reads only the brief, the README, the main code path, and samples of the record files (a few rows or records from each file, not the full file).
+
+Steps, in order. Check the clock before each step after the first:
+1. Read the brief.
+2. Read the README.
+3. Read the main code path.
+4. Sample the record files. Do not read a record file through to the end.
+5. Write the card and the detail.
+
+When 3 minutes are used and a step is still left, stop. Ask once, in one line, and do not ask again: 'Overview budget used (3 min). Still left: <the unfinished step>. Continue 3 more minutes, or wrap up now?' If the user says no, or when those 3 extra minutes are gone, write what you have. Mark the notes file, and any section you did not finish, with the words not finished. Do not invent the missing parts.
+
 The customer request: $ARGUMENTS
 
 The chat reply and notes/project-overview.md are the same text. Both start with the summary card. Next, a line whose only characters are three hyphens. Then the detail. Do not put anything before the card, and do not add a second summary after it. The detail below the divider is the backup. Leave it complete.
@@ -68,7 +79,7 @@ Give a short project overview:
 - How to run the existing tests: the exact command, where the tests live, and where you found that (the project's CLAUDE.md, README, package.json, Makefile, CI, or similar). If you cannot find a command, say so. Do not run the full suite in this pass.
 - A short constraints list: tools, data, and stated must-nots already visible in the brief or repo. Cite where you found each one. Do not invent constraints.
 
-Then give 2 or 3 candidate slices for the customer request. Each must be buildable in about 20 minutes and demoable on the real records. Present them as a table:
+Then give 2 or 3 candidate slices for the customer request. Each must be buildable in the 11 minute build and demoable on the real records. Present them as a table:
 
 Slice | Value | Effort | Risk | Approach | Files
 
