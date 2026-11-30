@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Covers setup.sh, including a piped run, a re-run, deny-rule merge, and --check.
+# Covers setup.sh, including a piped run, a re-run, and --check.
 # Uses a fake HOME. Does not start Claude, tmux, or a timer.
 set -euo pipefail
 
@@ -97,9 +97,9 @@ grep -q 'wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup
 if grep -q 'interview-runbook' "$root/setup.sh"; then
   fail "setup.sh names interview-runbook"
 fi
-for rule in 'Bash(git push:*)' 'Bash(scp:*)' 'Bash(rsync:*)' 'Bash(sftp:*)'; do
-  grep -qF "$rule" "$root/setup.sh" || fail "setup.sh missing inline deny rule $rule"
-done
+if grep -q 'settings.json' "$root/setup.sh"; then
+  fail "setup.sh still mentions settings.json"
+fi
 for doc in README.md cases/README.md interview-runbook.md setup.sh; do
   if grep -nE 'vm-setup\.sh|install\.sh|preflight\.sh|gen-bootstrap|bash ~/cc-kit/preflight\.sh' "$root/$doc"; then
     fail "$doc still names a removed installer"
@@ -127,7 +127,8 @@ for name in "${retired[@]}"; do
   mkdir -p "$dest/skills/$name"
   printf 'old %s\n' "$name" > "$dest/skills/$name/SKILL.md"
 done
-printf '%s\n' '{"permissions":{"deny":["Bash(git push:*)","Edit(records/**)","Bash(curl:*)"]}}' > "$dest/settings.json"
+printf '%s\n' '{"permissions":{"deny":["Edit(records/**)","Bash(curl:*)"]}}' > "$dest/settings.json"
+cp "$dest/settings.json" "$tmp/settings.before"
 printf 'set -g history-limit 1000\n' > "$home/.tmux.conf"
 
 (
@@ -168,17 +169,7 @@ for name in "${skills[@]}"; do
   cmp -s "$root/skills/$name/SKILL.md" "$dest/skills/$name/SKILL.md" || fail "skill $name was not copied verbatim"
 done
 
-python3 - "$dest/settings.json" <<'PY'
-import json, sys
-deny = json.load(open(sys.argv[1]))["permissions"]["deny"]
-need = ["Bash(git push:*)", "Bash(scp:*)", "Bash(rsync:*)", "Bash(sftp:*)", "Edit(records/**)", "Bash(curl:*)"]
-missing = [r for r in need if r not in deny]
-extra = [r for r in deny if r not in need]
-if missing or extra:
-    raise SystemExit("deny rules %s missing %s extra %s" % (deny, missing, extra))
-if deny.count("Bash(git push:*)") != 1:
-    raise SystemExit("duplicate git push rule")
-PY
+cmp -s "$dest/settings.json" "$tmp/settings.before" || fail "setup changed settings.json"
 
 grep -q 'set -g mouse on' "$home/.tmux.conf" || fail "mouse not set"
 grep -q 'set -s set-clipboard on' "$home/.tmux.conf" || fail "set-clipboard not set"
@@ -188,13 +179,12 @@ grep -q 'history-limit 1000' "$home/.tmux.conf" || fail "existing tmux line was 
 [ "$(grep -c 'set -s set-clipboard on' "$home/.tmux.conf")" -eq 1 ] || fail "clipboard duplicated"
 
 before="$(cat "$home/.tmux.conf")"
-cp "$dest/settings.json" "$tmp/settings.before-rerun"
 (
   cd "$tmp/empty"
   HOME="$home" CLAUDE_CONFIG_DIR="$dest" bash "$root/setup.sh" >/dev/null
 )
 cmp -s "$dest/CLAUDE.md" "$tmp/user-claude.before" || fail "second run changed CLAUDE.md"
-cmp -s "$dest/settings.json" "$tmp/settings.before-rerun" || fail "second run rewrote settings.json"
+cmp -s "$dest/settings.json" "$tmp/settings.before" || fail "second run changed settings.json"
 [ "$(grep -c '# BEGIN cc-kit tmux' "$home/.tmux.conf")" -eq 1 ] || fail "second run duplicated the tmux block"
 [ "$before" = "$(cat "$home/.tmux.conf")" ] || fail "second run changed tmux.conf"
 if find "$dest/skills" -name '*.bak.*' | grep -q .; then
@@ -354,30 +344,7 @@ before_both_tmux="$(cat "$both_home/.tmux.conf")"
 [ ! -s "$bothlog/pkg.log" ] || fail "second run called the package manager: $(cat "$bothlog/pkg.log")"
 [ "$(grep -c . "$bothlog/sudo.log")" -eq 1 ] || fail "second run used sudo to install: $(cat "$bothlog/sudo.log")"
 [ "$before_both_tmux" = "$(cat "$both_home/.tmux.conf")" ] || fail "second both-present run changed tmux.conf"
-
-# --- python3 missing: skills still install, deny rules are skipped with the fallback ---
-nopy="$tmp/nopy"
-mkdir -p "$nopy"
-for cmd in dirname id env grep tail cat chmod cp mkdir mktemp date cmp mv find head dd stat rm ls git tput wc nano tmux rg jq; do
-  if [ "$cmd" = nano ] || [ "$cmd" = tmux ] || [ "$cmd" = rg ] || [ "$cmd" = jq ]; then
-    stub_ok "$nopy" "$cmd"
-  else
-    link_cmd "$nopy" "$cmd"
-  fi
-done
-nopy_home="$tmp/nopy/home"
-nopy_dest="$nopy_home/.claude"
-mkdir -p "$nopy_home"
-(
-  cd "$tmp/empty"
-  PATH="$nopy" HOME="$nopy_home" CLAUDE_CONFIG_DIR="$nopy_dest" /bin/bash "$root/setup.sh" >"$tmp/nopy.out"
-)
-grep -qF "python3 not found: skipped the deny rules. Add Bash(git push:*), Bash(scp:*), Bash(rsync:*), and Bash(sftp:*) to $nopy_dest/settings.json by hand." "$tmp/nopy.out" || fail "python3 fallback message changed"
-[ ! -e "$nopy_dest/settings.json" ] || fail "python3 fallback still wrote settings.json"
-for name in "${skills[@]}"; do
-  cmp -s "$root/skills/$name/SKILL.md" "$nopy_dest/skills/$name/SKILL.md" || fail "python3 fallback skipped skill $name"
-done
-grep -q 'cc-kit is ready' "$tmp/nopy.out" || fail "python3 fallback did not finish setup"
+[ ! -e "$both_dest/settings.json" ] || fail "both-present run created settings.json"
 
 # --- setup.sh --check is preflight only ---
 check_home="$tmp/check/home"
@@ -457,22 +424,15 @@ fi
 if grep 'tmux new-session' "$tmp/boot.out" | grep -Eq 'nano|timer\.sh|interview-runbook'; then
   fail "setup tmux suggestion opens the runbook or a timer"
 fi
-python3 - "$bdest/settings.json" <<'PY'
-import json, sys
-deny = json.load(open(sys.argv[1]))["permissions"]["deny"]
-want = ["Bash(git push:*)", "Bash(scp:*)", "Bash(rsync:*)", "Bash(sftp:*)"]
-if deny != want:
-    raise SystemExit("setup deny %s" % deny)
-PY
+[ ! -e "$bdest/settings.json" ] || fail "setup created settings.json"
 
 before_tmux="$(cat "$bhome/.tmux.conf")"
-cp "$bdest/settings.json" "$tmp/boot-settings.before"
 (
   cd "$tmp/run"
   HOME="$bhome" CLAUDE_CONFIG_DIR="$bdest" bash "$root/setup.sh" >"$tmp/boot2.out"
 )
 cmp -s "$bdest/CLAUDE.md" "$tmp/boot-claude.before" || fail "second setup changed CLAUDE.md"
-cmp -s "$bdest/settings.json" "$tmp/boot-settings.before" || fail "second setup rewrote settings.json"
+[ ! -e "$bdest/settings.json" ] || fail "second setup created settings.json"
 [ "$before_tmux" = "$(cat "$bhome/.tmux.conf")" ] || fail "second setup changed tmux.conf"
 [ "$(grep -c 'set -g mouse on' "$bhome/.tmux.conf")" -eq 1 ] || fail "second setup duplicated mouse"
 [ "$(grep -c 'set -s set-clipboard on' "$bhome/.tmux.conf")" -eq 1 ] || fail "second setup duplicated clipboard"

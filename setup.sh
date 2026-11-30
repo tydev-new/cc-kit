@@ -137,8 +137,6 @@ main() {
     fi
   done
 
-  merge_deny_rules
-
   echo
   echo "Installed skills under $dest/skills/. Did not install agents or commands."
   echo "Did not modify CLAUDE.md, did not copy the runbook, and did not start a timer or Claude."
@@ -469,35 +467,6 @@ Use plain language, and plain ASCII if a diagram helps, readable in a terminal o
 
 Write the outline to notes/explain.md and stop. Don't edit anything else.
 CCKIT_SKILL_explain
-}
-
-merge_deny_rules() {
-  # Off-VM deny rules only. Existing rules are kept. Records paths are not hard-coded here.
-  if command -v python3 >/dev/null 2>&1; then
-    python3 - "$dest/settings.json" <<'PY'
-import json, os, shutil, sys, time
-dst = sys.argv[1]
-new_deny = [
-    "Bash(git push:*)",
-    "Bash(scp:*)",
-    "Bash(rsync:*)",
-    "Bash(sftp:*)",
-]
-cur = json.load(open(dst)) if os.path.exists(dst) else {}
-deny = cur.setdefault("permissions", {}).setdefault("deny", [])
-added = [r for r in new_deny if r not in deny]
-deny.extend(added)
-if added:
-    if os.path.exists(dst):
-        shutil.copy(dst, "%s.bak.%d" % (dst, int(time.time())))
-    with open(dst, "w") as f:
-        json.dump(cur, f, indent=2)
-        f.write("\n")
-print("settings    %s (added %d deny rules)" % (dst, len(added)))
-PY
-  else
-    echo "python3 not found: skipped the deny rules. Add Bash(git push:*), Bash(scp:*), Bash(rsync:*), and Bash(sftp:*) to $dest/settings.json by hand."
-  fi
 }
 
 main

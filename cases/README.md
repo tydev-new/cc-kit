@@ -90,7 +90,7 @@ If you have a partner or a bot to play the customer, give them `.customer-answer
 - Stop coding by minute 35. `/explain` against the starting commit. Open `notes/explain.md`. After `/explain`, review findings are talking points only.
 - Minutes 40 to 50: you talk. Claude stays quiet unless you ask.
 
-Rules for the run: the VM's own Claude Code does the work, you check it. Nothing leaves the VM (the kit blocks `git push`, `scp`, `rsync` and `sftp`). Do not edit the records. Use Esc if a check is uncovered, scope creeps, tests get weakened, or records are edited.
+Rules for the run: the VM's own Claude Code does the work, you check it. Do not edit the records. Use Esc if a check is uncovered, scope creeps, tests get weakened, or records are edited.
 
 **7. After the run:** read `RUBRIC.md`, then fill in the debrief below.
 
@@ -127,11 +127,10 @@ Time at which I stopped coding:       (target: minute 35)
 
 Confirm these on the VM's Claude Code version.
 
-- `/permissions` shows deny rules for `git push`, `scp`, `rsync`, and `sftp`.
 - Typing `/` shows `explore-overview`, `explore-slice`, `design-plan`, `build-slice`, and `explain`. The kit does not install custom subagents.
 - `/code-review` is listed, or you have already decided to skip review. `/review` is not a stand-in.
 - Setup does not change `CLAUDE.md` and does not create `~/interview-runbook.md`.
-- `git push` is refused.
+- Setup does not create or edit `~/.claude/settings.json`.
 - Optional `chmod -R a-w <path>` makes a non-database file unwritable. A database file is skipped; copy it to `/tmp`.
 
 More cases: see [`new-case.md`](new-case.md).
