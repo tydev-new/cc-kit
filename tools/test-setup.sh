@@ -63,8 +63,11 @@ fi
 grep -q '2 or 3 candidate slices' "$root/skills/explore-overview/SKILL.md" || fail "explore-overview missing candidate slices"
 grep -q 'feature-detail questions' "$root/skills/explore-slice/SKILL.md" || fail "explore-slice missing feature-detail questions"
 grep -q 'Do not ask the interviewer yourself' "$root/skills/design-plan/SKILL.md" || fail "design-plan still asks the interviewer"
+grep -q 'write the approved plan to notes/plan.md' "$root/skills/design-plan/SKILL.md" || fail "design-plan does not save notes/plan.md"
+grep -q 'Read notes/plan.md by default' "$root/skills/build-slice/SKILL.md" || fail "build-slice does not read notes/plan.md"
 grep -q 'As soon as the first agreed check passes, commit' "$root/skills/build-slice/SKILL.md" || fail "build-slice missing the first commit"
 grep -q 'git rev-parse --short HEAD' "$root/skills/explain/SKILL.md" || fail "explain missing the starting commit"
+grep -q 'The approved plan in notes/plan.md' "$root/skills/explain/SKILL.md" || fail "explain does not read notes/plan.md"
 if grep -q 'design-alts' "$root/skills/design-plan/SKILL.md"; then
   fail "design-plan still names design-alts"
 fi

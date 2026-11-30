@@ -25,6 +25,7 @@ Always stop coding at least 5 minutes before you have to talk.
 Stay out of plan mode.
 
 - [ ] /explore-overview <the customer request>
+  It writes notes/project-overview.md, summary card first.
 - [ ] Look at the records in the other pane. Note anything bad or surprising.
 - [ ] Optional: chmod -R a-w <path>
   To undo: chmod -R u+w <path>
@@ -32,6 +33,7 @@ Stay out of plan mode.
 - [ ] Pick the slice about 2 minutes after the overview lands, no later than minute 7. Say: I'm building X because Y, not Z. Any hard constraint I've missed?
 - [ ] Say the costly error out loud: which wrong answer costs the customer more. Name the ground truth file, or say you will hand-label a few cases.
 - [ ] /explore-slice <the slice>
+  It reads notes/project-overview.md and writes notes/feature-map.md, summary card first.
 - [ ] Start a baseline in the other pane once you have the test command. If the suite is heavy, run only the tests /explore-slice names.
 - [8] Ask at most 4 questions from notes/feature-map.md (feature details only).
 - [ ] Paste an answer only if it changes the slice, files, I/O, or a constraint. No answer: say your assumption. If an answer kills the slice, switch to the runner-up.
@@ -42,16 +44,19 @@ STOP: Leave by minute 10 even if the map is thin.
 
 - [ ] Plan mode (Shift+Tab). Open ~/.claude/plans/ in the other pane.
 - [ ] /design-plan <the slice>
+  It reads notes/project-overview.md and notes/feature-map.md. Plan mode cannot write the file yet.
 - [ ] Read the three checks: covers the feature, respects the constraints, simplest option. Shrink or fix first if one is wrong.
 - [ ] If the plan lists an open question with a default, you decide whether to ask it.
 - [ ] Say the verification checks aloud, including the score check and its pass bar. Don't ask for sign-off.
+- [ ] Approve and leave plan mode. /design-plan then writes notes/plan.md, summary card on top, and stops. It does not start the build.
 
-STOP: Approve by minute 18.
+STOP: Approve by minute 18. notes/plan.md should exist before you build.
 
 ## Build and test (18 to 35)
 
 - [ ] Approve into auto mode, or accept-edits. Never bypass.
 - [ ] /build-slice
+  It reads notes/plan.md. A path argument overrides that file.
   Open notes/verify-results.md in the other pane.
 - [ ] Check the test map while it builds. Esc if a check is uncovered, scope creeps, tests get weakened, or records are edited.
 - [ ] Narrate each design decision in one sentence.
@@ -64,6 +69,7 @@ STOP: Stop coding by minute 35, finished or not.
 ## Prepare (35 to 40)
 
 - [ ] /explain
+  It reads notes/plan.md, the explore notes, and notes/verify-results.md.
   Open notes/explain.md in the other pane.
 - [ ] Drop any claim you cannot defend. Run the demo once.
 - [ ] After /explain, review findings are talking points only. Do not start a new fix.

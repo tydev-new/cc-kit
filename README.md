@@ -76,10 +76,10 @@ Follow `interview-runbook.md` on your own computer.
 
 | Stage | You type | Mode |
 |---|---|---|
-| Explore | `/explore-overview` with the customer request. It writes a constraints list and ends with 2 or 3 candidate slices and a recommendation. You pick. Then `/explore-slice` for that slice. | Stay out of plan mode so the notes files can be written |
-| Design | One `/design-plan`. Read the three checks in order: covers the feature, respects the constraints, simplest option. Say the verification checks aloud. | Plan mode |
-| Build and test | `/build-slice`. It writes a test map to `notes/verify-results.md` first, then continues. Every slice gets a committed score script you can rerun in the demo. Two commits. | Auto, or accept-edits. Never bypass |
-| Present | `/explain` against the starting commit from setup. | You talk. Claude does not present |
+| Explore | `/explore-overview` with the customer request. It writes `notes/project-overview.md` (summary card, then a constraints list and 2 or 3 candidate slices). You pick. Then `/explore-slice`, which reads that file and writes `notes/feature-map.md`. | Stay out of plan mode so the notes files can be written |
+| Design | One `/design-plan`. It reads the explore notes. Read the three checks in order: covers the feature, respects the constraints, simplest option. Say the verification checks aloud, including the score check and its pass bar. After you approve and leave plan mode, it writes `notes/plan.md` with the summary card on top. | Plan mode until you approve, then leave plan mode so `notes/plan.md` can be written |
+| Build and test | `/build-slice` reads `notes/plan.md`. A path argument overrides that file. It writes a test map to `notes/verify-results.md` first, then continues. Every slice gets a committed score script you can rerun in the demo. Two commits. | Auto, or accept-edits. Never bypass |
+| Present | `/explain` reads `notes/plan.md` and the other notes, against the starting commit from setup. | You talk. Claude does not present |
 
 Pick the slice about 2 minutes after the overview lands, and no later than minute 7. Say what you are building and why, and ask whether you missed a hard constraint. At minute 8, ask at most 4 feature-detail questions from `notes/feature-map.md`. If an answer kills the slice, switch to the runner-up.
 

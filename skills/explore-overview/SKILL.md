@@ -11,6 +11,53 @@ Use the Explore subagent if helpful, with thoroughness quick. Keep this pass thi
 
 The customer request: $ARGUMENTS
 
+The chat reply and notes/project-overview.md are the same text. Both start with the summary card. Next, a line whose only characters are three hyphens. Then the detail. Do not put anything before the card, and do not add a second summary after it. The detail below the divider is the backup. Leave it complete.
+
+Summary card. A reader should understand it in about 60 seconds. Use complete, plain sentences. No fragments. No "label: value" shorthand. No arrows. No tables. No diagrams. Wrap near 100 columns. The card is about 15 to 25 lines, counting headings and the blank lines between sections. The divider is not part of that count.
+
+Each section is a fixed bold heading alone on its line, then one short paragraph. Put a blank line between sections. Do not drop a heading. Keep each paragraph to one or two sentences and at most two lines. If the card would pass 25 lines, shorten the sentences.
+
+Every section ends with its source in parentheses, as the last words of the paragraph. Use one of these and no other ending:
+- File paths the sentences came from, for example (`CUSTOMER.md`, `records/past_decisions.csv`, `priorauth/engine.py`).
+- (Our recommendation, based on the sections above)
+- (Inference, not stated in any file)
+- (Not answered in any file)
+Cite paths when a file states it. Use the recommendation ending only when the section is our pick. Use the inference ending when we concluded it and no file states it. Use the last ending when nothing answers it. Do not stack two endings. If the only source is this conversation and no file contains it, use the inference ending. Do not invent a file path.
+
+Numbers come before the explanation. Write "9 of 10 labeled cases agree, so the pass bar holds." Do not write "Agreement: 9/10 -> pass."
+
+Only the 3 data problems that change the build go in the card. A problem changes the build when it would change the slice, the files, or the checks. If more than three would, keep the three with the biggest effect. Every other bad or surprising case stays in the detail. Lead with the count, then say why it changes the build.
+
+The score check is the slice's one eval, for every slice. It runs the slice on the real records, or the labeled subset, and prints agreement with ground truth. The pass bar is tied to the costly error, the wrong answer that costs more. Never invent a score. The ladder, the pick checks, the score check model, and ASCII-only diagrams stay in the detail, in the wording below. Do not rewrite them.
+
+The lines under the headings below are instructions. Do not copy them into the card.
+
+**Customer**
+Who they are and what they asked for.
+
+**What's the issue**
+The problem in their operation, as stated.
+
+**Our goal**
+The outcome this build is for.
+
+**What the code does today**
+What the program does on the main path. Name the entry point in the sentence.
+
+**Data problems that change the build**
+At most three problems that change the build, numbers first. If none change the build, say that and cite what you inspected. If you could not inspect the records, say so.
+
+**Ground truth**
+Historical decisions, labels, or expected outputs, with the file and field. If no file states one, say so, and say the draft is 5 hand-labeled cases.
+
+**What we'll build first**
+The one slice you recommend, the costly error, and the score check with its pass bar. Phrase it as a recommendation. End with (Our recommendation, based on the sections above).
+
+**Additional questions for the customer**
+Questions whose answers would change the slice, as complete sentences. If none, say so.
+
+Detail, below the divider. Write the overview this skill asks for, in full. Do not drop it, shorten it, or move it into the card. The ladder and any ASCII diagram stay here.
+
 Give a short project overview:
 - What the project does
 - A plain ASCII block diagram of the main pieces, readable in a terminal on a dark background. No Mermaid, no color.
@@ -41,4 +88,4 @@ Recommend one, say why, and say what would change your pick. Do not choose for m
 
 Cite a file path for every claim. If you cannot find something, say so. Do not invent files, types, or fields.
 
-When you have the findings, write the overview and the candidate slices to notes/project-overview.md and stop. Don't edit anything else.
+When you have the findings, write the card, the divider, and the detail (the overview and the candidate slices) to notes/project-overview.md, use that same text as the chat reply, and stop. Don't edit anything else.
