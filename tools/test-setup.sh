@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Covers vm-setup.sh, install.sh, and bootstrap-paste.sh.
+# Covers vm-setup.sh, install.sh, and setup.sh (including a piped run).
 # Uses a fake HOME. Does not start Claude, tmux, or a timer.
 set -euo pipefail
 
@@ -56,6 +56,17 @@ fi
 if grep -RIn --exclude-dir=records --exclude=test-setup.sh -E '\bOde\b|pre-read|official score|official schedule' "$root"; then
   fail "company name or an official pre-read phrase remains"
 fi
+if grep -RIn --exclude-dir=records --exclude=test-setup.sh -F 'private repo' "$root"; then
+  fail "stale private repo wording"
+fi
+[ -f "$root/setup.sh" ] || fail "setup.sh missing"
+[ ! -e "$root/bootstrap-paste.sh" ] || fail "bootstrap-paste.sh is still in the kit"
+if grep -RIn --exclude-dir=records --exclude=test-setup.sh -F 'bootstrap-paste' "$root"; then
+  fail "bootstrap-paste.sh is still referenced"
+fi
+grep -q 'wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash' "$root/interview-runbook.md" || fail "runbook missing the wget setup line"
+grep -q 'No internet on the VM: paste setup.sh into the shell instead.' "$root/interview-runbook.md" || fail "runbook missing the paste note"
+grep -q 'wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash' "$root/README.md" || fail "README missing the wget setup line"
 
 # --- vm-setup: skills, no CLAUDE.md, no runbook, tmux merge, retired leftovers removed ---
 home="$tmp/home"
@@ -197,65 +208,87 @@ grep -q 'install -y -qq nano tmux' "$tmp/apt.log" || fail "did not try to instal
 [ ! -e "$miss_home/interview-runbook.md" ] || fail "failed setup still copied the runbook"
 [ ! -e "$miss_home/.claude/CLAUDE.md" ] || fail "failed setup created CLAUDE.md"
 
-# --- bootstrap paste path: kit files only, then vm-setup from that kit ---
+# --- setup.sh: piped into bash, HOME is a temp dir, then a file re-run ---
 bhome="$tmp/boot/home"
 bdest="$bhome/.claude"
-mkdir -p "$bdest/commands" "$bdest/agents" "$bdest/skills/design-alts"
+mkdir -p "$bdest/commands" "$bdest/agents" "$bdest/skills/design-alts" "$tmp/run"
 printf '# keep\n' > "$bdest/CLAUDE.md"
 cp "$bdest/CLAUDE.md" "$tmp/boot-claude.before"
 printf 'old\n' > "$bdest/commands/explain.md"
 printf 'old\n' > "$bdest/skills/design-alts/SKILL.md"
 printf 'old\n' > "$bdest/lock-records.sh"
+printf 'old kit note\n' > "$bdest/cc-kit.md"
 rm -f "$bhome/.tmux.conf"
-HOME="$bhome" bash "$root/bootstrap-paste.sh" >"$tmp/boot.out"
-cmp -s "$bdest/CLAUDE.md" "$tmp/boot-claude.before" || fail "bootstrap changed CLAUDE.md"
-[ ! -e "$bhome/interview-runbook.md" ] || fail "bootstrap copied the runbook"
-[ ! -e "$bhome/cc-kit/interview-runbook.md" ] || fail "bootstrap wrote the runbook into the kit"
-[ ! -e "$bhome/cc-kit/lock-records.sh" ] || fail "bootstrap wrote lock-records.sh"
-[ ! -e "$bhome/cc-kit/CLAUDE.md" ] || fail "bootstrap wrote a kit CLAUDE.md"
-[ ! -d "$bhome/cc-kit/agents" ] || fail "bootstrap wrote agents"
-[ ! -d "$bhome/cc-kit/commands" ] || fail "bootstrap wrote commands"
-[ -e "$bdest/commands/explain.md" ] || fail "bootstrap installed before vm-setup"
-[ -e "$bdest/skills/design-alts/SKILL.md" ] || fail "bootstrap removed skills before vm-setup"
+(
+  cd "$tmp/run"
+  cat "$root/setup.sh" | HOME="$bhome" CLAUDE_CONFIG_DIR="$bdest" bash >"$tmp/boot.out"
+)
+cmp -s "$bdest/CLAUDE.md" "$tmp/boot-claude.before" || fail "setup changed CLAUDE.md"
+[ ! -e "$bhome/interview-runbook.md" ] || fail "setup copied the runbook"
+[ ! -e "$bhome/cc-kit/interview-runbook.md" ] || fail "setup wrote the runbook into the kit"
+[ ! -e "$bhome/cc-kit/lock-records.sh" ] || fail "setup wrote lock-records.sh"
+[ ! -e "$bhome/cc-kit/CLAUDE.md" ] || fail "setup wrote a kit CLAUDE.md"
+[ ! -d "$bhome/cc-kit/agents" ] || fail "setup wrote agents"
+[ ! -d "$bhome/cc-kit/commands" ] || fail "setup wrote commands"
+[ ! -e "$bdest/cc-kit.md" ] || fail "setup left cc-kit.md"
+[ ! -e "$bdest/commands/explain.md" ] || fail "setup left commands/explain.md"
+find "$bdest/commands" -name 'explain.md.bak.*' | grep -q . || fail "setup did not move explain.md aside"
+[ ! -e "$bdest/skills/design-alts" ] || fail "setup left design-alts"
+[ ! -e "$bdest/lock-records.sh" ] || fail "setup left lock-records.sh"
+[ ! -d "$bdest/agents" ] || [ -z "$(find "$bdest/agents" -type f)" ] || fail "setup installed agents"
 for name in "${skills[@]}"; do
-  cmp -s "$root/skills/$name/SKILL.md" "$bhome/cc-kit/skills/$name/SKILL.md" || fail "bootstrap skill $name differs"
+  cmp -s "$root/skills/$name/SKILL.md" "$bhome/cc-kit/skills/$name/SKILL.md" || fail "setup kit skill $name differs"
+  cmp -s "$root/skills/$name/SKILL.md" "$bdest/skills/$name/SKILL.md" || fail "setup installed skill $name differs"
 done
-cmp -s "$root/vm-setup.sh" "$bhome/cc-kit/vm-setup.sh" || fail "bootstrap vm-setup.sh differs"
-cmp -s "$root/install.sh" "$bhome/cc-kit/install.sh" || fail "bootstrap install.sh differs"
-cmp -s "$root/preflight.sh" "$bhome/cc-kit/preflight.sh" || fail "bootstrap preflight.sh differs"
-cmp -s "$root/settings.json" "$bhome/cc-kit/settings.json" || fail "bootstrap settings.json differs"
-[ -x "$bhome/cc-kit/vm-setup.sh" ] || fail "bootstrap vm-setup.sh is not executable"
+cmp -s "$root/vm-setup.sh" "$bhome/cc-kit/vm-setup.sh" || fail "setup vm-setup.sh differs"
+cmp -s "$root/install.sh" "$bhome/cc-kit/install.sh" || fail "setup install.sh differs"
+cmp -s "$root/preflight.sh" "$bhome/cc-kit/preflight.sh" || fail "setup preflight.sh differs"
+cmp -s "$root/settings.json" "$bhome/cc-kit/settings.json" || fail "setup settings.json differs"
+[ -x "$bhome/cc-kit/vm-setup.sh" ] || fail "setup vm-setup.sh is not executable"
+[ -x "$bhome/cc-kit/install.sh" ] || fail "setup install.sh is not executable"
+[ -x "$bhome/cc-kit/preflight.sh" ] || fail "setup preflight.sh is not executable"
+grep -q 'set -g mouse on' "$bhome/.tmux.conf" || fail "setup tmux missing mouse"
+grep -q 'set -s set-clipboard on' "$bhome/.tmux.conf" || fail "setup tmux missing clipboard"
+grep -q 'cc-kit is ready' "$tmp/boot.out" || fail "setup missing the finish message"
+grep -q '^== tools$' "$tmp/boot.out" || fail "setup did not run preflight"
+grep -q 'Installed skills' "$tmp/boot.out" || fail "setup did not run vm-setup"
+kit_line="$(grep -n 'installed  .*/cc-kit/preflight.sh' "$tmp/boot.out" | head -1 | cut -d: -f1)"
+skill_line="$(grep -n 'Installed skills' "$tmp/boot.out" | head -1 | cut -d: -f1)"
+pre_line="$(grep -n '^== tools$' "$tmp/boot.out" | head -1 | cut -d: -f1)"
+done_line="$(grep -n 'cc-kit is ready' "$tmp/boot.out" | head -1 | cut -d: -f1)"
+[ -n "$kit_line" ] && [ -n "$skill_line" ] && [ -n "$pre_line" ] && [ -n "$done_line" ] || fail "setup output missing a stage"
+[ "$kit_line" -lt "$skill_line" ] && [ "$skill_line" -lt "$pre_line" ] && [ "$pre_line" -lt "$done_line" ] || fail "setup stages out of order"
 if grep -q 'interview-runbook' "$tmp/boot.out"; then
-  fail "bootstrap output names interview-runbook"
+  fail "setup output names interview-runbook"
 fi
 if grep -qE 'https?://|wget |curl ' "$tmp/boot.out"; then
-  fail "bootstrap output fetches the repo"
+  fail "setup output fetches the repo"
 fi
-
-HOME="$bhome" CLAUDE_CONFIG_DIR="$bdest" bash "$bhome/cc-kit/vm-setup.sh" >"$tmp/boot-setup.out"
-cmp -s "$bdest/CLAUDE.md" "$tmp/boot-claude.before" || fail "pasted vm-setup changed CLAUDE.md"
-[ ! -e "$bdest/commands/explain.md" ] || fail "pasted vm-setup left commands/explain.md"
-[ ! -e "$bdest/skills/design-alts" ] || fail "pasted vm-setup left design-alts"
-[ ! -e "$bdest/lock-records.sh" ] || fail "pasted vm-setup left lock-records.sh"
-[ ! -d "$bdest/agents" ] || [ -z "$(find "$bdest/agents" -type f)" ] || fail "pasted vm-setup installed agents"
-for name in "${skills[@]}"; do
-  cmp -s "$root/skills/$name/SKILL.md" "$bdest/skills/$name/SKILL.md" || fail "pasted setup skill $name differs"
-done
-grep -q 'set -g mouse on' "$bhome/.tmux.conf" || fail "bootstrap vm-setup tmux missing mouse"
-grep -q 'set -s set-clipboard on' "$bhome/.tmux.conf" || fail "bootstrap vm-setup tmux missing clipboard"
-if grep -q 'interview-runbook' "$tmp/boot-setup.out"; then
-  fail "pasted vm-setup output names interview-runbook"
+if grep 'lock-records' "$tmp/boot.out" | grep -v 'removed' | grep -q .; then
+  fail "setup output tells the user to run lock-records"
 fi
-if grep 'lock-records' "$tmp/boot-setup.out" | grep -v 'removed' | grep -q .; then
-  fail "pasted vm-setup output tells the user to run lock-records"
+if grep 'tmux new-session' "$tmp/boot.out" | grep -Eq 'nano|timer\.sh|interview-runbook'; then
+  fail "setup tmux suggestion opens the runbook or a timer"
 fi
 python3 - "$bdest/settings.json" <<'PY'
 import json, sys
 deny = json.load(open(sys.argv[1]))["permissions"]["deny"]
 want = ["Bash(git push:*)", "Bash(scp:*)", "Bash(rsync:*)", "Bash(sftp:*)"]
 if deny != want:
-    raise SystemExit("bootstrap deny %s" % deny)
+    raise SystemExit("setup deny %s" % deny)
 PY
-bash "$root/tools/gen-bootstrap.sh" --check >/dev/null || fail "bootstrap-paste.sh is stale"
+
+before_tmux="$(cat "$bhome/.tmux.conf")"
+(
+  cd "$tmp/run"
+  HOME="$bhome" CLAUDE_CONFIG_DIR="$bdest" bash "$root/setup.sh" >"$tmp/boot2.out"
+)
+cmp -s "$bdest/CLAUDE.md" "$tmp/boot-claude.before" || fail "second setup changed CLAUDE.md"
+[ "$before_tmux" = "$(cat "$bhome/.tmux.conf")" ] || fail "second setup changed tmux.conf"
+[ "$(grep -c 'set -g mouse on' "$bhome/.tmux.conf")" -eq 1 ] || fail "second setup duplicated mouse"
+[ "$(grep -c 'set -s set-clipboard on' "$bhome/.tmux.conf")" -eq 1 ] || fail "second setup duplicated clipboard"
+grep -q 'cc-kit is ready' "$tmp/boot2.out" || fail "second setup missing the finish message"
+[ ! -e "$bdest/cc-kit.md" ] || fail "second setup created cc-kit.md"
+bash "$root/tools/gen-bootstrap.sh" --check >/dev/null || fail "setup.sh is stale"
 
 echo "ok"

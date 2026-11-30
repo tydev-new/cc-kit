@@ -11,9 +11,8 @@ Always stop coding at least 5 minutes before you have to talk.
 ## Setup (before 0, or 0 to 2)
 
 - [ ] tmux, two panes. Start Claude in the repo folder
-- [ ] bash ~/cc-kit/vm-setup.sh
-  If the repo is not on the VM, use the paste bootstrap, then the same setup.
-- [ ] bash ~/cc-kit/preflight.sh
+- [ ] wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash
+  No internet on the VM: paste setup.sh into the shell instead.
 - [ ] echo notes/ >> .git/info/exclude
   If there is no .git folder, git init and make a baseline commit first.
 - [ ] git rev-parse --short HEAD
