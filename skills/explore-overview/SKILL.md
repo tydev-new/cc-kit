@@ -16,6 +16,7 @@ Give a short project overview:
 - A plain ASCII block diagram of the main pieces, readable in a terminal on a dark background. No Mermaid, no color.
 - Where any customer brief, sample data, or extracted records live
 - A short profile of those records: shape, and any bad or surprising cases (missing fields, wrong types, duplicates, empty or truncated files), with one concrete example each. If you cannot inspect them, say so.
+- Ground truth: any historical decisions, labels, or expected outputs in the records, such as a past decisions file. Name the file and field. If there are none, say so, and plan to hand-label 5 cases as draft truth.
 - Input and output data and formats on the main path only
 - How to run the existing tests: the exact command, where the tests live, and where you found that (the project's CLAUDE.md, README, package.json, Makefile, CI, or similar). If you cannot find a command, say so. Do not run the full suite in this pass.
 - A short constraints list: tools, data, and stated must-nots already visible in the brief or repo. Cite where you found each one. Do not invent constraints.
@@ -25,6 +26,8 @@ Then give 2 or 3 candidate slices for the customer request. Each must be buildab
 Slice | Value | Effort | Risk | Approach | Files
 
 Approach is the step per task: plain code, one model call, an agent loop, or more than one agent.
+
+For each candidate slice, state the decision it makes and which wrong answer costs more, for example a wrong approval or a wrong denial. Take it from the brief, or say it is unknown.
 
 For each candidate slice, list its tasks.
 For each task, use the lowest step that does the job on the real records.

@@ -267,6 +267,7 @@ Give a short project overview:
 - A plain ASCII block diagram of the main pieces, readable in a terminal on a dark background. No Mermaid, no color.
 - Where any customer brief, sample data, or extracted records live
 - A short profile of those records: shape, and any bad or surprising cases (missing fields, wrong types, duplicates, empty or truncated files), with one concrete example each. If you cannot inspect them, say so.
+- Ground truth: any historical decisions, labels, or expected outputs in the records, such as a past decisions file. Name the file and field. If there are none, say so, and plan to hand-label 5 cases as draft truth.
 - Input and output data and formats on the main path only
 - How to run the existing tests: the exact command, where the tests live, and where you found that (the project's CLAUDE.md, README, package.json, Makefile, CI, or similar). If you cannot find a command, say so. Do not run the full suite in this pass.
 - A short constraints list: tools, data, and stated must-nots already visible in the brief or repo. Cite where you found each one. Do not invent constraints.
@@ -276,6 +277,8 @@ Then give 2 or 3 candidate slices for the customer request. Each must be buildab
 Slice | Value | Effort | Risk | Approach | Files
 
 Approach is the step per task: plain code, one model call, an agent loop, or more than one agent.
+
+For each candidate slice, state the decision it makes and which wrong answer costs more, for example a wrong approval or a wrong denial. Take it from the brief, or say it is unknown.
 
 For each candidate slice, list its tasks.
 For each task, use the lowest step that does the job on the real records.
@@ -352,15 +355,20 @@ Say the pick and why in one line.
 - What we build, and what we deliberately do not
 - Files to touch
 - Input and output data and formats
+- The decision the slice makes and its costly error, from the overview
 - For each task that uses a model, name where the call is
 - Name its output schema and how it is checked
 - Name its fallback on bad output, failure, or timeout
 - Cap its cost, time, and steps. Read-only tools for an agent.
-- New checks: 1 to 3. Exact command and expected result.
-- If a task uses a model, the checks are unit tests with the model (and tools) faked, plus a 3 to 5 case live eval.
-- Write a pass bar for the eval, for example 4 of 5 cases pass.
-- For an agent, the eval also checks the path: tools called, within caps, stopped cleanly.
-- For more than one agent, the eval also checks the handoffs between agents and caps across the whole run.
+- New checks: 1 to 3. Exact command and expected result. The score check is one of them.
+- The score check is the slice's one eval, for every slice, model or not. It is a small script or test in the repo that runs the slice over the real records, or the labeled subset, and prints agreement with ground truth, for example 9 of 10 agree.
+- Keep the score check small: under about 20 lines and at most 10 labeled cases. If no ground truth exists, use 5 hand-labeled cases and call them draft truth.
+- Tie the pass bar to the costly error, for example zero wrong approvals and at most 1 wrong denial.
+- Include some bad or surprising records in the cases, not only easy ones.
+- Check end to end. Add a per-step check only when the slice really chains steps, such as parse, decide, act. Keep the total within the 1 to 3. Judge a decision step on the input it was given.
+- If a task uses a model, keep unit tests with the model and tools faked. The score check runs against the live model.
+- For an agent, the score check also checks the path: tools called, within caps, stopped cleanly.
+- For more than one agent, the score check also checks the handoffs between agents and caps across the whole run.
 - Existing tests and baseline failures
 - Risks and unknowns
 If a model task cannot name its guardrails, use the lower step if it still solves the problem; otherwise shrink the slice.
@@ -388,16 +396,18 @@ The agreed verification section is the definition of done.
 First, write a short test map (which test proves each check) to notes/verify-results.md, before any tests or feature code:
 - Each agreed check: the exact test or command, the input, and the expected result
 - The existing tests you will run as a baseline
-If the slice calls a model, the test map has two kinds of checks.
-Unit tests fake the model so they stay fast and repeatable.
-A small eval runs 3 to 5 real inputs from the records against the live API, with the expected answer or rule written down.
-Record the eval results in notes/verify-results.md.
-Use the written pass bar in the plan to decide pass or fail, for example 4 of 5 cases pass.
+The score check from the plan is the slice's one eval. Every slice gets it, model or not.
+Write it as a small script or test in the repo, following the project's conventions, and commit it with the slice so it can be rerun live in the demo. notes/ is not committed.
+Keep the score check small: under about 20 lines and at most 10 labeled cases. If no ground truth exists, use 5 hand-labeled cases and call them draft truth.
+Record its exact command and the score in notes/verify-results.md.
+Use the pass bar in the plan. It is tied to the costly error, for example zero wrong approvals and at most 1 wrong denial.
+Use some bad or surprising records as cases, not only easy ones.
+New checks stay at 1 to 3, and the score check is one of them.
+Check end to end. Add a per-step check only when the slice really chains steps, such as parse, decide, act. Keep the total within the 1 to 3. Judge a decision step on the input it was given, even if that input was wrong.
+If the slice calls a model, unit tests still fake the model and the tools so they stay fast and repeatable. The score check runs against the live model.
+For an agent, the score check also checks the path: which tools it called, that it stayed within the step and cost caps, and that it stopped cleanly.
+For more than one agent, the score check also checks the handoffs between agents and caps across the whole run.
 One short retry still applies.
-For an agent loop, the eval also checks the path, not just the final answer.
-Check which tools it called, that it stayed within the step and cost caps, and that it stopped cleanly.
-Fake the tools in unit tests so each step can be checked alone.
-For more than one agent, the eval also checks the handoffs between agents and caps across the whole run.
 If a check has no covering test or command, say so and stop. Do not add tests beyond the agreed checks.
 
 Do not wait for approval of the mapping. Continue immediately:
@@ -407,6 +417,7 @@ Do not wait for approval of the mapping. Continue immediately:
 4. As soon as the first agreed check passes, commit only the files you changed, with a message that names this slice. If this commit also includes tests for later checks, and those tests still fail, say so in the commit message.
 5. Finish the slice until all agreed checks pass, then re-run the baseline tests and all checks.
 6. Update notes/verify-results.md with evidence for each check: the test or command, the result, and whether it really covers the check. Note any check still not covered. If something fails, say what failed and stop after one short retry. Do not weaken tests or skip checks.
+   If the score check misses, list the failing cases in notes/verify-results.md, name the step that caused each, and say whether it changes the final decision. Use the one short retry only on those that do, and only within scope.
 7. Commit again with a message that names this slice. Then add a short Next note at the end of notes/verify-results.md: the build is done, and the user should follow the interview runbook. Do not run /diff or /code-review yourself.
 
 If the user says the mapping is wrong, stop, fix the mapping, and redo only the affected tests and code.
@@ -438,15 +449,17 @@ If the user passed a focus, use it only to tighten the outline: $ARGUMENTS
 The outline, in this order:
 1. The need, and the slice I chose (judgement)
 2. Why that was the best thing to build in 40 minutes: the candidate slices I rejected and why, and any interviewer answers that changed the choice
-3. What I built, with evidence from the diff and notes/verify-results.md, plus a short demo command I can run
+3. What I built, with evidence from the diff and notes/verify-results.md, plus a short demo command I can run. State the score from the score check and the result on the costly error.
 4. Risks and tradeoffs of this implementation (design sense), including anything unverified
 5. What I would do next, in priority order
 If more than one agent was considered and not built, say why, and list it as a next step.
+Next steps include the production loop: what to log, which outputs to sample for human review, how corrections become new cases for the score check, and moving to a cheaper model only if the score check still passes.
 
 If the slice uses a model, the risks cover wrong or made-up answers, cost and latency per call, prompt injection from the records, and how a person catches a bad answer.
 For an agent, also wrong tool choices and runaway loops.
 
 Then list 3 to 5 hard "why not X?" questions an interviewer is likely to ask, each with a short, honest answer grounded in the code, the plan, or the conversation.
+Always include "How would you know if this broke?"
 If the slice uses a model or an agent, include "why not one step lower?"
 
 Flag any claim that the diff, a test, a command output, a notes file, or a clear exchange in this conversation does not support. Do not invent files, types, fields, answers, or results.

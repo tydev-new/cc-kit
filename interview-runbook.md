@@ -30,6 +30,7 @@ Stay out of plan mode.
   To undo: chmod -R u+w <path>
   Skip a database file; copy that to /tmp instead.
 - [ ] Pick the slice about 2 minutes after the overview lands, no later than minute 7. Say: I'm building X because Y, not Z. Any hard constraint I've missed?
+- [ ] Say the costly error out loud: which wrong answer costs the customer more. Name the ground truth file, or say you will hand-label a few cases.
 - [ ] /explore-slice <the slice>
 - [ ] Start a baseline in the other pane once you have the test command. If the suite is heavy, run only the tests /explore-slice names.
 - [8] Ask at most 4 questions from notes/feature-map.md (feature details only).
@@ -43,7 +44,7 @@ STOP: Leave by minute 10 even if the map is thin.
 - [ ] /design-plan <the slice>
 - [ ] Read the three checks: covers the feature, respects the constraints, simplest option. Shrink or fix first if one is wrong.
 - [ ] If the plan lists an open question with a default, you decide whether to ask it.
-- [ ] Say the verification checks aloud. Don't ask for sign-off.
+- [ ] Say the verification checks aloud, including the score check and its pass bar. Don't ask for sign-off.
 
 STOP: Approve by minute 18.
 
@@ -55,6 +56,7 @@ STOP: Approve by minute 18.
 - [ ] Check the test map while it builds. Esc if a check is uncovered, scope creeps, tests get weakened, or records are edited.
 - [ ] Narrate each design decision in one sentence.
 - [ ] Confirm the two commits with git log --oneline
+- [ ] Confirm the score script is committed and prints a score you can rerun in the demo.
 - [ ] If you are ahead and the last check has passed by about minute 31: /diff, then /code-review low. Never /code-review ultra. Fix one only if it is a clear, in-scope bug and you have time.
 
 STOP: Stop coding by minute 35, finished or not.
@@ -69,7 +71,7 @@ STOP: Stop coding by minute 35, finished or not.
 ## Present (40 to 50)
 
 - [ ] You talk. Claude stays quiet unless you ask.
-- Need and slice 1; why this and not the others 3; what you built and the demo 2.5; risks 1.5; next steps 1; questions 1.
+- Need and slice 1; why this and not the others 3; what you built, the demo, and the score 2.5; risks 1.5; next steps 1; questions 1.
 
 ## If you are behind
 
