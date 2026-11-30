@@ -18,14 +18,27 @@ wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bas
 
 No internet on the VM: paste `setup.sh` into the shell instead.
 
-That writes the kit into `~/cc-kit`, never inside the customer's project, then runs `vm-setup.sh` and `preflight.sh`. Safe to re-run. `setup.sh` contains the kit. It does not clone the repo or download any other kit file. Regenerate it with `bash tools/gen-bootstrap.sh` when kit files change.
+That installs nano and tmux, the five skills, and the off-VM deny rules, then runs a read-only preflight. Safe to re-run. `setup.sh` contains the skills. It does not clone the repo or download any other kit file. It does not write a kit directory. The copies in `setup.sh` come from `skills/*/SKILL.md`, which stays the source of truth.
 
-`vm-setup.sh` is safe to re-run. It:
+`setup.sh` is safe to re-run. It:
 
-1. Installs `nano` and `tmux` if they are not on PATH. It detects apt-get, dnf, yum, or apk, and uses sudo only when you are not root.
+1. Checks `nano` and `tmux` with `command -v`. It installs only the ones that are missing, and prints each as found or installed. If both are already on PATH, it does not call the package manager or sudo for them. It detects apt-get, dnf, yum, or apk, and uses sudo only when you are not root and a package is actually missing.
 2. Merges mouse selection and an OSC 52 clipboard into `~/.tmux.conf`.
-3. Runs `install.sh`, which copies these skills into `~/.claude/skills/`: `explore-overview`, `explore-slice`, `design-plan`, `build-slice`, `explain`. A re-run removes retired skills if a previous install left them (`design-alts`, `design-decide`, `inspect-records`), and moves `~/.claude/commands/explain.md` aside when that old command is present.
+3. Installs these skills into `~/.claude/skills/` (or `$CLAUDE_CONFIG_DIR/skills/`): `explore-overview`, `explore-slice`, `design-plan`, `build-slice`, `explain`. A re-run removes retired skills if a previous install left them (`design-alts`, `design-decide`, `inspect-records`), and moves `~/.claude/commands/explain.md` aside when that old command is present.
 4. Merges off-VM deny rules (`git push`, `scp`, `rsync`, `sftp`) into `~/.claude/settings.json`. Existing rules are kept.
+5. Runs the preflight checks (tools, versions, repo, terminal).
+
+Run the checks again without installing:
+
+```bash
+bash setup.sh --check
+```
+
+If the file is not on the VM:
+
+```bash
+wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- --check
+```
 
 It does not start Claude. It does not write or edit a user or project `CLAUDE.md`. It does not ship or write `CLAUDE.md` or `~/.claude/cc-kit.md`. It does not copy the runbook onto the VM. It does not install or start a timer. It does not install anything under `agents/` or `commands/`.
 
@@ -88,13 +101,9 @@ Guardrails on the VM are plan mode, auto or accept-edits, Esc, and the off-VM de
 
 | File | On the VM? |
 |---|---|
-| `skills/*/SKILL.md` | Installed under `~/.claude/skills/`. Each has `disable-model-invocation: true`. |
+| `skills/*/SKILL.md` | Source for the five skills. `setup.sh` installs the same text under `~/.claude/skills/`. Each has `disable-model-invocation: true`. |
 | `interview-runbook.md` | Repo only. Open it on your own computer. Setup does not copy it. |
-| `setup.sh` | The one install command. Writes `~/cc-kit`, then runs `vm-setup.sh` and `preflight.sh`. |
-| `vm-setup.sh` | Installs nano, tmux, the skills, and the deny rules. `setup.sh` runs it. |
-| `install.sh` | Skills and deny rules. `vm-setup.sh` calls it. |
-| `settings.json` | Deny rules for `git push`, `scp`, `rsync`, `sftp`. |
-| `preflight.sh` | Read-only check of tools, the repo, and the starting commit. `setup.sh` runs it. |
+| `setup.sh` | The one install command. Installs nano, tmux, the skills, and the deny rules, then runs the preflight. `bash setup.sh --check` runs the preflight only. |
 | `cases/timer.sh` | Not installed or started. Use a clock on your own computer. |
 | `cases/` | Practice cases. Start at `cases/README.md`. |
 

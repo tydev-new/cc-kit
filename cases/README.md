@@ -33,7 +33,7 @@ wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bas
 
 No internet on the VM: paste `setup.sh` into the shell instead.
 
-`setup.sh` writes the kit into `~/cc-kit`, then installs the five skills, nano, tmux, and the mouse clipboard. It does not copy `interview-runbook.md` onto the VM, and it does not start a timer. Keep the runbook and the clock on your own computer.
+`setup.sh` installs the five skills, nano, tmux, and the mouse clipboard. It does not copy `interview-runbook.md` onto the VM, and it does not start a timer. Keep the runbook and the clock on your own computer.
 
 **2. Copy one case out of the kit and make it its own repo.** Copy only `repo/`. Do not work inside `~/cc-kit`, and do not copy `RUBRIC.md` or `.customer-answers.md` into the project.
 
@@ -50,9 +50,11 @@ That short hash is the starting commit for `/explain`.
 **3. Check the tools before the clock starts**
 
 ```bash
-bash ~/cc-kit/preflight.sh
+wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- --check
 cat README.md | head -30          # the run and test commands are in the case README
 ```
+
+`bash setup.sh --check` is the same read-only check when `setup.sh` is already on the VM.
 
 **4. Open tmux**
 
