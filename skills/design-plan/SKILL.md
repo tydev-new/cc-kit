@@ -33,6 +33,7 @@ Say the pick and why in one line.
 - Cap its cost, time, and steps. Read-only tools for an agent.
 - New checks: 1 to 3. Exact command and expected result.
 - One of them is a score check for every slice, model or not: a small script or test in the repo that runs the slice over the real records, or the labeled subset, and prints agreement with ground truth, for example 46 of 50 agree.
+- Keep the score check small: under about 20 lines and at most 10 labeled cases. If no ground truth exists, use 5 hand-labeled cases and call them draft truth.
 - Tie the pass bar to the costly error, for example zero wrong approvals and at most 1 of 5 wrong denials.
 - Include some bad or surprising records in the cases, not only easy ones.
 - If the slice chains steps, such as parse, decide, act, check each step and the end-to-end result. Judge a decision step on the input it was given.

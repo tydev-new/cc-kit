@@ -267,7 +267,7 @@ Give a short project overview:
 - A plain ASCII block diagram of the main pieces, readable in a terminal on a dark background. No Mermaid, no color.
 - Where any customer brief, sample data, or extracted records live
 - A short profile of those records: shape, and any bad or surprising cases (missing fields, wrong types, duplicates, empty or truncated files), with one concrete example each. If you cannot inspect them, say so.
-- Ground truth: any historical decisions, labels, or expected outputs in the records, such as a past decisions file. Name the file and field. If there are none, say so, and plan to hand-label a few cases as draft truth.
+- Ground truth: any historical decisions, labels, or expected outputs in the records, such as a past decisions file. Name the file and field. If there are none, say so, and plan to hand-label 5 cases as draft truth.
 - Input and output data and formats on the main path only
 - How to run the existing tests: the exact command, where the tests live, and where you found that (the project's CLAUDE.md, README, package.json, Makefile, CI, or similar). If you cannot find a command, say so. Do not run the full suite in this pass.
 - A short constraints list: tools, data, and stated must-nots already visible in the brief or repo. Cite where you found each one. Do not invent constraints.
@@ -362,6 +362,7 @@ Say the pick and why in one line.
 - Cap its cost, time, and steps. Read-only tools for an agent.
 - New checks: 1 to 3. Exact command and expected result.
 - One of them is a score check for every slice, model or not: a small script or test in the repo that runs the slice over the real records, or the labeled subset, and prints agreement with ground truth, for example 46 of 50 agree.
+- Keep the score check small: under about 20 lines and at most 10 labeled cases. If no ground truth exists, use 5 hand-labeled cases and call them draft truth.
 - Tie the pass bar to the costly error, for example zero wrong approvals and at most 1 of 5 wrong denials.
 - Include some bad or surprising records in the cases, not only easy ones.
 - If the slice chains steps, such as parse, decide, act, check each step and the end-to-end result. Judge a decision step on the input it was given.
@@ -407,6 +408,7 @@ Check which tools it called, that it stayed within the step and cost caps, and t
 Fake the tools in unit tests so each step can be checked alone.
 For more than one agent, the eval also checks the handoffs between agents and caps across the whole run.
 Every slice, model or not, also gets the score check from the plan.
+Keep the score check small: under about 20 lines and at most 10 labeled cases. If no ground truth exists, use 5 hand-labeled cases and call them draft truth.
 notes/ is not committed, so write it as a small script or test in the repo, following the project's conventions, and commit it with the slice so it can be rerun live in the demo.
 Record its exact command and the score in notes/verify-results.md.
 Use some bad or surprising records as cases, not only easy ones.

@@ -23,6 +23,7 @@ Check which tools it called, that it stayed within the step and cost caps, and t
 Fake the tools in unit tests so each step can be checked alone.
 For more than one agent, the eval also checks the handoffs between agents and caps across the whole run.
 Every slice, model or not, also gets the score check from the plan.
+Keep the score check small: under about 20 lines and at most 10 labeled cases. If no ground truth exists, use 5 hand-labeled cases and call them draft truth.
 notes/ is not committed, so write it as a small script or test in the repo, following the project's conventions, and commit it with the slice so it can be rerun live in the demo.
 Record its exact command and the score in notes/verify-results.md.
 Use some bad or surprising records as cases, not only easy ones.
