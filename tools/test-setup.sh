@@ -708,6 +708,16 @@ grep -q '## Current target' "$proj3/CLAUDE.md" || fail "stale CLAUDE.md did not 
 grep -q '## The summary trail' "$proj3/CLAUDE.md" || fail "stale CLAUDE.md did not get The summary trail"
 grep -q 'CLAUDE.md existed: appended missing kit sections; updated How to answer me' "$tmp/apply-stale.out" || fail "stale CLAUDE.md did not report append and update"
 
+# live-build one-liner uses curl (Macs lack wget)
+oneliner='curl -sL https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .'
+old_wget_oneliner='wget -qO- https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .'
+for f in "$root/README.md" "$tpl/README.md" "$tpl/prompt-cheatsheet.md"; do
+  grep -Fq "$oneliner" "$f" || fail "$f missing the curl 10x.sh one-liner"
+  if grep -Fq "$old_wget_oneliner" "$f"; then
+    fail "$f still has the wget 10x.sh one-liner"
+  fi
+done
+
 # Current target contract: /10x-req build slice 2, then slice 3, leaves one current target
 python3 - "$tmp/target-req" <<'TARG'
 import re, sys

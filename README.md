@@ -56,7 +56,7 @@ Before the clock, from the project directory, record the starting commit with `g
 The live-build prompt flow uses a project template under `templates/live-build/`. Setup does not copy it. To add it to a project, run this from the project folder:
 
 ```bash
-wget -qO- https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .
+curl -sL https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .
 ```
 
 Or from the kit repo: `bash tools/10x.sh /path/to/project`

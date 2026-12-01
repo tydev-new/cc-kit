@@ -5,7 +5,7 @@ Copy this into the customer project at the start of a practice or interview buil
 From the project folder:
 
 ```bash
-wget -qO- https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .
+curl -sL https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .
 ```
 
 Or from the kit repo:
