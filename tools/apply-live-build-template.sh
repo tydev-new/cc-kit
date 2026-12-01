@@ -54,17 +54,13 @@ install_file() {
 
 install_file "$src/.claude/settings.json" "$dest/.claude/settings.json"
 install_file "$src/CLAUDE.md" "$dest/CLAUDE.md"
-install_file "$src/requirements.md" "$dest/requirements.md"
-
-mkdir -p "$dest/out" "$dest/.snapshots"
-if [ ! -e "$dest/out/README.md" ]; then
-  cp "$src/out/README.md" "$dest/out/README.md"
-  echo "installed  $dest/out/README.md"
-else
-  echo "skipped    $dest/out/README.md (already exists)"
-fi
+for cmd in "$src"/.claude/commands/*.md; do
+  install_file "$cmd" "$dest/.claude/commands/$(basename "$cmd")"
+done
+mkdir -p "$dest/.snapshots"
 
 echo
 echo "Wrote the live-build template into $dest."
-echo "Paste the opening prompt under Task in requirements.md."
+echo "Restart Claude Code so / lists /blockers, /req, /build, /rebuild, and /demo."
+echo "Then run /req with the interview prompt. It creates owner-requirements.md."
 echo "Setup was not run, and ~/.claude was not changed."

@@ -53,17 +53,21 @@ Before the clock, from the project directory, record the starting commit with `g
 
 ## Live-build project template
 
-The live-build prompt flow (start files, find blockers, record answers, build, rebuild, demo) uses a project template under `templates/live-build/`. Setup does not copy it, and it does not edit `CLAUDE.md` or any settings file. To add it to a project:
+The live-build prompt flow uses a project template under `templates/live-build/`. Setup does not copy it, and it does not edit `CLAUDE.md` or any settings file. To add it to a project:
 
 ```bash
 bash tools/apply-live-build-template.sh /path/to/project
 ```
 
-That writes `.claude/settings.json`, a project `CLAUDE.md`, a `requirements.md` stub, `out/`, and `.snapshots/` at the top. Existing files are left alone unless you pass `--force`. Layout:
+That writes `.claude/settings.json`, five slash commands in `.claude/commands/` (`/blockers`, `/req`, `/build`, `/rebuild`, `/demo`), a project `CLAUDE.md`, and `.snapshots/`. Existing files are left alone unless you pass `--force`. Restart Claude Code so `/` lists the commands.
 
-- At the top, the files you edit: `requirements.md` (Task on top, Notes below), plus `assumptions.yaml`, `slices.yaml`, `design.yaml`, and `evals.yaml`. The agent fills the yaml files. You edit them when you want to change a layer.
-- `out/`: everything the agent writes: `summary.md` with a 3-line top block, eval results, demo notes, and `CHANGELOG.md`
-- `.snapshots/` at the top, so it stays out of the way
+One folder, one input. Every file sits in the project folder, and the first word of the name says who owns it:
+
+- `owner-requirements.md` is yours, and the only file you change. `/req <text>` adds one line (the first one, the interview prompt, goes under `## Task`; later ones go under `## Notes`). Bare `/req` picks up your decisions and client answers from the chat. `/req` creates the file if it is missing, echoes what it added, and does not rebuild. Run `/rebuild` after.
+- `agent-questions.md`, `agent-summary.md`, `agent-decisions.md`, `agent-slices.md`, `agent-evals.md`, `agent-eval-results.md`, `agent-changelog.md`, and `agent-demo.md` are written by the agent. You only read them. A hand edit is overwritten from `owner-requirements.md` on the next `/rebuild`, and logged in `agent-changelog.md`.
+- `.snapshots/` is the only hidden item.
+
+The step-by-step prompts, with full text for pasting into a chat tool, are in `templates/live-build/prompt-cheatsheet.md`. See `templates/live-build/examples/agent-decisions.sample.md` for what an agent file looks like.
 
 The slash-command skills still write under `notes/`. Use one flow in a session, not both.
 
@@ -129,7 +133,7 @@ Guardrails on the VM are plan mode, auto or accept-edits, and Esc.
 | `skills/*/SKILL.md` | Source for the five skills. `setup.sh` installs the same text under `~/.claude/skills/`. Each has `disable-model-invocation: true`. |
 | `interview-runbook.md` | Repo only. Open it on your own computer. Setup does not copy it. |
 | `setup.sh` | The one install command. Installs nano, tmux, and the skills, then runs the preflight. `bash setup.sh --check` runs the preflight only. |
-| `templates/live-build/` | Not installed by setup. Copy into a project with `bash tools/apply-live-build-template.sh /path/to/project`. The step-by-step prompts are in `templates/live-build/prompt-cheatsheet.md`. |
+| `templates/live-build/` | Not installed by setup. Copy into a project with `bash tools/apply-live-build-template.sh /path/to/project`. It has the slash commands, `CLAUDE.md`, settings, and `prompt-cheatsheet.md`. |
 | `tools/apply-live-build-template.sh` | Opt-in. Does not change `~/.claude`. |
 | `cases/timer.sh` | Not installed or started. Use a clock on your own computer. |
 | `cases/` | Practice cases. Start at `cases/README.md`. |

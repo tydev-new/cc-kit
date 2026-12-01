@@ -1,6 +1,6 @@
 # Live-build project template
 
-Copy this folder into the customer project at the start of a practice or interview build. Setup does not do this for you, and it does not edit `CLAUDE.md` or any settings file.
+Copy this into the customer project at the start of a practice or interview build. Setup does not do this for you, and it does not edit `CLAUDE.md` or any settings file.
 
 From the kit repo:
 
@@ -11,15 +11,25 @@ bash tools/apply-live-build-template.sh /path/to/project
 That writes, if they are not already present:
 
 - `.claude/settings.json`: an allow list so auto mode stops asking for routine work, and deny rules for `.env`, `secrets/`, off-machine copy, and writes under `records/`, `data/`, and `extracted/`
-- `CLAUDE.md`: reply shape, folder convention, and build rules
-- `requirements.md`: a stub. Paste the opening prompt under Task. Append each client answer as one line under Notes.
-- `out/` for agent output, and `.snapshots/` at the top
+- `.claude/commands/`: the five slash commands `/blockers`, `/req`, `/build`, `/rebuild`, and `/demo`
+- `CLAUDE.md`: the file layout, the reply shape, and the records and secrets rules
+- `.snapshots/`, the only hidden folder
 
-Existing files are left alone unless you pass `--force`.
+Existing files are left alone unless you pass `--force`. Restart Claude Code after the commands are installed so `/` lists them.
 
-The files you edit stay at the top of the project: `requirements.md`, `assumptions.yaml`, `slices.yaml`, `design.yaml`, and `evals.yaml`. The agent fills the yaml files. You edit them when you want to change a layer. Everything the agent reports goes in `out/` (`summary.md`, eval results, demo notes, `CHANGELOG.md`). `.snapshots/` stays at the top, hidden.
+## One folder, one input
 
-This template is for the live-build prompt flow in `prompt-cheatsheet.md`: start files, find blockers, record answers, build, rebuild, and demo. The slash-command skills (`/explore-overview`, `/design-plan`, `/build-slice`, `/explain`) still write under `notes/`. Use one flow in a session, not both.
+Every file sits in the project folder. The first word of the name says who owns it.
+
+- `owner-requirements.md` is yours, and the only file you change. `/req` creates it with `## Task` and `## Notes`. The first `/req <text>` (the interview prompt) goes under Task. Later ones go under Notes, one line each, newest last. Bare `/req` picks up your decisions, client answers, and corrections from the chat since the last `/req`. It echoes what it added and does not rebuild. Run `/rebuild` after.
+- `agent-questions.md`, `agent-summary.md`, `agent-decisions.md`, `agent-slices.md`, `agent-evals.md`, `agent-eval-results.md`, `agent-changelog.md`, and `agent-demo.md` are written by the agent. You only read them. If one is edited by hand, the next `/rebuild` overwrites it from `owner-requirements.md` and logs that in `agent-changelog.md`.
+- Code reads its values from the machine table at the bottom of `agent-decisions.md`. That is simpler than a second hidden file, and the agent keeps the table in sync with the readable items above it. You never open it.
+
+Start with `agent-summary.md`. See `examples/agent-decisions.sample.md` for what an agent file looks like.
+
+The prompts in `.claude/commands/` also work pasted into a chat tool. The full text is in `prompt-cheatsheet.md`.
+
+The slash-command skills (`/explore-overview`, `/design-plan`, `/build-slice`, `/explain`) still write under `notes/`. Use one flow in a session, not both.
 
 ## Fewer permission prompts
 
@@ -31,4 +41,4 @@ To cut more Bash prompts, run `/sandbox` in the session and pick auto-allow. San
 
 `--dangerously-skip-permissions` (bypass) is only for a throwaway practice folder with no secrets, and only inside a container or VM. Never use it in a real interview, and never in a folder that has keys, credentials, or customer data. Do not put keys in this template or in the project.
 
-The permission rule syntax follows current Claude Code docs: `Tool` or `Tool(specifier)`, for example `Bash(pytest *)` and `Read(./.env)`. Deny is checked first, then ask, then allow. The `:*` suffix (`Bash(git push:*)`) means the same as a trailing ` *`.
+The permission rule syntax follows current Claude Code docs: `Tool` or `Tool(specifier)`, for example `Bash(pytest *)` and `Read(./.env)`. Deny is checked first, then ask, then allow. The `:*` suffix (`Bash(git push:*)`) means the same as a trailing ` *`. Custom commands are Markdown files in `.claude/commands/`. The file name is the command name, and `$ARGUMENTS` holds what you type after it.
