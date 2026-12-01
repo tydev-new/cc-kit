@@ -53,7 +53,7 @@ Before the clock, from the project directory, record the starting commit with `g
 
 ## Live-build project template
 
-The four-move prompt flow (fan-out, build, one follow-up, demo) uses a project template under `templates/live-build/`. Setup does not copy it, and it does not edit `CLAUDE.md` or any settings file. To add it to a project:
+The live-build prompt flow (start files, find blockers, record answers, build, rebuild, demo) uses a project template under `templates/live-build/`. Setup does not copy it, and it does not edit `CLAUDE.md` or any settings file. To add it to a project:
 
 ```bash
 bash tools/apply-live-build-template.sh /path/to/project
@@ -129,7 +129,7 @@ Guardrails on the VM are plan mode, auto or accept-edits, and Esc.
 | `skills/*/SKILL.md` | Source for the five skills. `setup.sh` installs the same text under `~/.claude/skills/`. Each has `disable-model-invocation: true`. |
 | `interview-runbook.md` | Repo only. Open it on your own computer. Setup does not copy it. |
 | `setup.sh` | The one install command. Installs nano, tmux, and the skills, then runs the preflight. `bash setup.sh --check` runs the preflight only. |
-| `templates/live-build/` | Not installed by setup. Copy into a project with `bash tools/apply-live-build-template.sh /path/to/project`. |
+| `templates/live-build/` | Not installed by setup. Copy into a project with `bash tools/apply-live-build-template.sh /path/to/project`. The step-by-step prompts are in `templates/live-build/prompt-cheatsheet.md`. |
 | `tools/apply-live-build-template.sh` | Opt-in. Does not change `~/.claude`. |
 | `cases/timer.sh` | Not installed or started. Use a clock on your own computer. |
 | `cases/` | Practice cases. Start at `cases/README.md`. |

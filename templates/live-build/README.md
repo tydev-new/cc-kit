@@ -19,7 +19,7 @@ Existing files are left alone unless you pass `--force`.
 
 The files you edit stay at the top of the project: `requirements.md`, `assumptions.yaml`, `slices.yaml`, `design.yaml`, and `evals.yaml`. The agent fills the yaml files. You edit them when you want to change a layer. Everything the agent reports goes in `out/` (`summary.md`, eval results, demo notes, `CHANGELOG.md`). `.snapshots/` stays at the top, hidden.
 
-This template is for the four-move prompt flow (fan-out, build, one follow-up, demo). The slash-command skills (`/explore-overview`, `/design-plan`, `/build-slice`, `/explain`) still write under `notes/`. Use one flow in a session, not both.
+This template is for the live-build prompt flow in `prompt-cheatsheet.md`: start files, find blockers, record answers, build, rebuild, and demo. The slash-command skills (`/explore-overview`, `/design-plan`, `/build-slice`, `/explain`) still write under `notes/`. Use one flow in a session, not both.
 
 ## Fewer permission prompts
 
