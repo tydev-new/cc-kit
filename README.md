@@ -66,10 +66,11 @@ That writes five slash commands in `.claude/commands/` (`/10x-blockers`, `/10x-r
 One folder, one input. Every file sits in the project folder, and the first word of the name says who owns it:
 
 - `owner-requirements.md` is yours, and the only file you change. `/10x-req <text>` adds one line (the first one, the interview prompt, goes under `## Task`; later ones go under `## Notes`). Bare `/10x-req` picks up your decisions and client answers from the chat. `/10x-req` creates the file if it is missing, echoes what it added, and does not rebuild. Run `/10x-rebuild` after.
-- `agent-questions.md`, `agent-summary.md`, `agent-decisions.md`, `agent-slices.md`, `agent-evals.md`, `agent-eval-results.md`, `agent-changelog.md`, and `agent-demo.md` are written by the agent. You only read them. A hand edit is overwritten from `owner-requirements.md` on the next `/10x-rebuild`, and logged in `agent-changelog.md`.
+- `agent-summary.md` is the one file you read. It is a running trail, newest entry on top. Every command prepends one entry.
+- `agent-questions.md`, `agent-decisions.md`, `agent-slices.md`, `agent-evals.md`, `agent-eval-results.md`, `agent-changelog.md`, and `agent-demo.md` are written by the agent for its own use. You only read them if you choose to. A hand edit is overwritten from `owner-requirements.md` on the next `/10x-rebuild`, and logged in `agent-changelog.md`.
 - `.snapshots/` is the only hidden item.
 
-The step-by-step prompts, with full text for pasting into a chat tool, are in `templates/live-build/prompt-cheatsheet.md`. See `templates/live-build/examples/agent-decisions.sample.md` and `templates/live-build/examples/agent-slices.sample.md` for what those agent files look like. `/10x-build` writes exactly three slices and builds only slice 1. To move on, type `/10x-req build slice 2`, then `/10x-rebuild`.
+The step-by-step prompts, with full text for pasting into a chat tool, are in `templates/live-build/prompt-cheatsheet.md`. See `templates/live-build/examples/agent-summary.sample.md`, `templates/live-build/examples/agent-decisions.sample.md`, and `templates/live-build/examples/agent-slices.sample.md` for what those agent files look like. `/10x-build` writes exactly three slices and builds only slice 1. To move on, type `/10x-req build slice 2`, then `/10x-rebuild`.
 
 The slash-command skills still write under `notes/`. Use one flow in a session, not both.
 

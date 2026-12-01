@@ -1,5 +1,5 @@
 ---
-description: By minute 15. Write the three slices and build only slice 1.
+description: By minute 15. Write the three slices, build only slice 1, and prepend an entry to agent-summary.md.
 disable-model-invocation: true
 ---
 Read owner-requirements.md and every data and policy file in this folder. Read the agent-*.md files if they exist. Build the first working V0 independently.
@@ -25,13 +25,13 @@ Do these 3 parts in parallel (use 3 subagents if you have them) and note the pat
 
 Keep every business rule in agent-decisions.md, and have the code read it from the machine table. Never hardcode an assumption. Switches are on/off items in plain words (for example: agent can send money: off). Rules that cannot be a switch go under Rules built into the code, each with one line saying where it is enforced.
 
-Apply conflicts silently: a later line wins over an earlier line, a newer line wins over an old default, and a line in owner-requirements.md wins over a written policy file. Do not ask for confirmation, and do not flag conflicts in the top block.
+Apply conflicts silently: a later line wins over an earlier line, a newer line wins over an old default, and a line in owner-requirements.md wins over a written policy file. Do not ask for confirmation, and do not flag conflicts in Say this.
 
 Append to agent-changelog.md, newest first, one plain sentence per change: time, what changed, and why (the owner-requirements.md line, or default). Include conflicts you resolved, like: cap 200 replaced by cap 250, later line.
 
-Write agent-summary.md so it is readable under pressure. Key point first: a 3-line top block (the current slice and what runs now, the one number or result, the top open question to ask the client). Then short bullets, one idea each, no paragraphs. Put the open questions in a list headed Ask the client. Do not copy the full decisions into it. Point to agent-decisions.md. Run the evals and write the results to agent-eval-results.md, with the bar and the named bad row IDs at the top.
+agent-summary.md is the one file I read. It is a running trail. Prepend every new entry at the top. Never append, and never overwrite older entries. Every command writes one entry, headed exactly like this, with the current time: **HH:MM /10x-<cmd>** (use the real command name, for example **14:02 /10x-build**). Then write these four parts, in this order, every time. Each item is one full short plain sentence. Most important first. No fragments, no jargon, no arrows. Say this: one sentence under 20 words I can read aloud. Needs you now: any bad row that would be released, any failed eval, and any stop-and-ask item, one line each. If there is nothing, write Nothing. Result: up to 3 lines with real numbers. Ask the client: up to 3 questions, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Pull only the lines I need from the other agent files. Do not copy those files in full. Run the evals and write the results to agent-eval-results.md, with the bar and the named bad row IDs at the top.
 
-At these checkpoints, print a 3-line status in that same top-block format and keep going: (1) the data join works, (2) the first decision path runs, (3) the eval is green. Checkpoints are status prints only, not pauses.
+At these checkpoints, print a short status (the Say this line and the Result) and keep going: (1) the data join works, (2) the first decision path runs, (3) the eval is green. Checkpoints are status prints only, not pauses. Prepend the agent-summary.md entry only when the run is finished.
 
 Hard time bound: about 5 minutes of build. If you hit the time cap, stop and report what runs.
 

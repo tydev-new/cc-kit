@@ -27,16 +27,17 @@ This script does not write a settings file. Command files already in the project
 Every file sits in the project folder. The first word of the name says who owns it.
 
 - `owner-requirements.md` is yours, and the only file you change. `/10x-req` creates it with `## Task` and `## Notes`. The first `/10x-req <text>` (the interview prompt) goes under Task. Later ones go under Notes, one line each, newest last. Bare `/10x-req` picks up your decisions, client answers, and corrections from the chat since the last `/10x-req`. It echoes what it added and does not rebuild. Run `/10x-rebuild` after.
-- `agent-questions.md`, `agent-summary.md`, `agent-decisions.md`, `agent-slices.md`, `agent-evals.md`, `agent-eval-results.md`, `agent-changelog.md`, and `agent-demo.md` are written by the agent. You only read them. If one is edited by hand, the next `/10x-rebuild` overwrites it from `owner-requirements.md` and logs that in `agent-changelog.md`.
+- `agent-summary.md` is the one file you read. It is a running trail, newest entry on top. Every command prepends one entry.
+- `agent-questions.md`, `agent-decisions.md`, `agent-slices.md`, `agent-evals.md`, `agent-eval-results.md`, `agent-changelog.md`, and `agent-demo.md` are written by the agent for its own use. You only read them if you choose to. If one is edited by hand, the next `/10x-rebuild` overwrites it from `owner-requirements.md` and logs that in `agent-changelog.md`.
 - Code reads its values from the machine table at the bottom of `agent-decisions.md`. That is simpler than a second hidden file, and the agent keeps the table in sync with the readable items above it. You never open it.
 
-Start with `agent-summary.md`.
+Start with `agent-summary.md`. It is a running trail, newest entry on top.
 
 The prompts in `.claude/commands/` also work pasted into a chat tool. The full text is in `prompt-cheatsheet.md`.
 
 The slash-command skills (`/explore-overview`, `/design-plan`, `/build-slice`, `/explain`) still write under `notes/`. Use one flow in a session, not both.
 
-See `examples/agent-decisions.sample.md` and `examples/agent-slices.sample.md` for what those agent files look like.
+See `examples/agent-summary.sample.md`, `examples/agent-decisions.sample.md`, and `examples/agent-slices.sample.md` for what those agent files look like.
 
 ## Three slices
 

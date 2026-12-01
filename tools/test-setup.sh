@@ -460,7 +460,7 @@ grep -q 'cc-kit is ready' "$tmp/boot2.out" || fail "second setup missing the fin
 
 # --- live-build template: commands, no settings.json, one input file, 10x.sh is opt-in ---
 tpl="$root/templates/live-build"
-for f in CLAUDE.md README.md prompt-cheatsheet.md examples/agent-decisions.sample.md examples/agent-slices.sample.md; do
+for f in CLAUDE.md README.md prompt-cheatsheet.md examples/agent-decisions.sample.md examples/agent-slices.sample.md examples/agent-summary.sample.md; do
   [ -f "$tpl/$f" ] || fail "missing templates/live-build/$f"
 done
 [ -f "$root/tools/10x.sh" ] || fail "missing tools/10x.sh"
@@ -498,11 +498,11 @@ for n in names:
         raise SystemExit("%s frontmatter incomplete" % n)
     bodies[n] = body
 must = {
-    "10x-blockers": ["Do not build. Do not write code.", "agent-questions.md", "BLOCKER", "TUNER", "exactly three slices", "Slice 1 is the lowest hanging fruit", "Slice 2 is higher stakes", "Slice 3 is the all-out play", "client questions to ask before building", "Do not write agent-slices.md"],
-    "10x-req": ["$ARGUMENTS", "## Task", "## Notes", "Do not rebuild", "since my last /10x-req", "Skip anything already in the file"],
-    "10x-build": ["agent-decisions.md", "agent-slices.md", "agent-evals.md", "machine table", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "Raise an injection row yourself", "exactly three slices", "Build only slice 1", "Fan out subagents", "Do not start slice 2 or slice 3"],
-    "10x-rebuild": ["overwrite it from owner-requirements.md", "agent-changelog.md", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "build slice 2", "build slice 3", "Keep exactly three slices"],
-    "10x-demo": ["agent-demo.md", "say that first"],
+    "10x-blockers": ["Do not build. Do not write code.", "agent-questions.md", "BLOCKER", "TUNER", "exactly three slices", "Slice 1 is the lowest hanging fruit", "Slice 2 is higher stakes", "Slice 3 is the all-out play", "client questions to ask before building", "Do not write agent-slices.md", "agent-summary.md is the one file I read", "Prepend every new entry at the top", "Say this:", "Needs you now:", "Ask the client:", "What this is", "The money path", "What's missing", "Do not write a separate overview file"],
+    "10x-req": ["$ARGUMENTS", "## Task", "## Notes", "Do not rebuild", "since my last /10x-req", "Skip anything already in the file", "The only other file you may change is agent-summary.md", "Prepend one entry to agent-summary.md", "Say this:"],
+    "10x-build": ["agent-decisions.md", "agent-slices.md", "agent-evals.md", "machine table", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "Raise an injection row yourself", "exactly three slices", "Build only slice 1", "Fan out subagents", "Do not start slice 2 or slice 3", "agent-summary.md is the one file I read", "Prepend every new entry at the top", "Say this:", "Needs you now:"],
+    "10x-rebuild": ["overwrite it from owner-requirements.md", "agent-changelog.md", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "build slice 2", "build slice 3", "Keep exactly three slices", "agent-summary.md is the one file I read", "Prepend every new entry at the top", "Say this:"],
+    "10x-demo": ["agent-demo.md", "say that first", "agent-summary.md", "3-line pitch", "Say this:", "Needs you now:"],
 }
 for n, phrases in must.items():
     for ph in phrases:
@@ -545,6 +545,24 @@ for gone in [
     if gone in sheet:
         raise SystemExit("cheat sheet still has deleted section: %s" % gone)
 
+# summary is a running trail; no old 3-line top block; no separate overview file
+sample_sum = (tpl / "examples/agent-summary.sample.md").read_text()
+if "Fictional practice case" not in sample_sum:
+    raise SystemExit("summary sample is not labeled as a fictional example")
+if sample_sum.find("**14:08 /10x-build**") < 0 or sample_sum.find("**13:47 /10x-blockers**") < 0:
+    raise SystemExit("summary sample missing the build or blockers entry")
+if sample_sum.find("**14:08 /10x-build**") > sample_sum.find("**13:47 /10x-blockers**"):
+    raise SystemExit("summary sample must have the later build entry on top")
+for n, body in bodies.items():
+    if "Prepend every new entry at the top" not in body and n != "10x-req":
+        # req uses a shorter prepend line; already checked
+        if "agent-summary.md is the one file I read" not in body:
+            raise SystemExit("command %s missing the summary trail rules" % n)
+if "3-line top block" in sheet:
+    raise SystemExit("cheat sheet still has the old 3-line top block")
+if "agent-overview.md" in sheet:
+    raise SystemExit("cheat sheet mentions agent-overview.md")
+
 # one input: no leftover old names, no wording that lets him edit agent files
 bad = []
 for f in list(tpl.rglob("*.md")) + list(tpl.rglob("*.json")):
@@ -556,6 +574,8 @@ for f in list(tpl.rglob("*.md")) + list(tpl.rglob("*.json")):
         if old in t and not (rel == "README.md" and old == "out/"): bad.append((rel, old))
     for ph in ["you edit", "may edit", "you can edit", "edit them when", "Yong may edit"]:
         if ph.lower() in t.lower(): bad.append((rel, ph))
+    if "3-line top block" in t: bad.append((rel, "3-line top block"))
+    if "agent-overview.md" in t: bad.append((rel, "agent-overview.md"))
     for ch in ["\u2014", "\u2013", "\u2192"]:
         if ch in t: bad.append((rel, "banned punctuation"))
     if "Grok" in t: bad.append((rel, "Grok"))

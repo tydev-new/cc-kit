@@ -7,7 +7,8 @@ You are building a thin, demoable slice in a short timed session. I talk to the 
 Everything is in the project folder. There are no subfolders. The first word of a file name says who owns it.
 
 - `owner-requirements.md` is mine. `## Task` is on top and `## Notes` is below, one short line per fact, newest last. It is the only file that changes your inputs. I change it with /10x-req, or by typing a line. The later line wins.
-- `agent-*.md` files are yours: `agent-questions.md`, `agent-summary.md`, `agent-decisions.md`, `agent-slices.md`, `agent-evals.md`, `agent-eval-results.md`, `agent-changelog.md`, and `agent-demo.md`. I only read them. Never ask me to edit one. If one was edited by hand, overwrite it from `owner-requirements.md` on the next rebuild and log that in `agent-changelog.md`.
+- `agent-summary.md` is the one file I read. It is a running trail, newest entry on top. Every command prepends one entry.
+- The other `agent-*.md` files are yours: `agent-questions.md`, `agent-decisions.md`, `agent-slices.md`, `agent-evals.md`, `agent-eval-results.md`, `agent-changelog.md`, and `agent-demo.md`. I only read them if I choose to. Never ask me to edit one. If one was edited by hand, overwrite it from `owner-requirements.md` on the next rebuild and log that in `agent-changelog.md`.
 - `.snapshots/` holds copies of these files after each run, for diffing. It is the only hidden item.
 - Code reads its values from the machine table at the bottom of `agent-decisions.md`. I never open it.
 
