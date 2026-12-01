@@ -51,6 +51,32 @@ Start `claude` yourself in one pane, from the project directory. Use the other p
 
 Before the clock, from the project directory, record the starting commit with `git rev-parse --short HEAD`. If there is no `.git` folder, `git init` and make a baseline commit first. Shift+Tab should show auto mode. If it does not, use accept-edits. Type `/` and confirm the kit commands and `/code-review` are listed.
 
+## Live-build project template
+
+The four-move prompt flow (fan-out, build, one follow-up, demo) uses a project template under `templates/live-build/`. Setup does not copy it, and it does not edit `CLAUDE.md` or any settings file. To add it to a project:
+
+```bash
+bash tools/apply-live-build-template.sh /path/to/project
+```
+
+That writes `.claude/settings.json`, a project `CLAUDE.md`, a `requirements.md` stub, `out/`, and `.snapshots/` at the top. Existing files are left alone unless you pass `--force`. Layout:
+
+- At the top, the files you edit: `requirements.md` (Task on top, Notes below), plus `assumptions.yaml`, `slices.yaml`, `design.yaml`, and `evals.yaml`. The agent fills the yaml files. You edit them when you want to change a layer.
+- `out/`: everything the agent writes: `summary.md` with a 3-line top block, eval results, demo notes, and `CHANGELOG.md`
+- `.snapshots/` at the top, so it stays out of the way
+
+The slash-command skills still write under `notes/`. Use one flow in a session, not both.
+
+### Fewer permission prompts
+
+The template's `.claude/settings.json` pre-approves routine work in auto mode: python, pytest, `pip install -r`, git status, diff, add, commit, and log, plus ls, cat, head, diff, mkdir, cp, and mv, and Edit and Write in the project. It denies reads of `.env` and `secrets/`, writes to `records/`, `data/`, and `extracted/`, and off-machine commands (`git push`, scp, rsync, sftp). Allow rules apply after you accept the workspace trust dialog for that folder. The file contains no keys.
+
+To cut more Bash prompts, run `/sandbox` in the session and pick auto-allow. Sandbox limits what shell commands can reach. It does not cover Edit or Write. `/sandbox` alone is fine. Do not combine it with bypass.
+
+`--dangerously-skip-permissions` is only for a throwaway practice folder with no secrets, and only inside a container or VM. Never use it in a real interview, and never in a folder that has keys, credentials, or customer data.
+
+See `templates/live-build/README.md` for the rule syntax and copy steps.
+
 ## Mouse copy over SSH
 
 There is no display and no xclip. `set -g mouse on` lets you select text with the mouse inside tmux. `set -s set-clipboard on` sends that selection to the local terminal with OSC 52.
@@ -103,6 +129,8 @@ Guardrails on the VM are plan mode, auto or accept-edits, and Esc.
 | `skills/*/SKILL.md` | Source for the five skills. `setup.sh` installs the same text under `~/.claude/skills/`. Each has `disable-model-invocation: true`. |
 | `interview-runbook.md` | Repo only. Open it on your own computer. Setup does not copy it. |
 | `setup.sh` | The one install command. Installs nano, tmux, and the skills, then runs the preflight. `bash setup.sh --check` runs the preflight only. |
+| `templates/live-build/` | Not installed by setup. Copy into a project with `bash tools/apply-live-build-template.sh /path/to/project`. |
+| `tools/apply-live-build-template.sh` | Opt-in. Does not change `~/.claude`. |
 | `cases/timer.sh` | Not installed or started. Use a clock on your own computer. |
 | `cases/` | Practice cases. Start at `cases/README.md`. |
 
@@ -112,8 +140,8 @@ There is no kit `CLAUDE.md`. Setup does not create `~/.claude/cc-kit.md` and doe
 
 - Typing `/` lists `explore-overview`, `explore-slice`, `design-plan`, `build-slice`, and `explain`, plus `/code-review` when that built-in is installed.
 - The kit does not add custom subagents.
-- Setup does not create or edit `~/.claude/settings.json`.
-- `~/.claude/CLAUDE.md` and the project's `CLAUDE.md` are unchanged.
+- Setup does not create or edit `~/.claude/settings.json`, and it does not copy the live-build template.
+- `~/.claude/CLAUDE.md` and the project's `CLAUDE.md` are unchanged unless you run `tools/apply-live-build-template.sh` on that project.
 - `~/interview-runbook.md` was not created.
 
 ## License
