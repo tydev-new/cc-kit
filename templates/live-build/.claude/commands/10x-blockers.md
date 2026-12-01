@@ -14,5 +14,5 @@ Write agent-questions.md with:
 - a 5-line V0 recommendation: what I would build, why, and what I would skip
 - the 3-slice outline: slice 1 (lowest hanging fruit, built first), slice 2 (higher stakes), and slice 3 (all-out)
 - for slices 2 and 3, the client questions to ask before building, plus a one-line value and risk note for each
-Do not write agent-slices.md. /build does that.
+Do not write agent-slices.md. /10x-build does that.
 Every reply starts with one line under 20 words I can say out loud, then at most 3 bullets, then details.

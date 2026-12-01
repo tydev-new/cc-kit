@@ -2,14 +2,14 @@
 
 Six lines. The full prompts are in Reference, for pasting into a chat tool.
 
-0. Before the clock: `bash tools/apply-live-build-template.sh /path/to/project` (optional), then `/req <paste the interview prompt>`
-1. Minute 0: `/blockers`
-2. Ask the client, then `/req <their answers>` (or bare `/req` to pick them up from the chat)
-3. By minute 15, say it out loud, then `/build`: "Because [number], I'm building [slice], every column with no rule goes to a person."
-4. To change anything: `/req <the change>`, then `/rebuild`
-5. Minute 38: `/demo`. Stop coding at 40.
+0. Before the clock: `bash tools/apply-live-build-template.sh /path/to/project` (optional), then `/10x-req <paste the interview prompt>`
+1. Minute 0: `/10x-blockers`
+2. Ask the client, then `/10x-req <their answers>` (or bare `/10x-req` to pick them up from the chat)
+3. By minute 15, say it out loud, then `/10x-build`: "Because [number], I'm building [slice], every column with no rule goes to a person."
+4. To change anything: `/10x-req <the change>`, then `/10x-rebuild`
+5. Minute 38: `/10x-demo`. Stop coding at 40.
 
-You only change `owner-requirements.md`, with `/req` or by typing a line. The `agent-*.md` files are read-only for you. Start with `agent-summary.md`.
+You only change `owner-requirements.md`, with `/10x-req` or by typing a line. The `agent-*.md` files are read-only for you. Start with `agent-summary.md`.
 
 ---
 
@@ -19,7 +19,7 @@ You only change `owner-requirements.md`, with `/req` or by typing a line. The `a
 
 Paste these into a chat tool if you cannot run the apply script. Paste `owner-requirements.md` and samples of the data above the prompt, paste the prompt, and save the reply as the file it names. In a chat tool, replace `$ARGUMENTS` with your text, or delete that part.
 
-#### /blockers
+#### /10x-blockers
 
 ```
 Read owner-requirements.md if it exists. Read every data and policy file in this folder. Do not build. Do not write code. Do these 3 parts in parallel (use 3 subagents if you have them), then write the result to agent-questions.md.
@@ -34,11 +34,11 @@ Write agent-questions.md with:
 - a 5-line V0 recommendation: what I would build, why, and what I would skip
 - the 3-slice outline: slice 1 (lowest hanging fruit, built first), slice 2 (higher stakes), and slice 3 (all-out)
 - for slices 2 and 3, the client questions to ask before building, plus a one-line value and risk note for each
-Do not write agent-slices.md. /build does that.
+Do not write agent-slices.md. /10x-build does that.
 Every reply starts with one line under 20 words I can say out loud, then at most 3 bullets, then details.
 ```
 
-#### /req
+#### /10x-req
 
 ```
 Record requirements in owner-requirements.md. Do not rebuild, and do not change any other file.
@@ -46,14 +46,14 @@ Record requirements in owner-requirements.md. Do not rebuild, and do not change 
 2. If this text is not empty, it is what to record: $ARGUMENTS
    - If the Task section is empty, put that text under Task, as written. It is the interview prompt.
    - Otherwise add it as one short plain line at the end of Notes (newest last).
-3. If that text is empty, scan this chat since my last /req (or the whole chat if there was none):
+3. If that text is empty, scan this chat since my last /10x-req (or the whole chat if there was none):
    - If the Task section is empty, fill it from the interview prompt found in the chat.
    - Find the decisions, client answers, slice changes, and corrections I stated. Add each as one short plain line at the end of Notes, newest last. Skip anything already in the file, and skip anything that came from you, the data, or a file instead of from me.
 4. Never edit or delete an old line. The later line wins.
-5. Reply by echoing each line you added, marked Task or Notes, then say: run /rebuild when you are ready. If you added nothing, say so.
+5. Reply by echoing each line you added, marked Task or Notes, then say: run /10x-rebuild when you are ready. If you added nothing, say so.
 ```
 
-#### /build
+#### /10x-build
 
 ```
 Read owner-requirements.md and every data and policy file in this folder. Read the agent-*.md files if they exist. Build the first working V0 independently.
@@ -94,7 +94,7 @@ Hard scope cap: one decision type, a light eval, no UI, and no extras.
 After each run, copy owner-requirements.md and every agent-*.md file into .snapshots/ in a new dated folder so later changes can be diffed.
 ```
 
-#### /rebuild
+#### /10x-rebuild
 
 ```
 Rebuild and report. Diff owner-requirements.md against the last copy in .snapshots/. Rebuild agent-decisions.md, agent-slices.md, and agent-evals.md from owner-requirements.md and the data, rerun the evals, and write agent-eval-results.md. Keep exactly three slices in agent-slices.md. If a Notes line asks to build slice 2 or to build slice 3 (for example, "build slice 2" or "build slice 3"), build that named slice with the same rules and the same 5-minute cap, and mark it built. Do not start slice 2 or slice 3 unless a Notes line asks for it. Write the agent files in plain words, most important first (top 3, then the rest). Each item: bold the key words, one plain sentence of what was decided, one short line of why, a tag (sure, guess, or ask client), and a source line that points at the line in owner-requirements.md, or default if you guessed. No jargon, no paragraphs. agent-decisions.md holds the business rules, limits, on/off switches (in plain words), the rules the code enforces, and the 3 to 5 key design choices. agent-slices.md always holds exactly three slices: slice 1 (lowest hanging fruit, built first), slice 2 (higher stakes), and slice 3 (all-out). Mark each built, waiting, or skipped. For slices 2 and 3, include the client questions to ask before building, plus a one-line value and risk note. agent-evals.md holds the pass bar, the named bad row IDs, and the test sets. Code reads its values from the machine table at the bottom of agent-decisions.md (two columns: key, value). Keep that table in sync with the items above it. I never open it.
@@ -105,7 +105,7 @@ While building, don't pause for questions. Pick the safest default, log it in ag
 After each run, copy owner-requirements.md and every agent-*.md file into .snapshots/ in a new dated folder so later changes can be diffed.
 ```
 
-#### /demo
+#### /10x-demo
 
 ```
 Read owner-requirements.md and every agent-*.md file. Do not edit code or any file except agent-demo.md. Write a spoken-ready demo I can say in under 2 minutes, and save it to agent-demo.md.
@@ -120,17 +120,17 @@ Every reply starts with one line under 20 words I can say out loud, then at most
 Everything sits in one folder. The first word of the name says who owns it.
 
 - `owner-requirements.md`: yours, and the only file you change. `## Task` on top (the interview prompt), `## Notes` below, one short line per fact, newest last. The later line wins, and a line here wins over a written policy file.
-- `agent-questions.md`: the blocker questions, the tuner questions, the value formula with blanks, a 5-line V0 recommendation, the 3-slice outline, and the questions to ask before building slices 2 and 3. From `/blockers`.
+- `agent-questions.md`: the blocker questions, the tuner questions, the value formula with blanks, a 5-line V0 recommendation, the 3-slice outline, and the questions to ask before building slices 2 and 3. From `/10x-blockers`.
 - `agent-summary.md`: a 3-line top block, then short bullets and an Ask the client list. Read this first.
 - `agent-decisions.md`: business rules, limits, switches in plain words, rules built into the code, and the key design choices. Ranked most important first, each item tagged sure, guess, or ask client, with a source line pointing at `owner-requirements.md`. The machine table at the bottom holds the values the code reads. You never open it.
 - `agent-slices.md`: always exactly three slices. Slice 1 is the lowest hanging fruit (built first). Slice 2 is higher stakes. Slice 3 is the all-out play. Each is marked built, waiting, or skipped. Slices 2 and 3 list the client questions and a one-line value and risk note.
 - `agent-evals.md`: the pass bar, the named bad row IDs, and the test sets.
 - `agent-eval-results.md`: the latest results, with the bar and the named IDs at the top.
 - `agent-changelog.md`: plain sentences, newest first.
-- `agent-demo.md`: the 2-minute spoken demo, from `/demo`.
+- `agent-demo.md`: the 2-minute spoken demo, from `/10x-demo`.
 - `.snapshots/`: copies after each run, for diffing. The only hidden item.
 
-If an `agent-*.md` file is edited by hand, the next `/rebuild` overwrites it from `owner-requirements.md` and logs that in `agent-changelog.md`. To change anything, change `owner-requirements.md`.
+If an `agent-*.md` file is edited by hand, the next `/10x-rebuild` overwrites it from `owner-requirements.md` and logs that in `agent-changelog.md`. To change anything, change `owner-requirements.md`.
 
 ### CLAUDE.md block
 

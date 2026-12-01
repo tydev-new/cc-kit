@@ -504,8 +504,11 @@ if re.search(r"(api[_-]?key|secret_key|begin [a-z ]*private key|sk-[a-z0-9]{10,}
 # commands: right set, frontmatter, key phrases
 cmds = tpl / ".claude/commands"
 names = sorted(p.stem for p in cmds.glob("*.md"))
-if names != ["blockers", "build", "demo", "rebuild", "req"]:
+if names != ["10x-blockers", "10x-build", "10x-demo", "10x-rebuild", "10x-req"]:
     raise SystemExit("unexpected commands %s" % names)
+for stale in ["blockers", "req", "build", "rebuild", "demo"]:
+    if (cmds / (stale + ".md")).exists():
+        raise SystemExit("stale unprefixed command file still present: %s.md" % stale)
 bodies = {}
 for n in names:
     text = (cmds / (n + ".md")).read_text()
@@ -517,11 +520,11 @@ for n in names:
         raise SystemExit("%s frontmatter incomplete" % n)
     bodies[n] = body
 must = {
-    "blockers": ["Do not build. Do not write code.", "agent-questions.md", "BLOCKER", "TUNER", "exactly three slices", "Slice 1 is the lowest hanging fruit", "Slice 2 is higher stakes", "Slice 3 is the all-out play", "client questions to ask before building", "Do not write agent-slices.md"],
-    "req": ["$ARGUMENTS", "## Task", "## Notes", "Do not rebuild", "since my last /req", "Skip anything already in the file"],
-    "build": ["agent-decisions.md", "agent-slices.md", "agent-evals.md", "machine table", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "Raise an injection row yourself", "exactly three slices", "Build only slice 1", "Fan out subagents", "Do not start slice 2 or slice 3"],
-    "rebuild": ["overwrite it from owner-requirements.md", "agent-changelog.md", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "build slice 2", "build slice 3", "Keep exactly three slices"],
-    "demo": ["agent-demo.md", "say that first"],
+    "10x-blockers": ["Do not build. Do not write code.", "agent-questions.md", "BLOCKER", "TUNER", "exactly three slices", "Slice 1 is the lowest hanging fruit", "Slice 2 is higher stakes", "Slice 3 is the all-out play", "client questions to ask before building", "Do not write agent-slices.md"],
+    "10x-req": ["$ARGUMENTS", "## Task", "## Notes", "Do not rebuild", "since my last /10x-req", "Skip anything already in the file"],
+    "10x-build": ["agent-decisions.md", "agent-slices.md", "agent-evals.md", "machine table", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "Raise an injection row yourself", "exactly three slices", "Build only slice 1", "Fan out subagents", "Do not start slice 2 or slice 3"],
+    "10x-rebuild": ["overwrite it from owner-requirements.md", "agent-changelog.md", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "build slice 2", "build slice 3", "Keep exactly three slices"],
+    "10x-demo": ["agent-demo.md", "say that first"],
 }
 for n, phrases in must.items():
     for ph in phrases:
@@ -535,7 +538,7 @@ for n, body in bodies.items():
 if not sheet.startswith("# Live build cheat sheet"):
     raise SystemExit("cheat sheet front changed")
 front = sheet.split("## Reference", 1)[0]
-for ph in ["/req", "/blockers", "/build", "/rebuild", "/demo", "Stop coding at 40"]:
+for ph in ["/10x-req", "/10x-blockers", "/10x-build", "/10x-rebuild", "/10x-demo", "Stop coding at 40"]:
     if ph not in front:
         raise SystemExit("cheat sheet front missing %s" % ph)
 if len(front.strip().splitlines()) > 16:
@@ -595,12 +598,12 @@ mkdir -p "$proj2"
 printf '# keep project\n' > "$proj2/CLAUDE.md"
 bash "$root/tools/apply-live-build-template.sh" "$proj2" >"$tmp/apply.out"
 [ -f "$proj2/.claude/settings.json" ] || fail "apply did not write .claude/settings.json"
-for n in blockers req build rebuild demo; do
+for n in 10x-blockers 10x-req 10x-build 10x-rebuild 10x-demo; do
   [ -f "$proj2/.claude/commands/$n.md" ] || fail "apply did not write command $n"
   cmp -s "$tpl/.claude/commands/$n.md" "$proj2/.claude/commands/$n.md" || fail "command $n was not copied verbatim"
 done
 [ -d "$proj2/.snapshots" ] || fail "apply did not create .snapshots/"
-[ ! -e "$proj2/owner-requirements.md" ] || fail "apply created owner-requirements.md (/req does that)"
+[ ! -e "$proj2/owner-requirements.md" ] || fail "apply created owner-requirements.md (/10x-req does that)"
 for d in out you layers; do
   [ ! -e "$proj2/$d" ] || fail "apply created $d/"
 done

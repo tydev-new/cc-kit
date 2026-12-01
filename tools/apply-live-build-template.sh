@@ -61,6 +61,6 @@ mkdir -p "$dest/.snapshots"
 
 echo
 echo "Wrote the live-build template into $dest."
-echo "Restart Claude Code so / lists /blockers, /req, /build, /rebuild, and /demo."
-echo "Then run /req with the interview prompt. It creates owner-requirements.md."
+echo "Restart Claude Code so / lists /10x-blockers, /10x-req, /10x-build, /10x-rebuild, and /10x-demo."
+echo "Then run /10x-req with the interview prompt. It creates owner-requirements.md."
 echo "Setup was not run, and ~/.claude was not changed."
