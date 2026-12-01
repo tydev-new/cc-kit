@@ -544,13 +544,25 @@ if "printf" in sheet:
     raise SystemExit("cheat sheet still has the printf line")
 if "Build the next slice" in sheet:
     raise SystemExit("cheat sheet still says Build the next slice")
-if "/req build slice 2" not in sheet:
-    raise SystemExit("cheat sheet missing /req build slice 2")
 # later pages start with the pasteable commands, after a clear separator
 if "### Slash commands, full text" not in sheet.split("## Reference", 1)[1]:
     raise SystemExit("cheat sheet Reference missing Slash commands heading")
 if not re.search(r"---\s*## Reference", sheet):
     raise SystemExit("cheat sheet missing the page separator before Reference")
+# Yong deleted everything after the CLAUDE.md block; do not put it back
+if "### CLAUDE.md block" not in sheet:
+    raise SystemExit("cheat sheet missing the CLAUDE.md block")
+for gone in [
+    "### How it works",
+    "### Good discovery questions for any case",
+    "### Rules from mock 9",
+    "### Keep answers short",
+    "### Second session for the presentation",
+    "### Fewer permission prompts",
+    "### What an agent file looks like",
+]:
+    if gone in sheet:
+        raise SystemExit("cheat sheet still has deleted section: %s" % gone)
 
 # one input: no leftover old names, no wording that lets him edit agent files
 bad = []
