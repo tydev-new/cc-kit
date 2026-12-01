@@ -458,12 +458,13 @@ grep -q 'cc-kit is ready' "$tmp/boot2.out" || fail "second setup missing the fin
 [ ! -e "$bhome/cc-kit" ] || fail "second setup wrote ~/cc-kit"
 
 
-# --- live-build template: commands, valid settings, no secrets, one input file, apply is opt-in ---
+# --- live-build template: commands, no settings.json, one input file, 10x.sh is opt-in ---
 tpl="$root/templates/live-build"
-for f in .claude/settings.json CLAUDE.md README.md prompt-cheatsheet.md examples/agent-decisions.sample.md examples/agent-slices.sample.md; do
+for f in CLAUDE.md README.md prompt-cheatsheet.md examples/agent-decisions.sample.md examples/agent-slices.sample.md; do
   [ -f "$tpl/$f" ] || fail "missing templates/live-build/$f"
 done
-[ -f "$root/tools/apply-live-build-template.sh" ] || fail "missing apply-live-build-template.sh"
+[ -f "$root/tools/10x.sh" ] || fail "missing tools/10x.sh"
+[ ! -e "$root/tools/apply-live-build-template.sh" ] || fail "old apply-live-build-template.sh is still present"
 [ ! -e "$root/settings.json" ] || fail "settings.json appeared at the kit root"
 [ ! -e "$root/CLAUDE.md" ] || fail "CLAUDE.md appeared at the kit root"
 for d in out you layers; do
@@ -475,31 +476,8 @@ python3 - "$tpl" <<'JCHECK'
 import json, re, sys
 from pathlib import Path
 tpl = Path(sys.argv[1])
-path = tpl / ".claude/settings.json"
-data = json.load(open(path))
-if "$schema" not in data:
-    raise SystemExit("settings.json missing $schema")
-perms = data["permissions"]
-allow, deny = perms["allow"], perms["deny"]
-need_allow = [
-    "Bash(python *)", "Bash(python3 *)", "Bash(pytest *)",
-    "Bash(pip install -r *)", "Bash(git status *)", "Bash(git diff *)",
-    "Bash(git add *)", "Bash(git commit *)", "Bash(git log *)",
-    "Bash(ls *)", "Bash(cat *)", "Bash(mkdir *)", "Bash(cp *)", "Bash(mv *)",
-    "Edit", "Write",
-]
-need_deny = [
-    "Bash(git push:*)", "Bash(scp:*)", "Bash(rsync:*)", "Bash(sftp:*)",
-    "Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)",
-    "Edit(records/**)", "Write(records/**)",
-]
-missing_a = [r for r in need_allow if r not in allow]
-missing_d = [r for r in need_deny if r not in deny]
-if missing_a or missing_d:
-    raise SystemExit("settings rules missing allow %s deny %s" % (missing_a, missing_d))
-blob = path.read_text().lower()
-if re.search(r"(api[_-]?key|secret_key|begin [a-z ]*private key|sk-[a-z0-9]{10,}|ghp_[a-z0-9]+)", blob):
-    raise SystemExit("settings.json looks like it contains a secret")
+if (tpl / ".claude/settings.json").exists():
+    raise SystemExit("template still ships .claude/settings.json")
 
 # commands: right set, frontmatter, key phrases
 cmds = tpl / ".claude/commands"
@@ -573,6 +551,7 @@ for f in list(tpl.rglob("*.md")) + list(tpl.rglob("*.json")):
     t = f.read_text()
     rel = str(f.relative_to(tpl))
     if re.search(r"(?<!owner-)requirements\.md", t): bad.append((rel, "bare requirements.md"))
+    if "allow list" in t or "pre-approves" in t: bad.append((rel, "old allow-list wording"))
     for old in ["assumptions.yaml", "slices.yaml", "design.yaml", "evals.yaml", "out/", "you/", "layers/", "CHANGELOG.md", "/answers", "/next"]:
         if old in t and not (rel == "README.md" and old == "out/"): bad.append((rel, old))
     for ph in ["you edit", "may edit", "you can edit", "edit them when", "Yong may edit"]:
@@ -593,31 +572,62 @@ if grep -q 'settings.json' "$root/setup.sh"; then
   fail "setup.sh mentions settings.json"
 fi
 
+# fresh project: creates CLAUDE.md, commands, snapshots; no settings.json
+proj_fresh="$tmp/apply-fresh"
+mkdir -p "$proj_fresh"
+bash "$root/tools/10x.sh" "$proj_fresh" >"$tmp/apply-fresh.out"
+[ -f "$proj_fresh/CLAUDE.md" ] || fail "fresh 10x.sh did not create CLAUDE.md"
+grep -q '## How to answer me' "$proj_fresh/CLAUDE.md" || fail "fresh CLAUDE.md missing How to answer me"
+cmp -s "$tpl/CLAUDE.md" "$proj_fresh/CLAUDE.md" || fail "fresh CLAUDE.md was not copied from the template"
+[ ! -e "$proj_fresh/.claude/settings.json" ] || fail "10x.sh created .claude/settings.json"
+[ ! -e "$proj_fresh/settings.json" ] || fail "10x.sh created settings.json"
+for n in 10x-blockers 10x-req 10x-build 10x-rebuild 10x-demo; do
+  [ -f "$proj_fresh/.claude/commands/$n.md" ] || fail "fresh 10x.sh did not write command $n"
+  cmp -s "$tpl/.claude/commands/$n.md" "$proj_fresh/.claude/commands/$n.md" || fail "command $n was not copied verbatim"
+done
+[ -d "$proj_fresh/.snapshots" ] || fail "10x.sh did not create .snapshots/"
+[ ! -e "$proj_fresh/owner-requirements.md" ] || fail "10x.sh created owner-requirements.md (/10x-req does that)"
+for d in out you layers; do
+  [ ! -e "$proj_fresh/$d" ] || fail "10x.sh created $d/"
+done
+
+# existing CLAUDE.md: original kept, block appended, no settings.json
 proj2="$tmp/apply-proj"
 mkdir -p "$proj2"
 printf '# keep project\n' > "$proj2/CLAUDE.md"
-bash "$root/tools/apply-live-build-template.sh" "$proj2" >"$tmp/apply.out"
-[ -f "$proj2/.claude/settings.json" ] || fail "apply did not write .claude/settings.json"
+bash "$root/tools/10x.sh" "$proj2" >"$tmp/apply.out"
+grep -q '# keep project' "$proj2/CLAUDE.md" || fail "10x.sh dropped the original CLAUDE.md content"
+grep -q '## How to answer me' "$proj2/CLAUDE.md" || fail "10x.sh did not append the How to answer me block"
+[ "$(grep -c '## How to answer me' "$proj2/CLAUDE.md")" -eq 1 ] || fail "How to answer me appeared more than once"
+# original content stays first
+first_line="$(head -n 1 "$proj2/CLAUDE.md")"
+[ "$first_line" = "# keep project" ] || fail "existing CLAUDE.md was not kept at the top"
+grep -q 'CLAUDE.md existed: appended How to answer me block' "$tmp/apply.out" || fail "10x.sh did not report the append"
+[ ! -e "$proj2/.claude/settings.json" ] || fail "10x.sh created .claude/settings.json on an existing project"
+[ ! -e "$proj2/settings.json" ] || fail "10x.sh created settings.json on an existing project"
 for n in 10x-blockers 10x-req 10x-build 10x-rebuild 10x-demo; do
-  [ -f "$proj2/.claude/commands/$n.md" ] || fail "apply did not write command $n"
-  cmp -s "$tpl/.claude/commands/$n.md" "$proj2/.claude/commands/$n.md" || fail "command $n was not copied verbatim"
+  [ -f "$proj2/.claude/commands/$n.md" ] || fail "10x.sh did not write command $n"
 done
-[ -d "$proj2/.snapshots" ] || fail "apply did not create .snapshots/"
-[ ! -e "$proj2/owner-requirements.md" ] || fail "apply created owner-requirements.md (/10x-req does that)"
-for d in out you layers; do
-  [ ! -e "$proj2/$d" ] || fail "apply created $d/"
-done
-grep -q '# keep project' "$proj2/CLAUDE.md" || fail "apply overwrote existing CLAUDE.md"
-grep -q 'skipped' "$tmp/apply.out" || fail "apply did not report a skip"
+[ -d "$proj2/.snapshots" ] || fail "10x.sh did not create .snapshots/"
 
-# --force overwrites, but backs up
-bash "$root/tools/apply-live-build-template.sh" "$proj2" --force >"$tmp/apply-force.out"
-grep -q '## How to answer me' "$proj2/CLAUDE.md" || fail "force apply did not write CLAUDE.md"
-find "$proj2" -name 'CLAUDE.md.bak.*' | grep -q . || fail "force apply did not back up CLAUDE.md"
+# rerun does not duplicate the block, and skips existing commands
+bash "$root/tools/10x.sh" "$proj2" >"$tmp/apply-rerun.out"
+[ "$(grep -c '## How to answer me' "$proj2/CLAUDE.md")" -eq 1 ] || fail "rerun duplicated the How to answer me block"
+grep -q 'CLAUDE.md already has the block: skipped' "$tmp/apply-rerun.out" || fail "rerun did not report the skip"
+grep -q 'skipped' "$tmp/apply-rerun.out" || fail "rerun did not skip existing command files"
 
-# apply must not be invoked by setup
-if grep -q 'apply-live-build-template' "$root/setup.sh"; then
-  fail "setup.sh runs or names the apply script"
+# --force overwrites commands and backs them up, but does not rewrite CLAUDE.md
+printf 'old command\n' > "$proj2/.claude/commands/10x-demo.md"
+bash "$root/tools/10x.sh" "$proj2" --force >"$tmp/apply-force.out"
+cmp -s "$tpl/.claude/commands/10x-demo.md" "$proj2/.claude/commands/10x-demo.md" || fail "force 10x.sh did not restore command 10x-demo"
+find "$proj2" -name '10x-demo.md.bak.*' | grep -q . || fail "force 10x.sh did not back up the existing command"
+grep -q '# keep project' "$proj2/CLAUDE.md" || fail "force 10x.sh overwrote CLAUDE.md"
+[ "$(grep -c '## How to answer me' "$proj2/CLAUDE.md")" -eq 1 ] || fail "force 10x.sh duplicated the How to answer me block"
+grep -q 'CLAUDE.md already has the block: skipped' "$tmp/apply-force.out" || fail "force 10x.sh should skip an existing How to answer me block"
+
+# 10x.sh must not be invoked by setup
+if grep -qE 'apply-live-build-template|tools/10x.sh' "$root/setup.sh"; then
+  fail "setup.sh runs or names the live-build install script"
 fi
 
 echo "ok"

@@ -2,7 +2,7 @@
 
 Six lines. The full prompts are in Reference, for pasting into a chat tool.
 
-0. Before the clock: `bash tools/apply-live-build-template.sh /path/to/project` (optional), then `/10x-req <paste the interview prompt>`
+0. Before the clock: `bash tools/10x.sh /path/to/project` (optional), then `/10x-req <paste the interview prompt>`
 1. Minute 0: `/10x-blockers`
 2. Ask the client, then `/10x-req <their answers>` (or bare `/10x-req` to pick them up from the chat)
 3. By minute 15, say it out loud, then `/10x-build`: "Because [number], I'm building [slice], every column with no rule goes to a person."

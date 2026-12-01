@@ -1,21 +1,26 @@
 # Live-build project template
 
-Copy this into the customer project at the start of a practice or interview build. Setup does not do this for you, and it does not edit `CLAUDE.md` or any settings file.
+Copy this into the customer project at the start of a practice or interview build. Setup does not do this for you.
 
-From the kit repo:
+From the project folder:
 
 ```bash
-bash tools/apply-live-build-template.sh /path/to/project
+wget -qO- https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .
 ```
 
-That writes, if they are not already present:
+Or from the kit repo:
 
-- `.claude/settings.json`: an allow list so auto mode stops asking for routine work, and deny rules for `.env`, `secrets/`, off-machine copy, and writes under `records/`, `data/`, and `extracted/`
+```bash
+bash tools/10x.sh /path/to/project
+```
+
+That writes:
+
 - `.claude/commands/`: the five slash commands `/10x-blockers`, `/10x-req`, `/10x-build`, `/10x-rebuild`, and `/10x-demo`
-- `CLAUDE.md`: the file layout, the reply shape, and the records and secrets rules
+- `CLAUDE.md`: if the project has none, the full template file is created. If `CLAUDE.md` already exists, the How to answer me block is appended, unless that heading is already there
 - `.snapshots/`, the only hidden folder
 
-Existing files are left alone unless you pass `--force`. Restart Claude Code after the commands are installed so `/` lists them.
+This script does not write a settings file. Command files already in the project are left alone unless you pass `--force`. Restart Claude Code after the commands are installed so `/` lists them.
 
 ## One folder, one input
 
@@ -37,14 +42,8 @@ See `examples/agent-decisions.sample.md` and `examples/agent-slices.sample.md` f
 
 `/10x-blockers` outlines exactly three slices in `agent-questions.md`. `/10x-build` writes them to `agent-slices.md` and builds only slice 1 (the lowest hanging fruit: highest volume, clearest rule), within the time cap, fanning out subagents. Slice 2 is higher stakes: harder or riskier, with greater value. Slice 3 is the all-out play: maximum return, maximum work, and maximum risk. For slices 2 and 3, the agent lists the client questions to ask before building, plus a one-line value and risk note. To move on, type `/10x-req build slice 2`, then `/10x-rebuild`. The same pattern works for slice 3.
 
-## Fewer permission prompts
+## Permission prompts
 
-The allow list pre-approves python, pytest, `pip install -r`, git status, diff, add, commit, and log, plus ls, cat, head, diff, mkdir, cp, and mv, and Edit and Write in the project. Deny rules still win: the agent cannot read `.env` or `secrets/`, cannot write the records folders, and cannot git push, scp, rsync, or sftp.
+This template does not ship a settings file. To cut permission prompts, run `/sandbox` in the session and pick auto-allow, or use `--dangerously-skip-permissions` only in a throwaway practice folder with no secrets, and only inside a container or VM. Never use bypass in a real interview, and never in a folder that has keys, credentials, or customer data.
 
-Allow rules in a project file apply only after you accept the workspace trust dialog for that folder. If auto mode still asks, check `/permissions` and trust the project folder.
-
-To cut more Bash prompts, run `/sandbox` in the session and pick auto-allow. Sandbox puts shell commands inside an OS-level boundary. It does not cover Edit, Write, or other non-shell tools. `/sandbox` alone is fine. Do not combine sandbox with bypass.
-
-`--dangerously-skip-permissions` (bypass) is only for a throwaway practice folder with no secrets, and only inside a container or VM. Never use it in a real interview, and never in a folder that has keys, credentials, or customer data. Do not put keys in this template or in the project.
-
-The permission rule syntax follows current Claude Code docs: `Tool` or `Tool(specifier)`, for example `Bash(pytest *)` and `Read(./.env)`. Deny is checked first, then ask, then allow. The `:*` suffix (`Bash(git push:*)`) means the same as a trailing ` *`. Custom commands are Markdown files in `.claude/commands/`. The file name is the command name, and `$ARGUMENTS` holds what you type after it.
+Custom commands are Markdown files in `.claude/commands/`. The file name is the command name, and `$ARGUMENTS` holds what you type after it.

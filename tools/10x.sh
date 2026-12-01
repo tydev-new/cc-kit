@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Copy the live-build project template into a project directory.
+# Copy the live-build commands into a project directory.
 # Does not change ~/.claude. Setup does not run this script.
-# Usage: bash tools/apply-live-build-template.sh /path/to/project [--force]
+# Does not write settings.json.
+# Usage: bash tools/10x.sh /path/to/project [--force]
 set -euo pipefail
 
 src="$(cd "$(dirname "$0")/../templates/live-build" && pwd)"
@@ -12,7 +13,7 @@ for arg in "$@"; do
   case "$arg" in
     --force) force=1 ;;
     -h|--help)
-      echo "Usage: bash tools/apply-live-build-template.sh /path/to/project [--force]"
+      echo "Usage: bash tools/10x.sh /path/to/project [--force]"
       exit 0
       ;;
     *)
@@ -26,7 +27,7 @@ for arg in "$@"; do
 done
 
 if [ -z "$dest" ]; then
-  echo "Usage: bash tools/apply-live-build-template.sh /path/to/project [--force]" >&2
+  echo "Usage: bash tools/10x.sh /path/to/project [--force]" >&2
   exit 2
 fi
 
@@ -52,11 +53,39 @@ install_file() {
   echo "installed  $to"
 }
 
-install_file "$src/.claude/settings.json" "$dest/.claude/settings.json"
-install_file "$src/CLAUDE.md" "$dest/CLAUDE.md"
+install_claude() {
+  local dest_file="$dest/CLAUDE.md"
+  if [ ! -e "$dest_file" ]; then
+    cp "$src/CLAUDE.md" "$dest_file"
+    echo "installed  $dest_file"
+    return
+  fi
+  if grep -F -q '## How to answer me' "$dest_file"; then
+    echo "CLAUDE.md already has the block: skipped"
+    return
+  fi
+  if [ -s "$dest_file" ]; then
+    local last
+    last="$(tail -c 1 "$dest_file" || true)"
+    if [ -n "$last" ]; then
+      printf '\n' >> "$dest_file"
+    fi
+  fi
+  printf '\n' >> "$dest_file"
+  awk '
+    /^## How to answer me$/ { keep=1 }
+    keep {
+      if (/^## / && $0 != "## How to answer me") exit
+      print
+    }
+  ' "$src/CLAUDE.md" >> "$dest_file"
+  echo "CLAUDE.md existed: appended How to answer me block"
+}
+
 for cmd in "$src"/.claude/commands/*.md; do
   install_file "$cmd" "$dest/.claude/commands/$(basename "$cmd")"
 done
+install_claude
 mkdir -p "$dest/.snapshots"
 
 echo

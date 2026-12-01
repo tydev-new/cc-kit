@@ -53,13 +53,15 @@ Before the clock, from the project directory, record the starting commit with `g
 
 ## Live-build project template
 
-The live-build prompt flow uses a project template under `templates/live-build/`. Setup does not copy it, and it does not edit `CLAUDE.md` or any settings file. To add it to a project:
+The live-build prompt flow uses a project template under `templates/live-build/`. Setup does not copy it. To add it to a project, run this from the project folder:
 
 ```bash
-bash tools/apply-live-build-template.sh /path/to/project
+wget -qO- https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .
 ```
 
-That writes `.claude/settings.json`, five slash commands in `.claude/commands/` (`/10x-blockers`, `/10x-req`, `/10x-build`, `/10x-rebuild`, `/10x-demo`), a project `CLAUDE.md`, and `.snapshots/`. Existing files are left alone unless you pass `--force`. Restart Claude Code so `/` lists the commands.
+Or from the kit repo: `bash tools/10x.sh /path/to/project`
+
+That writes five slash commands in `.claude/commands/` (`/10x-blockers`, `/10x-req`, `/10x-build`, `/10x-rebuild`, `/10x-demo`) and `.snapshots/`. If the project has no `CLAUDE.md`, it writes one from the template. If `CLAUDE.md` already exists, it appends the How to answer me block unless that heading is already there. Command files already in the project are left alone unless you pass `--force`. The script does not write `settings.json`. Restart Claude Code so `/` lists the commands.
 
 One folder, one input. Every file sits in the project folder, and the first word of the name says who owns it:
 
@@ -71,15 +73,11 @@ The step-by-step prompts, with full text for pasting into a chat tool, are in `t
 
 The slash-command skills still write under `notes/`. Use one flow in a session, not both.
 
-### Fewer permission prompts
+### Permission prompts
 
-The template's `.claude/settings.json` pre-approves routine work in auto mode: python, pytest, `pip install -r`, git status, diff, add, commit, and log, plus ls, cat, head, diff, mkdir, cp, and mv, and Edit and Write in the project. It denies reads of `.env` and `secrets/`, writes to `records/`, `data/`, and `extracted/`, and off-machine commands (`git push`, scp, rsync, sftp). Allow rules apply after you accept the workspace trust dialog for that folder. The file contains no keys.
+The template does not ship a settings file. To cut permission prompts, run `/sandbox` in the session and pick auto-allow, or use `--dangerously-skip-permissions` only in a throwaway practice folder with no secrets, and only inside a container or VM. Never use bypass in a real interview, and never in a folder that has keys, credentials, or customer data.
 
-To cut more Bash prompts, run `/sandbox` in the session and pick auto-allow. Sandbox limits what shell commands can reach. It does not cover Edit or Write. `/sandbox` alone is fine. Do not combine it with bypass.
-
-`--dangerously-skip-permissions` is only for a throwaway practice folder with no secrets, and only inside a container or VM. Never use it in a real interview, and never in a folder that has keys, credentials, or customer data.
-
-See `templates/live-build/README.md` for the rule syntax and copy steps.
+See `templates/live-build/README.md` for the copy steps.
 
 ## Mouse copy over SSH
 
@@ -133,8 +131,8 @@ Guardrails on the VM are plan mode, auto or accept-edits, and Esc.
 | `skills/*/SKILL.md` | Source for the five skills. `setup.sh` installs the same text under `~/.claude/skills/`. Each has `disable-model-invocation: true`. |
 | `interview-runbook.md` | Repo only. Open it on your own computer. Setup does not copy it. |
 | `setup.sh` | The one install command. Installs nano, tmux, and the skills, then runs the preflight. `bash setup.sh --check` runs the preflight only. |
-| `templates/live-build/` | Not installed by setup. Copy into a project with `bash tools/apply-live-build-template.sh /path/to/project`. It has the slash commands, `CLAUDE.md`, settings, and `prompt-cheatsheet.md`. |
-| `tools/apply-live-build-template.sh` | Opt-in. Does not change `~/.claude`. |
+| `templates/live-build/` | Not installed by setup. Copy into a project with `bash tools/10x.sh /path/to/project`. It has the slash commands, `CLAUDE.md`, and `prompt-cheatsheet.md`. |
+| `tools/10x.sh` | Opt-in. Writes the live-build commands and `CLAUDE.md`. Does not change `~/.claude`. Does not write `settings.json`. |
 | `cases/timer.sh` | Not installed or started. Use a clock on your own computer. |
 | `cases/` | Practice cases. Start at `cases/README.md`. |
 
@@ -145,7 +143,7 @@ There is no kit `CLAUDE.md`. Setup does not create `~/.claude/cc-kit.md` and doe
 - Typing `/` lists `explore-overview`, `explore-slice`, `design-plan`, `build-slice`, and `explain`, plus `/code-review` when that built-in is installed.
 - The kit does not add custom subagents.
 - Setup does not create or edit `~/.claude/settings.json`, and it does not copy the live-build template.
-- `~/.claude/CLAUDE.md` and the project's `CLAUDE.md` are unchanged unless you run `tools/apply-live-build-template.sh` on that project.
+- `~/.claude/CLAUDE.md` is unchanged by setup. A project's `CLAUDE.md` is unchanged unless you run `tools/10x.sh` on that project.
 - `~/interview-runbook.md` was not created.
 
 ## License
