@@ -67,7 +67,7 @@ One folder, one input. Every file sits in the project folder, and the first word
 - `agent-questions.md`, `agent-summary.md`, `agent-decisions.md`, `agent-slices.md`, `agent-evals.md`, `agent-eval-results.md`, `agent-changelog.md`, and `agent-demo.md` are written by the agent. You only read them. A hand edit is overwritten from `owner-requirements.md` on the next `/rebuild`, and logged in `agent-changelog.md`.
 - `.snapshots/` is the only hidden item.
 
-The step-by-step prompts, with full text for pasting into a chat tool, are in `templates/live-build/prompt-cheatsheet.md`. See `templates/live-build/examples/agent-decisions.sample.md` for what an agent file looks like.
+The step-by-step prompts, with full text for pasting into a chat tool, are in `templates/live-build/prompt-cheatsheet.md`. See `templates/live-build/examples/agent-decisions.sample.md` and `templates/live-build/examples/agent-slices.sample.md` for what those agent files look like. `/build` writes exactly three slices and builds only slice 1. To move on, type `/req build slice 2`, then `/rebuild`.
 
 The slash-command skills still write under `notes/`. Use one flow in a session, not both.
 

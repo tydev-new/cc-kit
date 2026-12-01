@@ -460,7 +460,7 @@ grep -q 'cc-kit is ready' "$tmp/boot2.out" || fail "second setup missing the fin
 
 # --- live-build template: commands, valid settings, no secrets, one input file, apply is opt-in ---
 tpl="$root/templates/live-build"
-for f in .claude/settings.json CLAUDE.md README.md prompt-cheatsheet.md examples/agent-decisions.sample.md; do
+for f in .claude/settings.json CLAUDE.md README.md prompt-cheatsheet.md examples/agent-decisions.sample.md examples/agent-slices.sample.md; do
   [ -f "$tpl/$f" ] || fail "missing templates/live-build/$f"
 done
 [ -f "$root/tools/apply-live-build-template.sh" ] || fail "missing apply-live-build-template.sh"
@@ -517,10 +517,10 @@ for n in names:
         raise SystemExit("%s frontmatter incomplete" % n)
     bodies[n] = body
 must = {
-    "blockers": ["Do not build. Do not write code.", "agent-questions.md", "BLOCKER", "TUNER"],
+    "blockers": ["Do not build. Do not write code.", "agent-questions.md", "BLOCKER", "TUNER", "exactly three slices", "Slice 1 is the lowest hanging fruit", "Slice 2 is higher stakes", "Slice 3 is the all-out play", "client questions to ask before building", "Do not write agent-slices.md"],
     "req": ["$ARGUMENTS", "## Task", "## Notes", "Do not rebuild", "since my last /req", "Skip anything already in the file"],
-    "build": ["agent-decisions.md", "agent-slices.md", "agent-evals.md", "machine table", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "Raise an injection row yourself"],
-    "rebuild": ["overwrite it from owner-requirements.md", "agent-changelog.md", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first"],
+    "build": ["agent-decisions.md", "agent-slices.md", "agent-evals.md", "machine table", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "Raise an injection row yourself", "exactly three slices", "Build only slice 1", "Fan out subagents", "Do not start slice 2 or slice 3"],
+    "rebuild": ["overwrite it from owner-requirements.md", "agent-changelog.md", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "build slice 2", "build slice 3", "Keep exactly three slices"],
     "demo": ["agent-demo.md", "say that first"],
 }
 for n, phrases in must.items():
@@ -542,6 +542,15 @@ if len(front.strip().splitlines()) > 16:
     raise SystemExit("cheat sheet front is longer than one screen")
 if "printf" in sheet:
     raise SystemExit("cheat sheet still has the printf line")
+if "Build the next slice" in sheet:
+    raise SystemExit("cheat sheet still says Build the next slice")
+if "/req build slice 2" not in sheet:
+    raise SystemExit("cheat sheet missing /req build slice 2")
+# later pages start with the pasteable commands, after a clear separator
+if "### Slash commands, full text" not in sheet.split("## Reference", 1)[1]:
+    raise SystemExit("cheat sheet Reference missing Slash commands heading")
+if not re.search(r"---\s*## Reference", sheet):
+    raise SystemExit("cheat sheet missing the page separator before Reference")
 
 # one input: no leftover old names, no wording that lets him edit agent files
 bad = []

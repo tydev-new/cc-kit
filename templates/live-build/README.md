@@ -25,11 +25,17 @@ Every file sits in the project folder. The first word of the name says who owns 
 - `agent-questions.md`, `agent-summary.md`, `agent-decisions.md`, `agent-slices.md`, `agent-evals.md`, `agent-eval-results.md`, `agent-changelog.md`, and `agent-demo.md` are written by the agent. You only read them. If one is edited by hand, the next `/rebuild` overwrites it from `owner-requirements.md` and logs that in `agent-changelog.md`.
 - Code reads its values from the machine table at the bottom of `agent-decisions.md`. That is simpler than a second hidden file, and the agent keeps the table in sync with the readable items above it. You never open it.
 
-Start with `agent-summary.md`. See `examples/agent-decisions.sample.md` for what an agent file looks like.
+Start with `agent-summary.md`.
 
 The prompts in `.claude/commands/` also work pasted into a chat tool. The full text is in `prompt-cheatsheet.md`.
 
 The slash-command skills (`/explore-overview`, `/design-plan`, `/build-slice`, `/explain`) still write under `notes/`. Use one flow in a session, not both.
+
+See `examples/agent-decisions.sample.md` and `examples/agent-slices.sample.md` for what those agent files look like.
+
+## Three slices
+
+`/blockers` outlines exactly three slices in `agent-questions.md`. `/build` writes them to `agent-slices.md` and builds only slice 1 (the lowest hanging fruit: highest volume, clearest rule), within the time cap, fanning out subagents. Slice 2 is higher stakes: harder or riskier, with greater value. Slice 3 is the all-out play: maximum return, maximum work, and maximum risk. For slices 2 and 3, the agent lists the client questions to ask before building, plus a one-line value and risk note. To move on, type `/req build slice 2`, then `/rebuild`. The same pattern works for slice 3.
 
 ## Fewer permission prompts
 

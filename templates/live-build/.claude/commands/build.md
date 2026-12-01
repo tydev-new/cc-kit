@@ -1,14 +1,18 @@
 ---
-description: By minute 15. Build the first working V0 and write the agent files.
+description: By minute 15. Write the three slices and build only slice 1.
 disable-model-invocation: true
 ---
 Read owner-requirements.md and every data and policy file in this folder. Read the agent-*.md files if they exist. Build the first working V0 independently.
 
 Only owner-requirements.md changes your inputs. The agent-*.md files are yours: write them, and never ask me to edit them. If an agent-*.md file differs from its last snapshot and owner-requirements.md does not explain the change, someone edited it by hand: overwrite it from owner-requirements.md and say so in agent-changelog.md.
 
-First pass: write agent-decisions.md, agent-slices.md, and agent-evals.md. Keep each light, 3 to 5 items in the top group, so the work fits the 5-minute cap. Write the agent files in plain words, most important first (top 3, then the rest). Each item: bold the key words, one plain sentence of what was decided, one short line of why, a tag (sure, guess, or ask client), and a source line that points at the line in owner-requirements.md, or default if you guessed. No jargon, no paragraphs. agent-decisions.md holds the business rules, limits, on/off switches (in plain words), the rules the code enforces, and the 3 to 5 key design choices. agent-slices.md ranks the slices and marks each built, next, or skipped. agent-evals.md holds the pass bar, the named bad row IDs, and the test sets. Code reads its values from the machine table at the bottom of agent-decisions.md (two columns: key, value). Keep that table in sync with the items above it. I never open it.
+First pass: write agent-decisions.md, agent-slices.md, and agent-evals.md. Keep each light, 3 to 5 items in the top group, so the work fits the 5-minute cap. Write the agent files in plain words, most important first (top 3, then the rest). Each item: bold the key words, one plain sentence of what was decided, one short line of why, a tag (sure, guess, or ask client), and a source line that points at the line in owner-requirements.md, or default if you guessed. No jargon, no paragraphs. agent-decisions.md holds the business rules, limits, on/off switches (in plain words), the rules the code enforces, and the 3 to 5 key design choices. agent-slices.md always holds exactly three slices: slice 1 (lowest hanging fruit, built first), slice 2 (higher stakes), and slice 3 (all-out). Mark each built, waiting, or skipped. For slices 2 and 3, include the client questions to ask before building, plus a one-line value and risk note. agent-evals.md holds the pass bar, the named bad row IDs, and the test sets. Code reads its values from the machine table at the bottom of agent-decisions.md (two columns: key, value). Keep that table in sync with the items above it. I never open it.
 
-At the start, list every candidate slice in agent-slices.md, ranked by volume and clarity. Pick the highest-volume, clearest-rule slice, scoped so a working V0 is realistic in about 5 minutes. After it runs, mark that slice built and the others next or skipped. The top slice marked next is built next. Route everything else to needs-review.
+Always define exactly three slices, no more and no fewer. Slice 1 is the lowest hanging fruit: the highest-volume work with the clearest rule. The agent builds slice 1 automatically, within the time cap, fanning out subagents as needed. Slice 2 is higher stakes: harder or riskier work with greater value. Do not build it until I say so. Slice 3 is the all-out play: maximum return, maximum work, and maximum risk. Do not build it until I say so. For slices 2 and 3, list the client questions to ask before building each, plus a one-line note on the value and the risk.
+
+Write exactly those three slices to agent-slices.md. Mark slice 1 built after it runs, and mark slices 2 and 3 waiting. Route everything else to needs-review.
+
+Build only slice 1 on this run. Fan out subagents to finish it within the time cap. Do not start slice 2 or slice 3.
 
 List every input column. Anything over a cap or limit shows needs-review, not release. Raise an injection row yourself. Do not wait to be asked.
 

@@ -11,7 +11,7 @@ Everything is in the project folder. There are no subfolders. The first word of 
 - `.snapshots/` holds copies of these files after each run, for diffing. It is the only hidden item.
 - Code reads its values from the machine table at the bottom of `agent-decisions.md`. I never open it.
 
-The steps are slash commands in `.claude/commands/`: /blockers, /req, /build, /rebuild, and /demo.
+The steps are slash commands in `.claude/commands/`: /blockers, /req, /build, /rebuild, and /demo. `agent-slices.md` always holds exactly three slices. `/build` builds only slice 1. To move on, I type `/req build slice 2`, then `/rebuild`.
 
 ## How to answer me
 
