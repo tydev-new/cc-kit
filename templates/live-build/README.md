@@ -8,6 +8,12 @@ From the project folder:
 curl -sL https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .
 ```
 
+Linux:
+
+```bash
+wget -qO- https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .
+```
+
 Or from the kit repo:
 
 ```bash

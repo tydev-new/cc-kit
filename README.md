@@ -59,6 +59,12 @@ The live-build prompt flow uses a project template under `templates/live-build/`
 curl -sL https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .
 ```
 
+Linux:
+
+```bash
+wget -qO- https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .
+```
+
 Or from the kit repo: `bash tools/10x.sh /path/to/project`
 
 That writes five slash commands in `.claude/commands/` (`/10x-blockers`, `/10x-req`, `/10x-build`, `/10x-rebuild`, `/10x-demo`) and `.snapshots/`. If the project has no `CLAUDE.md`, it writes one from the template. If `CLAUDE.md` already exists, missing kit sections are appended (heading by heading, no duplicates), and a stale How to answer me section is updated. Command files already in the project are refreshed from the template, with a backup written first if the file changed. `--force` also refreshes a command that already matches the template. The script does not write `settings.json`. Restart Claude Code so `/` lists the commands.

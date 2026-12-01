@@ -708,14 +708,16 @@ grep -q '## Current target' "$proj3/CLAUDE.md" || fail "stale CLAUDE.md did not 
 grep -q '## The summary trail' "$proj3/CLAUDE.md" || fail "stale CLAUDE.md did not get The summary trail"
 grep -q 'CLAUDE.md existed: appended missing kit sections; updated How to answer me' "$tmp/apply-stale.out" || fail "stale CLAUDE.md did not report append and update"
 
-# live-build one-liner uses curl (Macs lack wget)
-oneliner='curl -sL https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .'
-old_wget_oneliner='wget -qO- https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .'
+# live-build one-liner: curl is primary (Mac); wget is kept under it, labeled Linux
+curl_oneliner='curl -sL https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .'
+wget_oneliner='wget -qO- https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .'
 for f in "$root/README.md" "$tpl/README.md" "$tpl/prompt-cheatsheet.md"; do
-  grep -Fq "$oneliner" "$f" || fail "$f missing the curl 10x.sh one-liner"
-  if grep -Fq "$old_wget_oneliner" "$f"; then
-    fail "$f still has the wget 10x.sh one-liner"
-  fi
+  grep -Fq "$curl_oneliner" "$f" || fail "$f missing the curl 10x.sh one-liner"
+  grep -Fq "$wget_oneliner" "$f" || fail "$f missing the Linux wget 10x.sh one-liner"
+  grep -q 'Linux:' "$f" || fail "$f missing the Linux: label on the wget one-liner"
+  curl_pos="$(grep -F -n -m1 "$curl_oneliner" "$f" | head -n1 | cut -d: -f1)"
+  wget_pos="$(grep -F -n -m1 "$wget_oneliner" "$f" | head -n1 | cut -d: -f1)"
+  [ "$curl_pos" -lt "$wget_pos" ] || fail "$f should list the curl one-liner above the wget one"
 done
 
 # Current target contract: /10x-req build slice 2, then slice 3, leaves one current target
