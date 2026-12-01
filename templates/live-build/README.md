@@ -26,7 +26,7 @@ This script does not write a settings file. Command files already in the project
 
 Every file sits in the project folder. The first word of the name says who owns it.
 
-- `owner-requirements.md` is yours, and the only file you change. `/10x-req` creates it with `## Task` and `## Notes`. The first `/10x-req <text>` (the interview prompt) goes under Task. Later ones go under Notes, one line each, newest last. Bare `/10x-req` picks up your decisions, client answers, and corrections from the chat since the last `/10x-req`. It echoes what it added and does not rebuild. Run `/10x-rebuild` after.
+- `owner-requirements.md` is yours, and the only file you change. `/10x-req` creates it with `## Current target`, `## Target history`, `## Task`, and `## Notes`. The first `/10x-req <text>` (the interview prompt) goes under Task. A line about which slice to build or about the eval bar, such as `/10x-req build slice 3`, replaces Current target, and the old target moves into Target history (newest first, with the time). Everything else goes under Notes, one line each, newest last. Bare `/10x-req` picks up your decisions, client answers, and corrections from the chat since the last `/10x-req`. It echoes what it added and does not rebuild. `/10x-build` and `/10x-rebuild` read Current target, not the latest Notes line. Run `/10x-rebuild` after a change.
 - `agent-summary.md` is the one file you read. It is a running trail, newest entry on top. Every command prepends one entry.
 - `agent-questions.md`, `agent-decisions.md`, `agent-slices.md`, `agent-evals.md`, `agent-eval-results.md`, `agent-changelog.md`, and `agent-demo.md` are written by the agent for its own use. You only read them if you choose to. If one is edited by hand, the next `/10x-rebuild` overwrites it from `owner-requirements.md` and logs that in `agent-changelog.md`.
 - Code reads its values from the machine table at the bottom of `agent-decisions.md`. That is simpler than a second hidden file, and the agent keeps the table in sync with the readable items above it. You never open it.
@@ -37,11 +37,11 @@ The prompts in `.claude/commands/` also work pasted into a chat tool. The full t
 
 The slash-command skills (`/explore-overview`, `/design-plan`, `/build-slice`, `/explain`) still write under `notes/`. Use one flow in a session, not both.
 
-See `examples/agent-summary.sample.md`, `examples/agent-decisions.sample.md`, and `examples/agent-slices.sample.md` for what those agent files look like.
+See `examples/agent-summary.sample.md`, `examples/owner-requirements.sample.md`, `examples/agent-decisions.sample.md`, and `examples/agent-slices.sample.md` for what those files look like.
 
 ## Three slices
 
-`/10x-blockers` outlines exactly three slices in `agent-questions.md`. `/10x-build` writes them to `agent-slices.md` and builds only slice 1 (the lowest hanging fruit: highest volume, clearest rule), within the time cap, fanning out subagents. Slice 2 is higher stakes: harder or riskier, with greater value. Slice 3 is the all-out play: maximum return, maximum work, and maximum risk. For slices 2 and 3, the agent lists the client questions to ask before building, plus a one-line value and risk note. To move on, type `/10x-req build slice 2`, then `/10x-rebuild`. The same pattern works for slice 3.
+`/10x-blockers` outlines exactly three slices in `agent-questions.md`. `/10x-build` writes them to `agent-slices.md` and builds the slice named in Current target (default slice 1, the lowest hanging fruit: highest volume, clearest rule), within the time cap, fanning out subagents. Slice 2 is higher stakes: harder or riskier, with greater value. Slice 3 is the all-out play: maximum return, maximum work, and maximum risk. For slices 2 and 3, the agent lists the client questions to ask before building, plus a one-line value and risk note. To move on, type `/10x-req build slice 2`, then `/10x-rebuild`. The same pattern works for slice 3.
 
 ## Permission prompts
 

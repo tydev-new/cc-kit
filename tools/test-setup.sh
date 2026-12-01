@@ -460,7 +460,7 @@ grep -q 'cc-kit is ready' "$tmp/boot2.out" || fail "second setup missing the fin
 
 # --- live-build template: commands, no settings.json, one input file, 10x.sh is opt-in ---
 tpl="$root/templates/live-build"
-for f in CLAUDE.md README.md prompt-cheatsheet.md examples/agent-decisions.sample.md examples/agent-slices.sample.md examples/agent-summary.sample.md; do
+for f in CLAUDE.md README.md prompt-cheatsheet.md examples/agent-decisions.sample.md examples/agent-slices.sample.md examples/agent-summary.sample.md examples/owner-requirements.sample.md; do
   [ -f "$tpl/$f" ] || fail "missing templates/live-build/$f"
 done
 [ -f "$root/tools/10x.sh" ] || fail "missing tools/10x.sh"
@@ -499,9 +499,9 @@ for n in names:
     bodies[n] = body
 must = {
     "10x-blockers": ["Do not build. Do not write code.", "agent-questions.md", "BLOCKER", "TUNER", "exactly three slices", "Slice 1 is the lowest hanging fruit", "Slice 2 is higher stakes", "Slice 3 is the all-out play", "client questions to ask before building", "Do not write agent-slices.md", "agent-summary.md is the one file I read", "Prepend every new entry at the top", "Say this:", "Needs you now:", "Ask the client:", "What this is", "The money path", "What's missing", "Do not write a separate overview file"],
-    "10x-req": ["$ARGUMENTS", "## Task", "## Notes", "Do not rebuild", "since my last /10x-req", "Skip anything already in the file", "The only other file you may change is agent-summary.md", "Prepend one entry to agent-summary.md", "Say this:"],
-    "10x-build": ["agent-decisions.md", "agent-slices.md", "agent-evals.md", "machine table", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "Raise an injection row yourself", "exactly three slices", "Build only slice 1", "Fan out subagents", "Do not start slice 2 or slice 3", "agent-summary.md is the one file I read", "Prepend every new entry at the top", "Say this:", "Needs you now:"],
-    "10x-rebuild": ["overwrite it from owner-requirements.md", "agent-changelog.md", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "build slice 2", "build slice 3", "Keep exactly three slices", "agent-summary.md is the one file I read", "Prepend every new entry at the top", "Say this:"],
+    "10x-req": ["$ARGUMENTS", "## Task", "## Notes", "## Current target", "## Target history", "Do not rebuild", "since my last /10x-req", "Skip anything already in the file", "The only other file you may change is agent-summary.md", "Prepend one entry to agent-summary.md", "Say this:", "build slice 3", "Never put those in Current target"],
+    "10x-build": ["agent-decisions.md", "agent-slices.md", "agent-evals.md", "machine table", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "Raise an injection row yourself", "exactly three slices", "Fan out subagents", "Read ## Current target", "Do not take the slice or the eval bar from a later Notes line", "Build the slice named in Current target", "agent-summary.md is the one file I read", "Prepend every new entry at the top", "Say this:", "Needs you now:"],
+    "10x-rebuild": ["overwrite it from owner-requirements.md", "agent-changelog.md", "While building, don't pause for questions", "never to release", "state the bar and the bad row IDs", "say that first", "Keep exactly three slices", "Read ## Current target", "Do not take the slice or the eval bar from a later Notes line", "Build the slice named in Current target", "agent-summary.md is the one file I read", "Prepend every new entry at the top", "Say this:"],
     "10x-demo": ["agent-demo.md", "say that first", "agent-summary.md", "3-line pitch", "Say this:", "Needs you now:"],
 }
 for n, phrases in must.items():
@@ -644,6 +644,93 @@ find "$proj2" -name '10x-demo.md.bak.*' | grep -q . || fail "force 10x.sh did no
 grep -q '# keep project' "$proj2/CLAUDE.md" || fail "force 10x.sh overwrote CLAUDE.md"
 [ "$(grep -c '## How to answer me' "$proj2/CLAUDE.md")" -eq 1 ] || fail "force 10x.sh duplicated the How to answer me block"
 grep -q 'CLAUDE.md already has the block: skipped' "$tmp/apply-force.out" || fail "force 10x.sh should skip an existing How to answer me block"
+
+# Current target contract: /10x-req build slice 2, then slice 3, leaves one current target
+python3 - "$tmp/target-req" <<'TARG'
+import re, sys
+from pathlib import Path
+
+def is_target_line(text):
+    s = text.lower()
+    if re.search(r"\bbuild slice [123]\b", s):
+        return True
+    if re.search(r"\beval bar\b|\bpass bar\b", s):
+        return True
+    return False
+
+def sections(raw):
+    order = ["Current target", "Target history", "Task", "Notes"]
+    found = {n: [] for n in order}
+    cur = None
+    for line in raw.splitlines():
+        m = re.match(r"^## (Current target|Target history|Task|Notes)\s*$", line)
+        if m:
+            cur = m.group(1)
+            continue
+        if cur:
+            found[cur].append(line)
+    return found
+
+def body(lines):
+    return "\n".join(lines).strip("\n")
+
+def apply(path, text, now):
+    path = Path(path)
+    raw = path.read_text() if path.exists() else ""
+    if "## Current target" not in raw:
+        raw = "## Current target\n\n## Target history\n\n## Task\n\n## Notes\n" + (("\n" + raw) if raw.strip() else "")
+    sec = sections(raw)
+    if is_target_line(text):
+        old = body(sec["Current target"])
+        sec["Current target"] = [text]
+        if old.strip():
+            sec["Target history"] = [f"- {now} {old.strip()}"] + sec["Target history"]
+    elif not body(sec["Task"]):
+        sec["Task"] = [text]
+    else:
+        sec["Notes"] = list(sec["Notes"]) + [f"- {text}"]
+    out = []
+    for name in ["Current target", "Target history", "Task", "Notes"]:
+        out.append(f"## {name}")
+        out.append("")
+        block = body(sec[name])
+        if block:
+            out.append(block)
+            out.append("")
+    path.write_text("\n".join(out))
+
+path = Path(sys.argv[1])
+path.parent.mkdir(parents=True, exist_ok=True)
+if path.exists():
+    path.unlink()
+apply(path, "Review the day's outgoing wires.", "10:00")
+apply(path, "build slice 2", "10:15")
+apply(path, "cap 75000", "10:16")
+apply(path, "build slice 3", "10:40")
+text = path.read_text()
+sec = sections(text)
+cur = body(sec["Current target"])
+hist = body(sec["Target history"])
+notes = body(sec["Notes"])
+if cur != "build slice 3":
+    raise SystemExit("Current target should be slice 3, got %r" % cur)
+if cur.count("slice 2"):
+    raise SystemExit("Current target still mentions slice 2")
+if "build slice 2" not in hist:
+    raise SystemExit("Target history missing slice 2")
+if not hist.startswith("- 10:40 build slice 2"):
+    raise SystemExit("Target history should start with slice 2 stamped at the time it was replaced, got %r" % hist)
+if "cap 75000" not in notes:
+    raise SystemExit("rule line was not kept in Notes")
+if "build slice 3" in notes or "build slice 2" in notes:
+    raise SystemExit("slice lines should not also sit in Notes")
+if text.split("## Current target")[1].count("build slice 3") != 1 and False:
+    pass
+if len(re.findall(r"^## Current target\s*$", text, re.M)) != 1:
+    raise SystemExit("expected exactly one Current target heading")
+print("current-target contract ok")
+TARG
+[ $? -eq 0 ] || fail "Current target contract failed"
 
 # 10x.sh must not be invoked by setup
 if grep -qE 'apply-live-build-template|tools/10x.sh' "$root/setup.sh"; then

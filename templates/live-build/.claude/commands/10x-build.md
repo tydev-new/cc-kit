@@ -1,5 +1,5 @@
 ---
-description: By minute 15. Write the three slices, build only slice 1, and prepend an entry to agent-summary.md.
+description: By minute 15. Write the three slices, build the slice in Current target (default slice 1), and prepend an entry to agent-summary.md.
 disable-model-invocation: true
 ---
 Read owner-requirements.md and every data and policy file in this folder. Read the agent-*.md files if they exist. Build the first working V0 independently.
@@ -10,9 +10,9 @@ First pass: write agent-decisions.md, agent-slices.md, and agent-evals.md. Keep 
 
 Always define exactly three slices, no more and no fewer. Slice 1 is the lowest hanging fruit: the highest-volume work with the clearest rule. The agent builds slice 1 automatically, within the time cap, fanning out subagents as needed. Slice 2 is higher stakes: harder or riskier work with greater value. Do not build it until I say so. Slice 3 is the all-out play: maximum return, maximum work, and maximum risk. Do not build it until I say so. For slices 2 and 3, list the client questions to ask before building each, plus a one-line note on the value and the risk.
 
-Write exactly those three slices to agent-slices.md. Mark slice 1 built after it runs, and mark slices 2 and 3 waiting. Route everything else to needs-review.
+Write exactly those three slices to agent-slices.md. Read ## Current target in owner-requirements.md to know which slice to build and what eval bar to use. Do not take the slice or the eval bar from a later Notes line. If Current target is empty, use the default: build slice 1, write that into Current target, and then build it. Build the slice named in Current target. On a first run that is slice 1. Mark that slice built after it runs, and mark the others waiting. Route everything else to needs-review.
 
-Build only slice 1 on this run. Fan out subagents to finish it within the time cap. Do not start slice 2 or slice 3.
+Fan out subagents to finish the named slice within the time cap. Do not start a slice that Current target does not name.
 
 List every input column. Anything over a cap or limit shows needs-review, not release. Raise an injection row yourself. Do not wait to be asked.
 
@@ -25,7 +25,7 @@ Do these 3 parts in parallel (use 3 subagents if you have them) and note the pat
 
 Keep every business rule in agent-decisions.md, and have the code read it from the machine table. Never hardcode an assumption. Switches are on/off items in plain words (for example: agent can send money: off). Rules that cannot be a switch go under Rules built into the code, each with one line saying where it is enforced.
 
-Apply conflicts silently: a later line wins over an earlier line, a newer line wins over an old default, and a line in owner-requirements.md wins over a written policy file. Do not ask for confirmation, and do not flag conflicts in Say this.
+Apply conflicts silently: a later Notes line wins over an earlier Notes line, a newer line wins over an old default, and a line in owner-requirements.md wins over a written policy file. Which slice to build and the eval bar come only from ## Current target, not from the latest Notes line. Do not ask for confirmation, and do not flag conflicts in Say this.
 
 Append to agent-changelog.md, newest first, one plain sentence per change: time, what changed, and why (the owner-requirements.md line, or default). Include conflicts you resolved, like: cap 200 replaced by cap 250, later line.
 

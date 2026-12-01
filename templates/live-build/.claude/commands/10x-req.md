@@ -1,16 +1,19 @@
 ---
-description: Record requirements in owner-requirements.md and prepend an entry to agent-summary.md. With text, adds one line. Bare, picks up what I said in chat. Does not rebuild.
+description: Record requirements in owner-requirements.md and prepend an entry to agent-summary.md. Slice and eval-bar lines replace Current target. Other lines go under Notes. Does not rebuild.
 argument-hint: [text to record, or leave empty]
 disable-model-invocation: true
 ---
 Record requirements in owner-requirements.md. Do not rebuild. The only other file you may change is agent-summary.md, where you prepend one entry.
-1. If owner-requirements.md does not exist, create it with two headings, "## Task" first and "## Notes" below it.
+owner-requirements.md has four sections, in this order: ## Current target, ## Target history, ## Task, and ## Notes. ## Current target is at the top and holds only which slice to build and the eval bar, in a few short lines. When I record a line about which slice to build or about the eval bar (for example, 'build slice 3' or a new pass bar), replace the Current target with that new target. Move the old Current target, if any, to the top of ## Target history as one short line with the current time, newest first. Do not leave two current targets. Client answers, business rules, and any other fact still go as one short line at the end of ## Notes, newest last. Never put those in Current target. If the file does not exist, create it with those four headings, Current target first. If the file exists and is missing a heading, add the missing heading in that order without deleting existing Notes or Task lines.
+1. If owner-requirements.md does not exist, create it with the four headings above, Current target first.
 2. If this text is not empty, it is what to record: $ARGUMENTS
-   - If the Task section is empty, put that text under Task, as written. It is the interview prompt.
+   - If it is about which slice to build or about the eval bar (for example, "build slice 3"), replace ## Current target with that new target, and move the old Current target, if any, to the top of ## Target history as one short line with the current time.
+   - If the Task section is empty and the text is the interview prompt, put it under Task, as written.
    - Otherwise add it as one short plain line at the end of Notes (newest last).
 3. If that text is empty, scan this chat since my last /10x-req (or the whole chat if there was none):
    - If the Task section is empty, fill it from the interview prompt found in the chat.
-   - Find the decisions, client answers, slice changes, and corrections I stated. Add each as one short plain line at the end of Notes, newest last. Skip anything already in the file, and skip anything that came from you, the data, or a file instead of from me.
-4. Never edit or delete an old line. The later line wins.
-5. Prepend one entry to agent-summary.md. Then reply by echoing each line you added, marked Task or Notes, then say: run /10x-rebuild when you are ready. If you added nothing, say so, and still prepend an entry that says so.
+   - If I named a new slice or eval bar, update Current target as in step 2.
+   - Find the client answers, business rules, and corrections I stated. Add each as one short plain line at the end of Notes, newest last. Skip anything already in the file, and skip anything that came from you, the data, or a file instead of from me. Do not put those in Current target.
+4. Never edit or delete an old Notes or Task line. A later Notes line wins. Current target is replaced in place, and the old target is kept only in Target history.
+5. Prepend one entry to agent-summary.md. Then reply by echoing each line you added or changed, marked Current target, Target history, Task, or Notes, then say: run /10x-rebuild when you are ready. If you added nothing, say so, and still prepend an entry that says so.
 agent-summary.md is the one file I read. It is a running trail. Prepend every new entry at the top. Never append, and never overwrite older entries. Every command writes one entry, headed exactly like this, with the current time: **HH:MM /10x-<cmd>** (use the real command name, for example **14:02 /10x-build**). Then write these four parts, in this order, every time. Each item is one full short plain sentence. Most important first. No fragments, no jargon, no arrows. Say this: one sentence under 20 words I can read aloud. Needs you now: any bad row that would be released, any failed eval, and any stop-and-ask item, one line each. If there is nothing, write Nothing. Result: up to 3 lines with real numbers. Ask the client: up to 3 questions, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Pull only the lines I need from the other agent files. Do not copy those files in full.
