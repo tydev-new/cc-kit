@@ -1,6 +1,6 @@
 # Practice cases
 
-Three end-to-end rehearsals of a timed live build: a small company codebase, a pile of messy records, and a customer with a loose vision. The build is 45 minutes, and the present, including the demo and the score, is 11.
+Four end-to-end rehearsals of a timed practice session: a small company codebase, a pile of messy records, and a customer with a loose vision. The build is 45 minutes, and the present, including the demo and the score, is 11.
 
 These are our own practice cases, not a real company's interview prompts. The scope is a guess: one bounded, demoable slice.
 
@@ -11,6 +11,7 @@ Our practice timing is a 45-minute build plus a 5 minute buffer, 50 minutes tota
 | [`prior-auth`](prior-auth/) | Python, pytest | A health plan's nurse reviewers are buried in prior-auth requests. Help them spend time where it matters. |
 | [`returns`](returns/) | TypeScript on Node (no installs), node:test | An outdoor-gear retailer's returns costs keep climbing and nobody knows why. Help ops stop it. |
 | [`ledger-recon`](ledger-recon/) | SQL (SQLite) with a Python runner, unittest | A payments company's finance team never reconciles ledger, processor and bank on time. Show where the money disagrees. |
+| [`claims-batch`](claims-batch/) | COBOL sources and Python, unittest | An auto insurer's claims desk wants to catch expensive mistakes before the nightly job posts a payment. You tell them what to build first. |
 
 Each case folder has:
 
@@ -20,6 +21,8 @@ Each case folder has:
 | `CUSTOMER.md` | The customer's one-paragraph vision | At the start, out loud, as the customer request |
 | `.customer-answers.md` | The customer's answers to likely questions | Only when you ask a question. Never read it up front, and never paste the whole file into Claude |
 | `RUBRIC.md` | What strong judgement, design and ownership look like, plus a checklist for the explanation | After the run |
+
+`claims-batch` also has `DRILL.md`, a 45-minute fan-out practice (and a 20-minute daily variant) for launching parallel subagents and choosing a slice by minute 15. The other cases do not have this file.
 
 There are no solutions in this repo. The records are synthetic: no real people or health data.
 
@@ -38,7 +41,7 @@ No internet on the VM: paste `setup.sh` into the shell instead.
 **2. Copy one case out of the kit and make it its own repo.** Copy only `repo/`. Do not work inside `~/cc-kit`, and do not copy `RUBRIC.md` or `.customer-answers.md` into the project.
 
 ```bash
-case=prior-auth        # or: returns, ledger-recon
+case=prior-auth        # or: returns, ledger-recon, claims-batch
 mkdir -p ~/work && cp -r ~/cc-kit/cases/$case/repo ~/work/$case
 cd ~/work/$case && git init -q && git add -A && git -c user.name=me -c user.email=me@localhost commit -qm "baseline"
 git rev-parse --short HEAD

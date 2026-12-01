@@ -1,0 +1,4 @@
+policy_no,effective_date,end_date,status,deductible,coverages
+00010001,2025-01-01,2026-12-31,A,500.00,COLL COMP LIAB
+00010002,2025-01-01,2025-12-31,C,250.00,COLL
+00010003,2026-03-01,2026-12-31,A,0.00,LIAB
