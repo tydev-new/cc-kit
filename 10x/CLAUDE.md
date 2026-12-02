@@ -87,7 +87,7 @@ Template: "Fixes: [the client's problem]. For example, [ID] [what happened], so 
 
 ### How it decides
 
-Name the pattern on every card. Examples: rules in code; a model call that extracts and code that decides; a model call that classifies with a confidence score, and low confidence goes to a person; an agent that looks things up with read-only tools. Anything risky or that can't be undone is decided by code, never the model. If the slice uses a model, the evals also cover the model's answers, with named rows where a wrong read would matter. Tests must not depend on a live model call. Save the model's answers to a cache file so reruns match.
+Name who chooses the next step on every card. Slice 1 is deterministic. Slice 2 can make one or several structured model calls in an order chosen by code; validate supporting evidence and report abstentions. Slice 3 can let an agent choose among bounded, read-only lookups when its next step depends on earlier results. Every consequential decision still requires deterministic checks or human review. If a model or agent is involved, name the stop rule, failure fallback, and predefined verification bar. Include checked examples and offline replay fixtures; label simulated and live results separately.
 
 ### Value line
 
@@ -121,7 +121,7 @@ Always plan exactly three slices. Build the selected slice only, defaulting to t
 
 - Never modify, move, or delete anything under `records/`, `data/`, or `extracted/`. If the data is bad, flag it with one concrete example. Do not fix it.
 - Never read `.env` files or a `secrets/` folder. Never print keys or credentials.
-- When the solution needs a model call, use a Claude model through claude -p with my existing Claude Code login, and never ask for or use an API key. When it needs an agent, use the Claude Agent SDK, which runs on the same login.
+- When the solution needs a model call, use a Claude model through claude -p with my existing Claude Code login, and never ask for or use an API key. If an agent is warranted, use the Claude Agent SDK only when available, authenticated, and permitted. Otherwise keep the verified fallback and label any offline replay.
 - Do not push, upload, or send code or records off this machine.
 
 ## Verifying

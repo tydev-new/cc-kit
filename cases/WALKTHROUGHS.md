@@ -49,3 +49,15 @@ These are offline rehearsals based on the shipped code and synthetic records, no
 **Output:** One row per comparable USD settlement with the processor net, bank amount, and difference. For example, STL-20260101-M006: $785.05 vs. $785.05, difference $0.00. List uncertain matches separately.
 
 **Code pointers:** [`recon/cli.py:build`](ledger-recon/repo/recon/cli.py) imports the files; [`unmatched_ledger.sql`](ledger-recon/repo/queries/unmatched_ledger.sql) is the current ledger-to-processor check.
+
+## Slice rehearsal results
+
+These are scoped offline rehearsals. Slice 1 runs across the eligible sample records. Slice 2 and 3 check selected real rows with scripted model replies or tool selections when used. They do not measure model accuracy or show a live Claude Code or Agent SDK run.
+
+| Case | Slice 1: baseline | Slice 2: fixed workflow | Slice 3: read-only investigation |
+|---|---|---|---|
+| Prior Auth | 417 candidate due times; 310 clock reviews and 16 duplicate-ID rows, out of 743 urgent rows. | **No model needed.** Of the 310 clock reviews, 232 came from source B and 78 from source C. | Checked request `PA-2026-006179` and its source. Source B's timestamps lacked an explicit zone; confirm it upstream rather than assigning a deadline. |
+| Returns | 892 return lines counted by reason; 90 excluded for duplicate IDs or uncertain linkage. | Four simulated calls across three rows: accepted `wrong_size` as sizing; sent two rows to review. A second pass proposed shipping damage, but the source only said `arrived broken`, so the inference was rejected. | Looked up `RMA-000019` and product `BT-240`. Broken on arrival is supported; a carrier or packing cause is not. Ask for evidence; no refund action. |
+| Ledger Recon | Compared 1,524 exact USD settlement matches. Flagged 161 differences for review, not as missing funds. | Two simulated replies. Flagged a possible merchant batch for `BK10000686`, rejected a made-up settlement reference for `BK10006790`, and created no links. | A specific reference tied at `$785.05` on both sides; a separate multi-settlement bank entry had no exact link, so the handoff asked for batch detail. No money moved. |
+
+Reproduce with `python3 -m unittest discover -s 10x/tests -v` from the kit root.

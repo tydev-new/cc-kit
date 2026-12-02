@@ -99,7 +99,7 @@ class Workflow(unittest.TestCase):
         body = (TEMPLATE / "commands/10x-build.md").read_text()
         self.assertEqual(re.findall(r"(?m)^   - \*\*([^*]+):\*\*", body), labels)
         self.assertIn("not a fixed sentence count", body)
-        cases = dict(re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", examples.read_text()))
+        cases = dict(re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", examples.read_text().split("\n## Slice rehearsal results", 1)[0]))
         self.assertEqual(set(cases), {"Prior Auth", "Returns", "Ledger Recon"})
         for case, text in cases.items():
             with self.subTest(case=case):

@@ -25,7 +25,7 @@ Open Claude Code in the project. Type `/` and check that the three 10x commands 
 
 Use `/10x-build 8` to set an eight-minute cap for one call. Say your interview hard stop up front. Keep the original records read-only. If you need to start over, `/10x-reset` moves generated work to a snapshot instead of deleting it; it keeps your requirements.
 
-Plan three, build one at a time: **Slice 1** is a small, useful, read-only result; **Slice 2** makes it more useful; **Slice 3** tackles the biggest payoff and risk. Every verified slice stands on its own.
+Plan three, build one at a time: **Slice 1** is a small, useful, read-only result; **Slice 2** makes it more useful; **Slice 3** tackles the biggest payoff and risk. Every verified slice stands on its own. Slice 2 can make one or more structured model calls while code controls the workflow. Slice 3 can use a bounded, read-only agent if the next lookup depends on what it finds. Neither is required if code is enough.
 
 ## Present
 
