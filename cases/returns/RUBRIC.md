@@ -2,23 +2,23 @@
 
 > Read this AFTER the run, not before. It describes what a strong run looks like, in general terms. It is not a solution, and there is no single right answer. It does not list the problems in the data or the code to write.
 
-This practice rubric covers judgement, design, and ownership, with a checklist for the 11-minute explanation.
+This practice rubric covers judgement, design, and ownership, with a checklist for your timed walkthrough.
 
 ## 1. Judgement: choosing the problem
 
 **This case:** The customer lists several possible causes (fraud, sizing, shipping damage, a bad product) and says he cannot tell which. A strong candidate finds out what the data supports before building, and respects the limits (no auto-blocking, numbers must tie out).
 
 Strong:
-- Restates the customer's need in one sentence, in the customer's words, not yours.
-- Picks among the 2 or 3 candidate slices from the overview. Each slice is demoable on the real records. Says the pick about 2 minutes after the overview lands, and no later than minute 7: what you are building, why, and which candidate you rejected.
-- Asks the hard-constraint question at pick time: "Any hard constraint I've missed?"
-- Asks at most 4 feature-detail questions, during the 2 minute skim (minutes 9 to 11) (see `.customer-answers.md` only for the ones you ask). Pastes an answer only when it changes the slice, the files, the I/O, or a constraint. If there is no answer, states the assumption. If an answer kills the slice, switches to the runner-up.
+- Restates the customer's need in plain language.
+- Plans three slices and builds the smallest useful result first. Explains what will be demoable and what has to wait.
+- Distinguishes an absolute blocker from an assumption the first slice can safely work around.
+- Reads Assumptions to confirm and asks only what matters. Records answers with `/10x-req`. Narrows the slice or sends ambiguous records to review rather than guessing.
 - Cuts scope on purpose and says what is out of scope.
 
 Weak:
 - Starts coding before looking at the data or choosing.
-- Builds the first idea without comparing.
-- Picks the slice that is easiest to build rather than the most valuable.
+- Starts a larger slice before the first useful result is verified.
+- Builds something easy but not useful to the customer.
 - Builds something wide that cannot be demonstrated end to end.
 - Redesigns from scratch when one answer kills the slice.
 
@@ -32,8 +32,8 @@ Directions that could be strong (none is required, and others are fine):
 ## 2. Design sense: risks and tradeoffs
 
 Strong:
-- One `/design-plan` only. Reads the three checks in this order: covers the feature, respects the constraints, simplest option. Shrinks or fixes the plan when one is wrong.
-- Says the verification checks aloud. Does not ask for sign-off. If the plan lists an open question with a default, decides whether to ask it.
+- States what the slice reads and produces, what it excludes, and how to verify it before editing.
+- States the pass bar aloud and checks one normal path and one realistic exception.
 - Follows the existing patterns and style. Copies the shape of the existing feature rather than inventing a new one.
 - Keeps the slice small, with the interface clear before the details.
 - Names the risks that matter to this customer:
@@ -53,9 +53,9 @@ Data handling:
 ## 3. Ownership: explaining and defending
 
 Strong:
-- Stops coding by minute 28. The build commits twice: once the first agreed check passes, and again when the agreed checks pass.
-- Runs `/explain` by minute 34 against the setup starting commit, and can defend that outline.
-- Uses `/diff` and `/code-review low` during the review (minutes 28 to 32), and only before `/explain`. Skips review when `/code-review` is missing. After `/explain`, any review findings are talking points only.
+- Stops new edits before the walkthrough buffer and preserves the last verified result.
+- Uses the Demo pitch in `agent-summary.md` and checks the changes against the starting commit.
+- Reviews the changes before the walkthrough and says what remains unverified.
 - Can explain every line in the diff, including one thing Claude suggested that you rejected or fixed.
 - Defends why this slice was the best thing to build.
 - Separates what Claude did from what you decided and checked.
@@ -67,23 +67,23 @@ Weak:
 - "Claude wrote it, it passed the tests."
 - Claims that no command or test supports.
 - Cannot say what the data looked like.
-- Keeps coding past minute 28, or starts a new fix after `/explain`.
+- Starts a new change during the walkthrough buffer.
 
-## Checklist for the 11-minute explanation
+## Walkthrough checklist
 
-Use this as a coverage check. The minute split for the talk is in `interview-runbook.md`. Finish inside the 11 minutes.
+Use this with the [runbook](../../interview-runbook.md). Finish within your allotted time.
 
 - [ ] The customer's need, in one sentence, and the slice I chose.
 - [ ] Why this and not the other candidate slices.
 - [ ] What I found in the records (2 or 3 concrete examples).
 - [ ] What I built: a short demo on real records, with the command and its output.
-- [ ] How I know it works: the two commits, the checks, and what I reviewed in the diff.
+- [ ] How I know it works: the checks, actual output, and what I reviewed in the diff.
 - [ ] What is not verified or not done (say it before they ask).
 - [ ] The risks and tradeoffs of this implementation.
 - [ ] Next steps, in order.
 - [ ] One thing Claude got wrong or I changed, and how I caught it.
-- [ ] I stopped coding by minute 28 and ran `/explain` before the talk.
-- [ ] I did not run past 11 minutes and did not read from the screen.
+- [ ] I stopped editing before the walkthrough buffer.
+- [ ] I finished in time and could explain the demo without reading it.
 
 ## Questions to expect, and rehearse
 

@@ -16,7 +16,7 @@ These are offline rehearsals based on the shipped code and synthetic records, no
 
 **Output:** A read-only review list showing the request ID and either a candidate due time or a reason to check it manually. No approval or denial.
 
-**Code pointers:** [`cli.py:build_engine`](../../../cases/prior-auth/repo/priorauth/cli.py) loads the inputs; [`engine.py:Engine.decide`](../../../cases/prior-auth/repo/priorauth/engine.py) makes the existing decision.
+**Code pointers:** [`cli.py:build_engine`](prior-auth/repo/priorauth/cli.py) loads the inputs; [`engine.py:Engine.decide`](prior-auth/repo/priorauth/engine.py) makes the existing decision.
 
 ## Returns
 
@@ -32,7 +32,7 @@ These are offline rehearsals based on the shipped code and synthetic records, no
 
 **Output:** One row per reason with a count of matched lines, plus a separate list of duplicates and uncertain matches. No refund totals.
 
-**Code pointers:** [`src/cli.ts:main`](../../../cases/returns/repo/src/cli.ts) starts the report; [`summary.ts:summarize`](../../../cases/returns/repo/src/reports/summary.ts) ranks reasons.
+**Code pointers:** [`src/cli.ts:main`](returns/repo/src/cli.ts) starts the report; [`summary.ts:summarize`](returns/repo/src/reports/summary.ts) ranks reasons.
 
 ## Ledger Recon
 
@@ -48,4 +48,4 @@ These are offline rehearsals based on the shipped code and synthetic records, no
 
 **Output:** One row per comparable USD settlement with the processor net, bank amount, and difference. For example, STL-20260101-M006: $785.05 vs. $785.05, difference $0.00. List uncertain matches separately.
 
-**Code pointers:** [`recon/cli.py:build`](../../../cases/ledger-recon/repo/recon/cli.py) imports the files; [`unmatched_ledger.sql`](../../../cases/ledger-recon/repo/queries/unmatched_ledger.sql) is the current ledger-to-processor check.
+**Code pointers:** [`recon/cli.py:build`](ledger-recon/repo/recon/cli.py) imports the files; [`unmatched_ledger.sql`](ledger-recon/repo/queries/unmatched_ledger.sql) is the current ledger-to-processor check.

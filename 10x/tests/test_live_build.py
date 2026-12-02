@@ -1,6 +1,6 @@
 """Offline live-build installer and case rehearsal checks (no model required).
 
-Run with: python3 -m unittest discover -s tests -v
+Run with: python3 -m unittest discover -s 10x/tests -v
 The case checks exercise conservative read-only slice designs on the shipped
 records. They do not execute Claude, grade its outputs or time the interview.
 """
@@ -17,8 +17,8 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE = ROOT / "templates/live-build"
+ROOT = Path(__file__).resolve().parents[2]
+TEMPLATE = ROOT / "10x"
 
 
 def rows(case, name):
@@ -32,7 +32,7 @@ def records_hash(path):
 
 
 def install(project):
-    return subprocess.run(["bash", str(ROOT / "tools/10x.sh"), str(project)],
+    return subprocess.run(["bash", str(ROOT / "setup.sh"), str(project)],
                           check=True, capture_output=True, text=True).stdout
 
 
@@ -46,9 +46,15 @@ class Workflow(unittest.TestCase):
                 before = records_hash(records)
                 install(project)
                 self.assertEqual(records_hash(records), before)
-                for rel in (Path("CLAUDE.md"), *(p.relative_to(TEMPLATE) for p in
-                            (TEMPLATE / ".claude/commands").glob("*.md"))):
-                    self.assertEqual((project / rel).read_bytes(), (TEMPLATE / rel).read_bytes())
+                self.assertEqual((project / "CLAUDE.md").read_bytes(),
+                                 (TEMPLATE / "CLAUDE.md").read_bytes())
+                commands = project / ".claude/commands"
+                self.assertEqual(sorted(p.name for p in commands.glob("*.md")),
+                                 ["10x-build.md", "10x-req.md", "10x-reset.md"])
+                for cmd in commands.glob("*.md"):
+                    self.assertEqual(cmd.read_bytes(),
+                                     (TEMPLATE / "commands" / cmd.name).read_bytes())
+                self.assertFalse((project / ".claude/settings.json").exists())
                 self.assertTrue((project / ".snapshots").is_dir())
                 self.assertEqual(install(project).count("unchanged"), 3)
                 self.assertFalse(list(project.rglob("*.bak.*")))
@@ -65,18 +71,32 @@ class Workflow(unittest.TestCase):
             install(project)
             self.assertEqual(before, rules.read_bytes())
 
-    def test_pasteable_reference_matches_installed_prompts(self):
-        doc = (TEMPLATE / "prompt-cheatsheet.md").read_text()
-        for command in ("req", "build", "reset"):
-            prompt = (TEMPLATE / f".claude/commands/10x-{command}.md").read_text()
-            example = doc.split(f"#### /10x-{command}\n\n```\n", 1)[1].split("\n```", 1)[0]
-            self.assertEqual(example, prompt.split("---\n", 2)[2].rstrip())
-        self.assertIn("\n```\n" + (TEMPLATE / "CLAUDE.md").read_text() + "```", doc)
+    def test_setup_backs_up_a_stale_project_command(self):
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp)
+            install(project)
+            cmd = project / ".claude/commands/10x-build.md"
+            cmd.write_text("Old build command\n")
+            self.assertIn("backed up", install(project))
+            backups = list(cmd.parent.glob("10x-build.md.bak.*"))
+            self.assertEqual([b.read_text() for b in backups], ["Old build command\n"])
+            self.assertEqual(cmd.read_bytes(),
+                             (TEMPLATE / "commands/10x-build.md").read_bytes())
+
+    def test_only_one_workflow_and_setup_are_documented(self):
+        runbook = (ROOT / "interview-runbook.md").read_text()
+        self.assertIn("setup.sh", runbook)
+        for name in ("req", "build", "reset"):
+            self.assertIn(f"/10x-{name}", runbook)
+        for stale in ("skills", "templates", "tools", "tests"):
+            self.assertFalse((ROOT / stale).exists())
+        for stale in ("/explore-overview", "/design-plan", "/build-slice", "/explain"):
+            self.assertNotIn(stale, runbook)
 
     def test_product_walkthroughs_follow_order_and_point_to_real_code(self):
-        examples = TEMPLATE / "examples/project-walkthroughs.md"
+        examples = ROOT / "cases/WALKTHROUGHS.md"
         labels = ["Product", "Workflow", "Today's task", "Inputs", "What we do", "Output", "Code pointers"]
-        body = (TEMPLATE / ".claude/commands/10x-build.md").read_text()
+        body = (TEMPLATE / "commands/10x-build.md").read_text()
         self.assertEqual(re.findall(r"(?m)^   - \*\*([^*]+):\*\*", body), labels)
         self.assertIn("not a fixed sentence count", body)
         cases = dict(re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", examples.read_text()))
