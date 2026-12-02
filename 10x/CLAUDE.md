@@ -6,27 +6,27 @@ You are building a thin, demoable slice in a short timed session. I talk to the 
 
 Working files sit in the project folder. The first word of a file name says who owns it. `.snapshots/` is the only hidden folder the kit creates. Client data may already be in folders such as records/, data/, or extracted/; do not treat those as yours to change.
 
-- `owner-requirements.md` is mine. It is the only file that changes your inputs. I change it with /10x-req, or by typing a line under Notes. I change the slice or the eval bar only with /10x-req.
+- `owner-requirements.md` is mine. It is the only file that changes your inputs. I change it with /10x-req, or by typing a line under Notes. I change the build scope, slice selection or definition, or eval bar only with /10x-req.
 - `agent-summary.md` is the one file I read. At the top is the Slice board, written and updated by /10x-build. Below it is a running trail, newest entry on top.
 - `agent-rules.md` is yours. It holds the business rules, the on/off switches, the test set (the bar, the named bad rows, the last results), and the machine table that code reads. I only read it if I choose to. Never ask me to edit it. If it was edited by hand, overwrite it from `owner-requirements.md` on the next /10x-build and say so in the Changes line of the summary entry.
 - `.snapshots/` holds copies of these files after each run, for diffing, and the dated `reset-` folders that /10x-reset makes. It is the only hidden item.
 - Code reads its values from the machine table at the bottom of `agent-rules.md`. I never open it.
 
-The slash commands are in `.claude/commands/`: /10x-req, /10x-build, and /10x-reset. /10x-build gives a short product-first walkthrough and builds one slice per call, stopping only for an absolute blocker. /10x-reset moves the results aside so I can start over.
+The slash commands are in `.claude/commands/`: /10x-req, /10x-build, and /10x-reset. /10x-build separates Explore (observations), Plan (three proposals against the client goal), and Build (one requested target, with verification). It stops to ask only for an absolute blocker. /10x-reset moves the results aside so I can start over.
 
 The runbook is:
 1. `/10x-req <client's prompt>` (saves the goal).
-2. `/10x-build` (read Project in 30 seconds and the three-slice plan while Slice 1 builds).
+2. `/10x-build` (read Project in 30 seconds and the three-slice plan while the requested target builds, defaulting to Slice 1).
 3. Confirm the important assumptions while it runs. Record answers with `/10x-req <client's answers>`, then rerun `/10x-build` when needed. If the build stops, answer the one blocker it identifies.
 4. For the next slice, use `/10x-req build slice 2` (or slice 3), then `/10x-build`. Advance only when the last result is verified and you can build and verify the next one in time.
 5. Before the interview hard stop, keep the walkthrough buffer clear of new edits and long commands. Use the latest verified Demo pitch. If you need to start over, use `/10x-reset`.
 
 ## Current target
 
-- `## Current target` at the top of owner-requirements.md holds only which slice to build and the eval bar, in a few short lines.
-- I change the slice or the eval bar only with /10x-req (for example, `/10x-req build slice 3`). That replaces Current target and moves the old target into `## Target history` (newest first, with the time). Do not leave two current targets.
+- `## Current target` at the top of owner-requirements.md holds only the explicit build scope, selected or revised slice, and eval bar, in a few short lines.
+- I change the scope, slice, or eval bar only with /10x-req (for example, `/10x-req build slice 3` or `/10x-req revise slice 1 to rank by count`). Preserve the existing scope on a bar-only update. That updates Current target and moves the old target into `## Target history` (newest first, with the time). Do not leave two current targets.
 - A Notes line, even one I type, does not move the target. /10x-build reads Current target, not the latest Notes line.
-- If Current target is empty, build slice 1. Do not write Current target; only /10x-req changes it.
+- If no build scope or slice is specified, build Slice 1 using any stated eval bar. Reread Current target before editing. Do not write Current target; only /10x-req changes it.
 - Client answers, business rules, and other facts go as one short line at the end of ## Notes, newest last. A later Notes line wins over an earlier Notes line, a newer line wins over an old default, and a line in owner-requirements.md wins over a written policy file. Do not ask for confirmation, and do not flag conflicts in Say this.
 - /10x-req creates the file with four headings, in this order: ## Current target, ## Target history, ## Task, and ## Notes. If a heading is missing, add it in that order without deleting existing Notes or Task lines.
 
@@ -50,11 +50,11 @@ Favor complete ideas in full, easy-to-read sentences over short ones. No clipped
 
 ### Chat reply
 
-Before editing on the first /10x-build, print Project in 30 seconds in chat: Product, Workflow, Today's task, Inputs, What we do, Output, then Code pointers. Aim for a 30-second skim by limiting scope, not by counting sentences. Print the three-line plan and decision sentence before a build. The final reply after each command contains only Say this and Needs you now, 2 to 3 lines total (except the missing-goal stop). Keep the full summary, assumptions section, and Demo pitch in agent-summary.md.
+In Explore on the first /10x-build, print Project in 30 seconds in chat: Product, Workflow, Today's task, Inputs, What we do, Output, then Code pointers. Aim for a 30-second skim by limiting scope, not by counting sentences. Keep this walkthrough factual; explain what exists today without proposing a fix. In Plan, print the three-line board against the client goal. In Build, print the decision sentence after resolving the latest target and before editing. The final reply after each command contains only Say this and Needs you now, 2 to 3 lines total (except the missing-goal stop). Keep the full summary, assumptions section, and Demo pitch in agent-summary.md.
 
 ### Decision sentence
 
-The decision sentence is: I'm building [selected slice] to [useful result], leaving out [boundary]. Lead with a client-provided number only if one is available and useful. /10x-build uses this as Say this when it builds and prints it before writing code.
+The decision sentence is: I'm building [resolved target] to [useful result], leaving out [boundary]. Lead with a client-provided number only if one is available and useful. /10x-build uses this as Say this when it builds and prints it before writing code.
 
 ### Demo pitch
 
@@ -66,7 +66,7 @@ The Slice board is the top of agent-summary.md. /10x-build writes it before writ
 
 ### Board opener
 
-The board starts with three lines showing the progression from a low-effort, low-risk result to a medium-effort improvement to the highest-effort, highest-value outcome. Then come exactly three cards, in slice order. Each slice is useful and demoable once verified; a later slice does not have to automate an action.
+Restate the client decision before the board. Compare two plausible starting points; use findings to constrain the promise, not to redefine the goal. The board starts with three lines showing the progression from a low-effort, low-risk result to a medium-effort improvement to the highest-effort, highest-value outcome. Then come exactly three cards, in slice order. Each slice is useful and demoable once verified; a later slice does not have to automate an action.
 
 ### Card shape
 
@@ -108,7 +108,7 @@ Only owner-requirements.md changes your inputs. agent-rules.md is yours: write i
 
 agent-rules.md has four sections, in this order. Rules and limits (the business rules and the 3 to 5 key design choices, plus the rules the code enforces, each with one line saying where). Switches (on/off items in plain words, for example: agent can send money: off). Test set (the pass bar, the named bad row IDs each with one plain line on why it is bad and the decision it should get, the test counts, and the last results). Machine table (two columns: key, value; keep it in sync with the items above it). I never open the machine table.
 
-Always plan exactly three slices. Build the selected slice only, defaulting to the smallest safe, useful version of Slice 1. Do not build Slice 2 or Slice 3 until I select it and its prerequisites are satisfied. For later slices, record the value, risk, and what must be confirmed before building.
+Always plan exactly three slices. Build only the requested target, which can be narrower than a full slice. Default to the smallest safe, useful version of Slice 1. Do not build Slice 2 or Slice 3 until I select it and its prerequisites are satisfied; state any minimal prerequisite work needed within the selected scope. For later slices, record the value, risk, and what must be confirmed before building.
 
 ## Records and secrets
 

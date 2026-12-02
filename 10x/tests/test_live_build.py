@@ -109,7 +109,7 @@ class Workflow(unittest.TestCase):
         body = (TEMPLATE / "commands/10x-build.md").read_text()
         self.assertEqual(re.findall(r"(?m)^   - \*\*([^*]+):\*\*", body), labels)
         self.assertIn("not a fixed sentence count", body)
-        cases = dict(re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", examples.read_text().split("\n## Slice rehearsal results", 1)[0]))
+        cases = dict(re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", examples.read_text().split("\n## Slice proposals", 1)[0]))
         self.assertEqual(set(cases), {"Prior Auth", "Returns", "Ledger Recon"})
         for case, text in cases.items():
             with self.subTest(case=case):
@@ -125,9 +125,36 @@ class Workflow(unittest.TestCase):
                     if ":" in label:
                         self.assertRegex(file.read_text(), r"\b" + label.split(".")[-1].split(":")[-1] + r"\b")
 
+    def test_explore_plan_build_boundary_and_preserved_guards(self):
+        command = (TEMPLATE / "commands/10x-build.md").read_text()
+        clocks, explore, plan, build = re.split(r"(?m)^## [123]\. [^\n]+\n", command)
+        for phrase in ("Write nothing and take no snapshot", "1 to 30", "8 minutes",
+                       "5 on a return", "explicit interview hard stop", "legacy `go`"):
+            self.assertIn(phrase, clocks)
+        self.assertIn("Do not propose fixes", explore)
+        self.assertIn("Compare two plausible starting points", plan)
+        for phrase in ("one or multiple structured LLM calls", "deterministic baseline",
+                       "hard turn/tool/time limits", "explicit human approval of that exact action",
+                       "disposable copy", "Never call replay a live run"):
+            self.assertIn(phrase, plan)
+        for phrase in ("Read owner-requirements.md again", "revised slice definition",
+                       "default to Slice 1", "bar alone does not select another slice",
+                       "absolute", "Assumptions to confirm", "regression",
+                       "last verified checkpoint", "Snapshot"):
+            self.assertIn(phrase, build)
+
+    def test_requirements_contract_preserves_goal_and_latest_target(self):
+        req = (TEMPLATE / "commands/10x-req.md").read_text()
+        for phrase in ("do not mistake an ordinary request in the brief",
+                       "build only the Returns CSV", "build slice 3", "revise slice 1",
+                       "A bar-only update keeps an existing build scope",
+                       "A Notes line does not move the target", "Target history",
+                       "Never edit or delete an old Notes or Task line"):
+            self.assertIn(phrase, req)
+
     def test_each_proposed_slice_connects_fix_value_and_remaining_gap(self):
         doc = (ROOT / "cases/WALKTHROUGHS.md").read_text()
-        board = doc.split("## Example three-slice board: Returns", 1)[1]
+        board = doc.split("## Example three-slice board: Returns", 1)[1].split("## Slice rehearsal results", 1)[0]
         cards = re.split(r"(?m)^### Slice \d\. [^\n]+\n", board)[1:]
         self.assertEqual(len(cards), 3)
         for card in cards:
@@ -170,14 +197,14 @@ class ReadOnlySliceRehearsals(unittest.TestCase):
         self.assertNotIn("PA-2026-006179", through)
         print("\nPrior Auth:", dict(buckets))
 
-    def test_returns_does_not_need_refund_units(self):
+    def test_returns_shortlist_points_ops_to_an_order_backed_product_reason(self):
         returns = rows("returns", "returns.csv")
         ids = Counter(r["rma_id"] for r in returns)
         orders = defaultdict(list)
         data = ROOT / "cases/returns/repo/records/orders.json"
         for o in json.loads(data.read_text()):
             orders[o["order_id"]].append(o)
-        reasons = Counter()
+        groups = defaultdict(list)
         excluded = Counter()
         for r in returns:
             os = orders[r["order_id"]]
@@ -189,13 +216,20 @@ class ReadOnlySliceRehearsals(unittest.TestCase):
             ) != 1:
                 excluded["unlinked"] += 1
             else:
-                reasons[r["reason"].strip() or "(blank)"] += 1
-        self.assertEqual(sum(reasons.values()) + sum(excluded.values()), len(returns))
-        self.assertEqual(excluded["duplicate"], 56)
-        self.assertGreater(excluded["unlinked"], 0)
-        self.assertGreater(reasons["SIZE"], 0)
-        self.assertTrue(any(r["refund_amount"] == "18900" for r in returns))
-        print("\nReturns:", sum(reasons.values()), "counted;", dict(excluded))
+                groups[(r["sku"], r["reason"].strip() or "(blank)")].append(r)
+        counted = sum(map(len, groups.values()))
+        self.assertEqual(counted + sum(excluded.values()), len(returns))
+        self.assertEqual((counted, excluded["duplicate"], excluded["unlinked"]), (892, 56, 34))
+        ranked = sorted(groups.items(), key=lambda item: (-len(item[1]), item[0]))
+        (sku, reason), examples = ranked[0]
+        self.assertEqual((sku, reason, len(examples)), ("BT-240", "DEFECT", 74))
+        self.assertEqual({p["sku"]: p["name"] for p in rows("returns", "products.csv")}[sku],
+                         "Ridgeline Boot")
+        self.assertIn(("RMA-000006", "HP-100012"),
+                      {(r["rma_id"], r["order_id"]) for r in examples})
+        self.assertNotIn("RMA-000038", {r["rma_id"] for group in groups.values() for r in group})
+        print("\nReturns:", counted, "counted;", dict(excluded),
+              f"; first investigation: {sku} / {reason}, {len(examples)} lines")
 
     def test_ledger_compares_exact_usd_links_only(self):
         tx = defaultdict(list)
