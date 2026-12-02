@@ -76,7 +76,7 @@ HEADINGS = [
     "## Files",
     "## Current target",
     "## The summary trail",
-    "## How to answer me",
+    "## The Slice board",
     "## While building",
     "## Agent files",
     "## Records and secrets",
@@ -120,9 +120,29 @@ def replace_section(text, heading, new_section):
         i += 1
     return "".join(out), found
 
+def subsection_for(text, heading):
+    lines = text.splitlines(keepends=True)
+    buf = []
+    keep = False
+    for line in lines:
+        raw = line.rstrip("\n")
+        if raw == heading:
+            keep = True
+            buf = [line]
+            continue
+        if keep:
+            if line.startswith("## ") or line.startswith("### "):
+                break
+            buf.append(line)
+    return ("".join(buf).rstrip() + "\n") if buf else ""
+
 updated_answer = False
 if has_heading(dest_text, "## How to answer me") and NEW_MARKER not in dest_text:
-    new_ans = section_for(src_text, "## How to answer me")
+    chat = subsection_for(src_text, "### Chat reply")
+    if not chat:
+        raise SystemExit("template missing Chat reply")
+    body = chat.split("\n", 1)[1] if "\n" in chat else ""
+    new_ans = "## How to answer me\n" + (body if body.startswith("\n") else "\n" + body)
     dest_text, ok = replace_section(dest_text, "## How to answer me", new_ans)
     if not ok:
         raise SystemExit("failed to update How to answer me")
@@ -166,6 +186,6 @@ mkdir -p "$dest/.snapshots"
 
 echo
 echo "Wrote the live-build template into $dest."
-echo "Restart Claude Code so / lists /10x-blockers, /10x-req, /10x-build, /10x-rebuild, and /10x-demo."
+echo "Restart Claude Code so / lists /10x-req, /10x-build, and /10x-reset."
 echo "Then run /10x-req with the interview prompt. It creates owner-requirements.md."
 echo "Setup was not run, and ~/.claude was not changed."

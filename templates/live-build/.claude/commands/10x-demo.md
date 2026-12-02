@@ -1,6 +1,0 @@
----
-description: Minute 38. Put the 2-minute spoken demo in the agent-summary.md entry. agent-demo.md is optional detail.
-disable-model-invocation: true
----
-Read owner-requirements.md and every agent-*.md file. Do not edit code or any file except agent-summary.md, and agent-demo.md if you write the optional copy. Follow CLAUDE.md for the summary entry shape, Current target rules, safety and stop rules, the agent-file format, and the chat reply (only Say this and Needs you now, 2 to 3 lines).
-Put the spoken demo script in the /10x-demo agent-summary.md entry, written so I can say it in under 2 minutes. Cover: 1. What today's run holds or flags: counts and dollars first, then the named IDs. 2. Why the named bad cases do not get through, including any injection row. If any bad row is still marked release or send, say that first. 3. The eval bar I stated before the run, the result against that bar and those named IDs, and whether this system can release or send money on its own. After the four parts and the spoken script, add a 3-line pitch I can read aloud. You may also save a copy of the spoken script to agent-demo.md; that file is optional detail. Reply in chat with only the Say this sentence and the Needs you now items.

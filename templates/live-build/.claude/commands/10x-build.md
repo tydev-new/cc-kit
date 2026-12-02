@@ -1,30 +1,37 @@
 ---
-description: By minute 15. Write the three slices, build the slice in Current target (default slice 1), and prepend an entry to agent-summary.md.
+description: The one build command. Explores the client's setup, asks the blocker questions, then builds one slice per call. Each call leaves results for the next. Type "go" to build even with a blocker open.
+argument-hint: [go]
 disable-model-invocation: true
 ---
-Read owner-requirements.md and every data and policy file in this folder. Read the agent-*.md files if they exist. Build the first working V0 independently. Follow CLAUDE.md for the summary entry shape, Current target rules, safety and stop rules, the agent-file format, and the chat reply (only Say this and Needs you now, 2 to 3 lines).
+Follow CLAUDE.md for the trail, the board, and the cards. This is the only command that explores and builds. Each call leaves results for the next call, so do only the work that has not been done yet.
 
-First pass: write agent-decisions.md, agent-slices.md, and agent-evals.md. Keep each light, 3 to 5 items in the top group, so the work fits the 5-minute cap. Write the agent files as specified in CLAUDE.md.
+1. Goal. List the folder and read owner-requirements.md first. The goal is the text under ## Task. If owner-requirements.md is missing or the Task section is empty, reply only with this sentence and then stop: Run /10x-req with the client's prompt first.
 
-Write exactly three slices to agent-slices.md, as specified in CLAUDE.md. Read ## Current target to know which slice to build and what eval bar to use. Build the slice named in Current target. On a first run that is slice 1. Mark that slice built after it runs, and mark the others waiting. Route everything else to needs-review.
+2. Last results. Read agent-summary.md (the latest entries and the Slice board), agent-rules.md (the rules, and the Test set with its bar and named bad rows), and the code and tests built earlier. Compare owner-requirements.md with the newest copy in .snapshots/ (ignore the reset- folders) to see what changed. If agent-summary.md has no /10x-build entry, this is the first call, so there is nothing earlier to reuse or compare. A call that stopped at blockers leaves no agent-rules.md yet, so rely on its entry. If agent-rules.md was edited by hand and owner-requirements.md does not explain the change, overwrite it from owner-requirements.md and say so in Changes.
 
-Fan out subagents to finish the named slice within the time cap. Do not start a slice that Current target does not name.
+3. Explore only what is not yet explored. On the first call that is everything. Reuse earlier findings instead of profiling again, and look again only at what changed. Exploration time cap: about 3 minutes. If a part is not back by then, use what you have, write "not finished" next to what is missing, and still finish the entry.
+   - Data: read every data and policy file, with the goal in mind. Profile the inputs and join them where they link. Flag records that break the rules or look wrong, and name every flagged record by id. List the gaps where the rules are silent, and call out any input column the rules never mention (those go to a person, never to release or send). Sort every gap into BLOCKERS or TUNERS.
+   - Questions: list the client questions whose answers would most change the design, the risk, or the value, including volume, time per item, and the cost of a bad outcome. Ask only. Do not guess answers, even when the data tempts you.
+   - Value: write the value formula with blanks for volume, time or cost per item, error cost, and anything that can't be undone. Do not treat the sample row count as monthly volume.
+   Keep the flagged record ids, the sorted gaps, and the value formula in a Details line below the questions, so the next call can reuse them. Facts only from files you read, and mark any guess as guess. Put any extra detail there too, for example a README claim that the files do not support.
 
-List every input column. Anything over a cap or limit shows needs-review, not release. Raise an injection row yourself. Do not wait to be asked.
+4. Stop at open blockers. If a BLOCKER question is not answered in owner-requirements.md and I did not type go, write the entry and stop. Write no slices, no code, and no decision sentence. On the first call, add a section headed What exists today above the questions, in full, plain sentences: how the work flows from start to finish and who does what with which tools, which data files were found and their key counts, where it breaks with one real example row described correctly, and what is missing or unclear. Under Ask the client list every open blocker, BLOCKERS first and then TUNERS, each written so I can ask it word for word. You may end with one tentative V0 line (what I might build first). In Needs you now, tell me to ask the questions and then type /10x-req with the answers.
 
-Do these 3 parts in parallel (use 3 subagents if you have them) and note the path each one takes:
-(a) core logic, with the model only reading or extracting and code making any decision that is risky or can't be undone;
+5. Otherwise build. Before proposing or updating the slices, decide for each slice: which parts are fixed rules (code), which need reading messy text or judgment (one model call), and which need several steps with tools (an agent). Slice 2 (sharpen) is a natural fit for a model call, for example catching what rules miss in free text. Propose the Slice board, or update it, and keep the existing three slices and roles unless the new requirement changes them. Slice 1 finds the problem: it is read-only, safe, and built automatically. Slice 2 sharpens it: it makes the finding more accurate, with fewer false alarms and fewer misses, using the client's answers. Slice 3 stops the bad outcome: it blocks the action, and it is the highest risk.
+   About 30 seconds in, before writing any code, print the Slice board and the decision sentence, so I can say it to the client while the code runs. Do not wait for me. Then build the slice named in ## Current target (slice 1 if empty), using its eval bar. Build one slice per call. Do not start a slice that Current target does not name. Mark the built slice built and the others waiting.
+   Keep and extend the code already built. Keep the test bar and the named bad rows, seed named bad rows from the flagged record ids found while exploring, and add new named rows for each change. Rerun all tests, so earlier slices are proven not to break. Any unanswered tuner and any other assumption becomes a labeled assumption in agent-rules.md and goes under Ask the client. Fill the Value line from the value formula once the client has given the number.
+
+6. Go. If I typed `go`, build even with a blocker open. Write each open answer as a labeled assumption in agent-rules.md and add it to Ask the client, so I can raise it at minute 15.
+
+Building:
+Keep every business rule in agent-rules.md and have the code read it from the machine table. Never hardcode an assumption. Rules that cannot be a switch go under Rules and limits, each with one line saying where it is enforced. List every input column. Anything over a cap or limit shows needs-review, not release, and everything else with no rule routes to needs-review. Raise an injection row yourself. Do not wait to be asked. Keep it light, 3 to 5 items in the top group, so the work fits the cap.
+Fan out subagents and do these 3 parts in parallel (note the path each one takes):
+(a) core logic, following the How it decides pattern on the card;
 (b) blind test cases and a light eval, written only from the policy and owner-requirements.md, without reading the implementation;
-(c) agent-decisions.md, agent-slices.md, agent-evals.md, plus a short report.
+(c) agent-rules.md, updates to the built card's tested lines, plus a short report.
+Run the evals and write the bar, the named bad row ids, and the results into the Test set in agent-rules.md. Fill the built card's How it was tested lines from it, and pick one named bad row as the example row. At these checkpoints print a short status (the Say this line and the Result) and keep going: (1) the data join works, (2) the first decision path runs, (3) the eval is green. Checkpoints are status prints, not pauses.
+Hard time bound: about 5 minutes of build. Hard scope cap: one decision type, a light eval, no UI, and no extras.
 
-Keep every business rule in agent-decisions.md, and have the code read it from the machine table. Never hardcode an assumption. Switches are on/off items in plain words (for example: agent can send money: off). Rules that cannot be a switch go under Rules built into the code, each with one line saying where it is enforced.
-
-Append to agent-changelog.md, newest first, one plain sentence per change: time, what changed, and why (the owner-requirements.md line, or default). Include conflicts you resolved, like: cap 200 replaced by cap 250, later line.
-
-Run the evals and write the results to agent-eval-results.md, with the bar and the named bad row IDs at the top. Prepend one entry to agent-summary.md, using the shape in CLAUDE.md, when the run is finished, including a time-cap stop. At these checkpoints, print a short status (the Say this line and the Result) and keep going: (1) the data join works, (2) the first decision path runs, (3) the eval is green. Checkpoints are status prints only, not pauses. Reply in chat with only the Say this sentence and the Needs you now items.
-
-Hard time bound: about 5 minutes of build. If you hit the time cap, stop, and still prepend a summary entry that says what ran and what did not.
-
-Hard scope cap: one decision type, a light eval, no UI, and no extras.
-
-After each run, copy owner-requirements.md and every agent-*.md file into .snapshots/ in a new dated folder so later changes can be diffed.
+The entry:
+Prepend one entry to agent-summary.md when the run is finished, including a time-cap stop. Put bad rows and failed evals first in Needs you now. A build entry's Say this is the decision sentence. On a later build, say after the opening sentence what changed since the last Demo pitch. Put every change in the Changes line, one plain sentence each with the time, what changed, and why (the owner-requirements.md line, or default), including conflicts you resolved, like: cap 200 replaced by cap 250, later line. End a build entry with the Demo pitch, as specified in CLAUDE.md.
+After each run, including one that stops at blockers, copy owner-requirements.md, agent-rules.md (if it exists), and agent-summary.md into a new dated folder in .snapshots/ so later changes can be diffed.
