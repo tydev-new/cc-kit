@@ -40,7 +40,7 @@ Needs you now: any bad row that would be released, any failed eval, and any stop
 Assumptions to confirm (build entries only): put a bold standalone heading here, followed by up to three bullets, most important first. Write each as one complete sentence I can say to the client unchanged, stating the provisional choice and its effect in plain language (for example, “For this first report, can we count only returns tied to a single order line and list the uncertain matches separately?”). If none affect the slice, write None. Keep full details in agent-rules.md, and keep resolved items out of the latest entry.
 
 Result: up to 3 lines with real numbers.
-Ask the client: on a /10x-build entry, at most one question, the one that would most change the next slice, written so I can ask it word for word. On other entries, up to 3 questions, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Do not duplicate an assumption or a blocker already listed above.
+Ask the client: list only the questions whose answers are needed to reach the current target, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Never pad, and do not duplicate an assumption or a blocker already listed above.
 Changes: only if a rule, the bar, or a hand edit changed. One plain sentence each, with the reason (the owner-requirements.md line, or default).
 Pull only the lines I need from agent-rules.md. Do not copy it in full.
 

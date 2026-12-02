@@ -152,8 +152,8 @@ class Workflow(unittest.TestCase):
     def test_explore_plan_build_boundary_and_preserved_guards(self):
         command = (TEMPLATE / "commands/10x-build.md").read_text()
         clocks, explore, plan, build = re.split(r"(?m)^## [123]\. [^\n]+\n", command)
-        for phrase in ("Write nothing and take no snapshot", "1 to 30", "10 minutes",
-                       "5 on a return", "explicit interview hard stop", "legacy `go`",
+        for phrase in ("Write nothing and take no snapshot", "1 to 30", "5 minutes",
+                       "explicit interview hard stop", "legacy `go`",
                        "first run when agent-summary.md is missing", "half the cap"):
             self.assertIn(phrase, clocks)
         self.assertIn("Do not propose fixes", explore)

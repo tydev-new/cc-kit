@@ -31,7 +31,7 @@ Plan three, build one at a time: **Slice 1** is a small, useful, read-only resul
 
 | Behavior | Where to look |
 |---|---|
-| Per-call cap (1–30 minutes; about 10 first, 5 on return), hard stop, and separate walkthrough buffer | Intake and clock in `/10x-build` |
+| Per-call cap (1–30 minutes; about 5 by default), hard stop, and separate walkthrough buffer | Intake and clock in `/10x-build` |
 | Product-first tour, checked findings, focused reruns | Explore |
 | Three standalone slices with a pass bar, value calculation, and remaining gap; deterministic fallback; one or more code-directed LLM calls; bounded agent with approval-gated demo writes only when warranted | Plan |
 | Specific build scope, selected or revised slice, and eval bar from `owner-requirements.md`; no target means Slice 1 | Build and `/10x-req` |
