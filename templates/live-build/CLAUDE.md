@@ -12,15 +12,14 @@ Working files sit in the project folder. The first word of a file name says who 
 - `.snapshots/` holds copies of these files after each run, for diffing, and the dated `reset-` folders that /10x-reset makes. It is the only hidden item.
 - Code reads its values from the machine table at the bottom of `agent-rules.md`. I never open it.
 
-The slash commands are in `.claude/commands/`: /10x-req, /10x-build, and /10x-reset. /10x-build explores, asks the blocker questions, then builds one slice per call. /10x-reset moves the results aside so I can start over.
+The slash commands are in `.claude/commands/`: /10x-req, /10x-build, and /10x-reset. /10x-build gives a short first-run code tour and builds one slice per call, stopping only for an absolute blocker. /10x-reset moves the results aside so I can start over.
 
 The runbook is:
 1. `/10x-req <client's prompt>` (saves the goal).
-2. `/10x-build` (explores and asks the blocker questions).
-3. Ask the client, then `/10x-req <client's answers>`.
-4. `/10x-build`. Say the decision sentence when it prints.
-5. For a change or the next slice, `/10x-req <change>`, then `/10x-build`. If stuck at minute 15, `/10x-build go`. If the results go wrong, `/10x-reset`.
-6. At minute 38, read the Demo pitch from the latest /10x-build entry that built. Stop coding at 40.
+2. `/10x-build` (read the code tour and the three-slice plan while Slice 1 builds).
+3. Confirm the important assumptions while it runs. Record answers with `/10x-req <client's answers>`, then rerun `/10x-build` when needed. If the build stops, answer the one blocker it identifies.
+4. For the next slice, use `/10x-req build slice 2` (or slice 3), then `/10x-build`. Advance only when the last result is verified and you can build and verify the next one in time.
+5. Before the interview hard stop, keep the walkthrough buffer clear of new edits and long commands. Use the latest verified Demo pitch. If you need to start over, use `/10x-reset`.
 
 ## Current target
 
@@ -38,8 +37,10 @@ Every command except /10x-reset writes one entry, headed exactly like this, with
 Under the heading, open with one plain sentence saying what you did this call and why. Then write these parts, in this order, every time. Each item is one full plain sentence. Most important first. No jargon, no arrows. Explain any technical word the first time in a few plain words.
 Say this: one full, plain sentence I can say aloud. In a /10x-build entry that builds, it is the decision sentence.
 Needs you now: any bad row that would be released, any failed eval, and any stop-and-ask item, one line each. If there is nothing, write Nothing.
+Assumptions to confirm (build entries only): put a bold standalone heading here, followed by up to three bullets, most important first. Write each as one complete sentence I can say to the client unchanged, stating the provisional choice and its effect in plain language (for example, “For this first report, can we count only returns tied to a single order line and list the uncertain matches separately?”). If none affect the slice, write None. Keep full details in agent-rules.md, and keep resolved items out of the latest entry.
+
 Result: up to 3 lines with real numbers.
-Ask the client: up to 3 questions, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Exception: a /10x-build entry that stops at blockers lists every open blocker question, not only the top 3.
+Ask the client: up to 3 questions, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Do not duplicate an assumption or a blocker already listed above.
 Changes: only if a rule, the bar, or a hand edit changed. One plain sentence each, with the reason (the owner-requirements.md line, or default).
 Pull only the lines I need from agent-rules.md. Do not copy it in full.
 
@@ -49,11 +50,11 @@ Favor complete ideas in full, easy-to-read sentences over short ones. No clipped
 
 ### Chat reply
 
-After every command, your chat reply is only the Say this sentence and the Needs you now items, 2 to 3 lines in total. The full summary entry, What exists today, and the Demo pitch stay only in agent-summary.md. Do not paste them into the chat.
+Before editing on the first /10x-build, print the short What exists today code tour in chat. Print the three-line plan and decision sentence before a build. The final reply after each command contains only Say this and Needs you now, 2 to 3 lines total (except the missing-goal stop). Keep the full summary, assumptions section, and Demo pitch in agent-summary.md.
 
 ### Decision sentence
 
-The decision sentence is: Because [client number], I'm building slice 1, leaving out [x]. The number must come from the client, or from a fact I recorded in owner-requirements.md. If there is none, write: no number yet. /10x-build uses it as Say this when it builds, and prints it about 30 seconds in, before writing code. A /10x-build entry that stops at blockers has no decision sentence.
+The decision sentence is: I'm building [selected slice] to [useful result], leaving out [boundary]. Lead with a client-provided number only if one is available and useful. /10x-build uses this as Say this when it builds and prints it before writing code.
 
 ### Demo pitch
 
@@ -65,7 +66,7 @@ The Slice board is the top of agent-summary.md. /10x-build writes it before writ
 
 ### Board opener
 
-The board starts with a three-line opener that shows how the slices build on each other: "Slice 1 finds..., Slice 2 makes it more accurate by..., Slice 3 stops...". Then come exactly three cards, in slice order.
+The board starts with three lines showing the progression from a low-effort, low-risk result to a medium-effort improvement to the highest-effort, highest-value outcome. Then come exactly three cards, in slice order. Each slice is useful and demoable once verified; a later slice does not have to automate an action.
 
 ### Card shape
 
@@ -78,7 +79,7 @@ Built or building card, headed: Slice N. <name> (built)
 - Value: the Value line (see below).
 - How it was tested: Bar set before the run: one sentence. Result: tests passed, how many were written blind (without reading the code), and named bad rows caught out of named bad rows, with how many were wrongly recommended for release. Example row: the ID, the facts that made it bad, the decision, and the reason. Run it: the exact command.
 
-Waiting card (slices 2 and 3): In one sentence, Fixes, What the code would do, How it decides, Value (the Value line, with a blank for any number I do not have), Ask the client first (up to 3 questions), Risk (one line).
+Waiting card: In one sentence, Fixes, What the code would do, How it decides, Value (the Value line, with a blank for any number I do not have), Ask the client first (up to 3 questions), Risk (one line).
 
 ### Fixes
 
@@ -114,7 +115,7 @@ Only owner-requirements.md changes your inputs. agent-rules.md is yours: write i
 
 agent-rules.md has four sections, in this order. Rules and limits (the business rules and the 3 to 5 key design choices, plus the rules the code enforces, each with one line saying where). Switches (on/off items in plain words, for example: agent can send money: off). Test set (the pass bar, the named bad row IDs each with one plain line on why it is bad and the decision it should get, the test counts, and the last results). Machine table (two columns: key, value; keep it in sync with the items above it). I never open the machine table.
 
-Always define exactly three slices, no more and no fewer. /10x-build proposes them once no blocker question is open, or on go. See /10x-build for the find, sharpen and stop roles. The agent builds slice 1 automatically, within the build time cap (5 minutes unless I set a number on /10x-build), fanning out subagents as needed. Do not build slice 2 or slice 3 until I say so. For slices 2 and 3, list the client questions to ask before building each, plus a one-line note on the value and the risk.
+Always plan exactly three slices. Build the selected slice only, defaulting to the smallest safe, useful version of Slice 1. Do not build Slice 2 or Slice 3 until I select it and its prerequisites are satisfied. For later slices, record the value, risk, and what must be confirmed before building.
 
 ## Records and secrets
 

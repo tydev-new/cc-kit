@@ -2,7 +2,7 @@
 
 Fictional practice case. Not a real client. This is the one file you read. The Slice board comes first and is always current. The trail below it has the newest entry on top.
 
-Sample note: every number and ID below comes from the rerun session on Dec 1. Four things are reconstructed because the agent's own files were not available to me: the Slice 2 card, the exact test command, the 13:36 /10x-req entry (its time and wording are illustrative), and the How it decides line on Slice 2 (the original run used only rules in code). The Details line in the 13:41 entry (flagged IDs and a blank-only value formula) is also illustrative. Entry headers use the merged command: the first /10x-build call explores and stops at blockers, and the second builds.
+Sample note: every number and ID below comes from the rerun session on Dec 1. Four things are reconstructed because the agent's own files were not available to me: the Slice 2 card, the exact test command, the 13:36 /10x-req entry (its time and wording are illustrative), and the How it decides line on Slice 2 (the original run used only rules in code). The Details line in the 13:41 entry (flagged IDs and a blank-only value formula) is also illustrative. This is a historical transcript from the previous stop-first flow; the first run in the current kit normally builds Slice 1.
 
 ---
 
@@ -78,9 +78,12 @@ Say this: Because the nightly job would send nine wires worth $1.56 million that
 
 Needs you now: No tests failed, and none of the 32 named bad rows is recommended for release. The check only advises, so the nightly job can still send the bad wires, and the old tool's force option is unchanged. ESC-240118 has a note ordering a release. It was ignored and W2401181 is held.
 
+**Assumptions to confirm**
+- For this first report, can we flag repeated payee, account, and amount combinations across files for review, even if that includes legitimate premiums?
+
 Result: 177 queued lines: 17 held, 32 need review, 62 need two officers, 66 recommended for one officer. 67 of 67 tests passed, 52 written blind. See Slice 1 on the board for the example rows.
 
-Ask the client: 1. How long is it between the extract landing and the nightly job sending, and can an officer stop one wire? 2. Is any payoff difference acceptable, and what date makes a demand stale? 3. Should a repeat have to be on the same file? The current rule also flags 18 routine title premiums.
+Ask the client: 1. How long is it between the extract landing and the nightly job sending, and can an officer stop one wire? 2. Is any payoff difference acceptable, and what date makes a demand stale?
 
 Changes: Added "any wire of $75,000 or more needs a second officer" and "a cancelled file wins" as rules, from the client's answers recorded at 13:43.
 

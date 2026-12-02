@@ -66,6 +66,7 @@ install_claude() {
   fi
   python3 - "$src/CLAUDE.md" "$dest_file" <<'CLAUDEPY'
 import sys
+from hashlib import sha256
 from pathlib import Path
 
 src, dest = Path(sys.argv[1]), Path(sys.argv[2])
@@ -82,7 +83,14 @@ HEADINGS = [
     "## Records and secrets",
     "## Verifying",
 ]
-NEW_MARKER = "2 to 3 lines"
+LEGACY_SECTION_SHA256 = {
+    '## Files': '8940b436cac3d1f4d4aafb1dc99b997341c6811032b4ed62a9e8cd4d6896df2b',
+    '## The summary trail': '12dd9cf07a6731e08367a79fb35dec6ea352b8feb85b043cedf7d60c372a7c4d',
+    '## The Slice board': '8fb376d13cda0c6a1635f323165f6c776b9a868eab3ff40e30ec899e2181be12',
+    '## Agent files': 'd1ad0cc55a51140e8380a87bb49e2948a1af28df1c6bfb9aecac9d010bf175e3',
+}
+LEGACY_CHAT_SHA256 = "b8f342eb3042c47cd352f25cb29780c8b35cc44ad9c476db35def699ff9d3dce"
+CHAT_TOUR_MARKER = "Before editing on the first /10x-build"
 
 def section_for(text, heading):
     lines = text.splitlines(keepends=True)
@@ -110,7 +118,7 @@ def replace_section(text, heading, new_section):
     found = False
     while i < len(lines):
         if lines[i].rstrip("\n") == heading:
-            out.append(new_section if new_section.endswith("\n") else new_section + "\n")
+            out.append(new_section.rstrip() + "\n\n")
             i += 1
             while i < len(lines) and not lines[i].startswith("## "):
                 i += 1
@@ -137,7 +145,11 @@ def subsection_for(text, heading):
     return ("".join(buf).rstrip() + "\n") if buf else ""
 
 updated_answer = False
-if has_heading(dest_text, "## How to answer me") and NEW_MARKER not in dest_text:
+answer = section_for(dest_text, "## How to answer me")
+if answer and (
+    sha256(answer.rstrip().encode()).hexdigest() == LEGACY_CHAT_SHA256
+    or ("2 to 3 lines" not in answer and CHAT_TOUR_MARKER not in answer)
+):
     chat = subsection_for(src_text, "### Chat reply")
     if not chat:
         raise SystemExit("template missing Chat reply")
@@ -152,6 +164,16 @@ appended = []
 out = dest_text
 if out and not out.endswith("\n"):
     out += "\n"
+upgraded = []
+preserved = []
+for heading, digest in LEGACY_SECTION_SHA256.items():
+    current = section_for(out, heading)
+    desired = section_for(src_text, heading)
+    if current and sha256(current.rstrip().encode()).hexdigest() == digest:
+        out, _ = replace_section(out, heading, desired)
+        upgraded.append(heading[3:])
+    elif current and current != desired:
+        preserved.append(heading[3:])
 for heading in HEADINGS:
     if has_heading(out, heading):
         continue
@@ -165,16 +187,20 @@ for heading in HEADINGS:
         out += "\n"
     appended.append(heading[3:])
 
-if updated_answer or appended:
+if updated_answer or appended or upgraded:
     dest.write_text(out)
     parts = []
     if appended:
         parts.append("appended missing kit sections")
+    if upgraded:
+        parts.append("upgraded unchanged sections from the previous kit")
     if updated_answer:
         parts.append("updated How to answer me")
     print("CLAUDE.md existed: " + "; ".join(parts))
 else:
     print("CLAUDE.md already has the kit sections: skipped")
+if preserved:
+    print("Preserved existing non-template sections; review for old live-build wording: " + ", ".join(preserved))
 CLAUDEPY
 }
 

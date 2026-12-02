@@ -1,0 +1,163 @@
+"""Offline live-build installer and case rehearsal checks (no model required).
+
+Run with: python3 -m unittest discover -s tests -v
+The case checks exercise conservative read-only slice designs on the shipped
+records. They do not execute Claude, grade its outputs or time the interview.
+"""
+import csv
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta
+from decimal import Decimal
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TEMPLATE = ROOT / "templates/live-build"
+
+
+def rows(case, name):
+    with (ROOT / "cases" / case / "repo/records" / name).open(newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def records_hash(path):
+    return {p.name: hashlib.sha256(p.read_bytes()).digest()
+            for p in path.iterdir() if p.is_file()}
+
+
+def install(project):
+    return subprocess.run(["bash", str(ROOT / "tools/10x.sh"), str(project)],
+                          check=True, capture_output=True, text=True).stdout
+
+
+class Workflow(unittest.TestCase):
+    def test_install_each_case_and_keep_records_unchanged(self):
+        for case in ("prior-auth", "returns", "ledger-recon"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as temp:
+                project = Path(temp) / "project"
+                shutil.copytree(ROOT / "cases" / case / "repo", project)
+                records = project / "records"
+                before = records_hash(records)
+                install(project)
+                self.assertEqual(records_hash(records), before)
+                for rel in (Path("CLAUDE.md"), *(p.relative_to(TEMPLATE) for p in
+                            (TEMPLATE / ".claude/commands").glob("*.md"))):
+                    self.assertEqual((project / rel).read_bytes(), (TEMPLATE / rel).read_bytes())
+                self.assertTrue((project / ".snapshots").is_dir())
+                self.assertEqual(install(project).count("unchanged"), 3)
+                self.assertFalse(list(project.rglob("*.bak.*")))
+
+    def test_install_preserves_project_instructions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp)
+            custom = "# Local project\n\n## Files\n\nKeep client notes private.\n"
+            rules = project / "CLAUDE.md"
+            rules.write_text(custom)
+            self.assertIn("Preserved existing non-template sections", install(project))
+            self.assertTrue(rules.read_text().startswith(custom))
+            before = rules.read_bytes()
+            install(project)
+            self.assertEqual(before, rules.read_bytes())
+
+    def test_pasteable_reference_matches_installed_prompts(self):
+        doc = (TEMPLATE / "prompt-cheatsheet.md").read_text()
+        for command in ("req", "build", "reset"):
+            prompt = (TEMPLATE / f".claude/commands/10x-{command}.md").read_text()
+            example = doc.split(f"#### /10x-{command}\n\n```\n", 1)[1].split("\n```", 1)[0]
+            self.assertEqual(example, prompt.split("---\n", 2)[2].rstrip())
+        self.assertIn("\n```\n" + (TEMPLATE / "CLAUDE.md").read_text() + "```", doc)
+
+
+class ReadOnlySliceRehearsals(unittest.TestCase):
+    def test_prior_auth_missing_clock_routes_to_review(self):
+        requests = rows("prior-auth", "requests.csv")
+        ids = Counter(r["request_id"] for r in requests)
+        urgent = [r for r in requests if r["priority"] == "urgent"]
+        buckets = Counter()
+        through = {}
+        for r in urgent:
+            key = r["request_id"]
+            if ids[key] != 1:
+                buckets["duplicate"] += 1
+            elif not re.search(r"(Z|[+-]\d\d:?\d\d)$", r["submitted_at"]):
+                buckets["clock review"] += 1
+            else:
+                try:
+                    start = datetime.fromisoformat(r["submitted_at"].replace("Z", "+00:00"))
+                except ValueError:
+                    buckets["clock review"] += 1
+                    continue
+                # Reversible draft only: the exercise's 72h assumption is not a final decision.
+                through[key] = (start + timedelta(hours=72)).isoformat()
+                buckets["draft"] += 1
+        self.assertEqual(sum(buckets.values()), len(urgent))
+        self.assertGreater(buckets["clock review"], 0)
+        self.assertGreater(buckets["duplicate"], 0)
+        self.assertEqual(through["PA-2026-002971"], "2026-01-16T22:42:43+00:00")
+        self.assertNotIn("PA-2026-006179", through)
+        print("\nPrior Auth:", dict(buckets))
+
+    def test_returns_does_not_need_refund_units(self):
+        returns = rows("returns", "returns.csv")
+        ids = Counter(r["rma_id"] for r in returns)
+        orders = defaultdict(list)
+        data = ROOT / "cases/returns/repo/records/orders.json"
+        for o in json.loads(data.read_text()):
+            orders[o["order_id"]].append(o)
+        reasons = Counter()
+        excluded = Counter()
+        for r in returns:
+            os = orders[r["order_id"]]
+            if ids[r["rma_id"]] != 1:
+                excluded["duplicate"] += 1
+            elif len(os) != 1 or sum(
+                l["line_id"] == r["line_id"] and l["sku"] == r["sku"]
+                for l in os[0]["lines"]
+            ) != 1:
+                excluded["unlinked"] += 1
+            else:
+                reasons[r["reason"].strip() or "(blank)"] += 1
+        self.assertEqual(sum(reasons.values()) + sum(excluded.values()), len(returns))
+        self.assertEqual(excluded["duplicate"], 56)
+        self.assertGreater(excluded["unlinked"], 0)
+        self.assertGreater(reasons["SIZE"], 0)
+        self.assertTrue(any(r["refund_amount"] == "18900" for r in returns))
+        print("\nReturns:", sum(reasons.values()), "counted;", dict(excluded))
+
+    def test_ledger_compares_exact_usd_links_only(self):
+        tx = defaultdict(list)
+        for r in rows("ledger-recon", "processor_transactions.csv"):
+            tx[r["settlement_id"]].append(r)
+        merchants = ROOT / "cases/ledger-recon/repo/records/merchants.json"
+        live_usd = {m["merchant_id"] for m in json.loads(merchants.read_text())
+                    if not m["is_test"] and m["currency"] == "USD"}
+        bank = defaultdict(list)
+        for b in rows("ledger-recon", "bank_feed.csv"):
+            refs = re.findall(r"\bSTL-\d{8}-M\d{3}\b", b["description"])
+            if len(refs) == 1:
+                bank[refs[0]].append(b)
+        results = {}
+        for key, group in tx.items():
+            if len(bank[key]) != 1 or any(
+                r["currency"] != "USD" or r["merchant_id"] not in live_usd
+                or r["txn_type"] not in {"sale", "refund"} or not key.endswith(r["merchant_id"])
+                for r in group
+            ) or len({r["txn_id"] for r in group}) != len(group):
+                continue
+            sources = [(r["amount"], r["fee"]) for r in group] + [(bank[key][0]["amount"],)]
+            if not all(re.fullmatch(r"-?\d+\.\d{2}", a) for line in sources for a in line):
+                continue
+            processor = sum(Decimal(a) - Decimal(fee) for a, fee in sources[:-1])
+            posted = Decimal(sources[-1][0])
+            results[key] = (processor, posted)
+        self.assertEqual(results["STL-20260101-M006"], (Decimal("785.05"), Decimal("785.05")))
+        self.assertTrue(any(a != b for a, b in results.values()))
+        self.assertTrue(set(tx) - set(results))
+        print("\nLedger:", len(results), "compared;", sum(a != b for a, b in results.values()),
+              "differences for review;", len(tx) - len(results), "excluded")

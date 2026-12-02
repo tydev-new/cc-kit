@@ -14,17 +14,7 @@ Linux:
 wget -qO- https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .
 ```
 
-1. `/10x-req <client's prompt>` (saves the goal).
-
-2. `/10x-build` (explores and asks the blocker questions).
-
-3. Ask the client the questions, then `/10x-req <client's answers>`.
-
-4. `/10x-build`. Say the decision sentence when it prints.
-
-5. For a change or the next slice: `/10x-req <change>`, then `/10x-build`. `/10x-build 8` sets an 8-minute cap. If stuck at minute 15: `/10x-build go`. If the results go wrong: `/10x-reset`.
-
-6. At minute 38, read the Demo pitch from the latest /10x-build entry that built. Stop coding at 40.
+Run `/10x-req` with the client’s prompt, then `/10x-build`. The first build prints a short code tour and a three-slice plan, then builds Slice 1 without waiting unless it hits an absolute blocker. Read **Assumptions to confirm** in the latest summary entry and record answers with `/10x-req`. For the next slice, explicitly select it with `/10x-req build slice 2` (or slice 3), then run `/10x-build`. A number, as in `/10x-build 8`, caps the whole call. Leave a final walkthrough buffer before the interview hard stop. Use `/10x-reset` only if you need to start over.
 
 You only change `owner-requirements.md`, with `/10x-req` or by typing a Notes line. The `agent-*.md` files are read-only for you. Start with `agent-summary.md`. The Slice board is on top, and the trail is below it, newest entry on top.
 
@@ -56,38 +46,15 @@ owner-requirements.md has four sections, in this order: ## Current target, ## Ta
 #### /10x-build
 
 ```
-Follow CLAUDE.md for the trail, the board, and the cards. This is the only command that explores and builds. Each call leaves results for the next call, so do only the work that has not been done yet.
+Follow the file, trail, and card formats in CLAUDE.md. If an older kit runbook conflicts with this command's first-run tour or blocker rules, use this command for those steps. Never override client permissions or project safety rules.
 
-1. Goal. First list the folder (ls). Read owner-requirements.md only if it appears in the list. The goal is the text under ## Task. If owner-requirements.md is not in the list, or ## Task is missing or empty, reply only with this sentence and then stop: Run /10x-req with the client's prompt first. Do not print a time cap, do not write a summary entry, and do not take a snapshot. `go` and a number of minutes do not skip this check.
-
-Read $ARGUMENTS. It may contain `go`, a whole number of minutes, both in either order, or be empty. `go` still works alone. The number, if any, is the time cap for what this call is doing. If I did not give a number, use about 3 minutes when this call explores and then stops at blockers, and about 5 minutes when this call builds. If this call both explores a little and then builds, the number caps the build, and exploring keeps its default of about 3 minutes. If I gave a number that is not a whole number from 1 to 30, say this sentence and use the default for what this call ends up doing: That is not a usable time, so I am using the default. After you know whether this call will stop at blockers or will build, print the time cap in the first status line for that work.
-
-2. Last results. Read agent-summary.md and agent-rules.md only if they appeared in the list from step 1, plus any code and tests built earlier. Compare owner-requirements.md with the newest copy in .snapshots/ (ignore the reset- folders) to see what changed. If there is no such snapshot, skip the compare. If agent-summary.md is missing, or it has no /10x-build entry, this is the first /10x-build call, so there is nothing earlier to reuse or compare. If agent-rules.md is missing (the first call, a call that stopped at blockers, or a call after /10x-reset), skip it, and use the latest /10x-build entry in agent-summary.md when there is one. If agent-rules.md was edited by hand and owner-requirements.md does not explain the change, overwrite it from owner-requirements.md and say so in Changes. If the latest /10x-build entry has a Details line, reuse it, and only explore what is new.
-
-3. Explore only what is not yet explored. On the first call that is everything. Reuse earlier findings instead of profiling again, and look again only at what changed. Exploration time cap: about 3 minutes, or the number I set if this call explores and then stops at blockers. If a part is not back by then, use what you have, write "not finished" next to what is missing, and still finish the entry.
-   - Data: read every data and policy file, with the goal in mind. Profile the inputs and join them where they link. Flag records that break the rules or look wrong, and name every flagged record by id. List the gaps where the rules are silent, and call out any input column the rules never mention (those go to a person, never to release or send). Sort every gap into BLOCKERS or TUNERS.
-   - Questions: list the client questions whose answers would most change the design, the risk, or the value, including volume, time per item, and the cost of a bad outcome. Ask only. Do not guess answers, even when the data tempts you.
-   - Value: write the value formula with blanks for volume, time or cost per item, error cost, and anything that can't be undone. Do not treat the sample row count as monthly volume.
-   Keep the flagged record ids, the sorted gaps, and the value formula in a Details line below the questions, so the next call can reuse them. Facts only from files you read, and mark any guess as guess. Put any extra detail there too, for example a README claim that the files do not support.
-
-4. Stop at open blockers. If a BLOCKER question is not answered in owner-requirements.md and I did not type go, write the entry and stop. Write no slices, no code, and no decision sentence. On the first call, add a section headed What exists today above the questions, in full, plain sentences: how the work flows from start to finish and who does what with which tools, which data files were found and their key counts, where it breaks with one real example row described correctly, and what is missing or unclear. Under Ask the client list every open blocker, BLOCKERS first and then TUNERS, each written so I can ask it word for word. You may end with one tentative V0 line (what I might build first). In Needs you now, tell me to ask the questions and then type /10x-req with the answers. If I typed `go`, do not stop: write each open answer as a labeled assumption in agent-rules.md, add it to Ask the client, and continue to build, so I can raise it at minute 15.
-
-5. Otherwise build. Before proposing or updating the slices, decide for each slice: which parts are fixed rules (code), which need reading messy text or judgment (one model call), and which need several steps with tools (an agent). Slice 2 (sharpen) is a natural fit for a model call, for example catching what rules miss in free text. Propose the Slice board, or update it, and keep the existing three slices and roles unless the new requirement changes them. Slice 1 finds the problem: it is read-only, safe, and built automatically. Slice 2 sharpens it: it makes the finding more accurate, with fewer false alarms and fewer misses, using the client's answers. Slice 3 stops the bad outcome: it blocks the action, and it is the highest risk.
-   About 30 seconds in, before writing any code, print the Slice board and the decision sentence, so I can say it to the client while the code runs. Do not wait for me. Then build the slice named in ## Current target (slice 1 if empty), using its eval bar. Build one slice per call. Do not start a slice that Current target does not name. Mark the built slice built and the others waiting.
-   Keep and extend the code already built. Keep the test bar and the named bad rows, seed named bad rows from the flagged record ids found while exploring, and add new named rows for each change. Rerun all tests, so earlier slices are proven not to break. Any unanswered tuner and any other assumption becomes a labeled assumption in agent-rules.md and goes under Ask the client. Fill the Value line from the value formula once the client has given the number.
-
-Building:
-Keep every business rule in agent-rules.md and have the code read it from the machine table. Never hardcode an assumption. Rules that cannot be a switch go under Rules and limits, each with one line saying where it is enforced. List every input column. Anything over a cap or limit shows needs-review, not release, and everything else with no rule routes to needs-review. Add at least one invented test row that is not in the real data, so the tests are not only the client's rows. Do not wait to be asked. Keep the top rules list light, 3 to 5 items, so the work fits the cap.
-Fan out subagents and do these 3 parts in parallel (note the path each one takes):
-(a) core logic, following the How it decides pattern on the card;
-(b) blind test cases and a light eval, written only from the policy and owner-requirements.md, without reading the implementation;
-(c) agent-rules.md, updates to the built card's tested lines, plus a short report.
-Run the evals and write the bar, the named bad row ids, and the results into the Test set in agent-rules.md. Fill the built card's How it was tested lines from it, and pick one named bad row as the example row. At these checkpoints print a short status (the Say this line and the Result) and keep going: (1) the data join works, (2) the first decision path runs, (3) the eval is green. Checkpoints are status prints, not pauses.
-Build time cap: about 5 minutes, or the number I set if this call builds. Size the slice to fit that time. A shorter budget means fewer parts and fewer tests, but never skip the test bar and never skip rerunning all tests. If the work would run over, stop at a working state, report what is left, and name it under the next step. Hard scope cap: one decision type, a light eval, no UI, and no extras.
-
-The entry:
-Prepend one entry to agent-summary.md when the run is finished, including a time-cap stop. A /10x-build call that stops because there is no goal yet writes no summary entry and takes no snapshot. Put bad rows and failed evals first in Needs you now. A build entry's Say this is the decision sentence. On a later build, say after the opening sentence what changed since the last Demo pitch. Put a Changes line only if a rule, the bar, or a hand edit changed. One plain sentence each, with the time, what changed, and why (the owner-requirements.md line, or default), including conflicts you resolved, like: cap 200 replaced by cap 250, later line. End a build entry with the Demo pitch, as specified in CLAUDE.md.
-After each run, including one that stops at blockers, copy owner-requirements.md, agent-rules.md (if it exists), and agent-summary.md into a new dated folder in .snapshots/ so later changes can be diffed.
+1. **Read the goal and target.** List the folder, then read owner-requirements.md if present. If the file or its Task is missing or empty, reply only: Run /10x-req with the client's prompt first. Write nothing and take no snapshot. Read the selected slice and eval bar from Current target (default: Slice 1). Build only that slice this call. Reuse the latest build entry, existing code and tests, and the latest non-reset snapshot as applicable. Compare requirements with the snapshot and inspect only relevant changes. Use later owner Notes over earlier Notes and provisional defaults. Restore unexplained hand edits in agent-rules.md from the owner requirements and supported defaults; record the change.
+2. **Budget and orient.** Read $ARGUMENTS. A whole number from 1 to 30 caps this call, including exploration and checks; default to about 8 minutes on a first run and 5 on a return. If the number is invalid, say: That is not a usable time, so I am using the default. Accept legacy `go` as a no-op: a safe build is already the default, and `go` never overrides a blocker. Print the cap in the first status line. Honor any earlier interview hard stop given by the owner. Reserve the owner's walkthrough buffer (default five minutes) before an explicit interview hard stop, not before the end of every call. In that window, start no new edits or long commands; use the last verified result. Keep enough of the call cap for a short verification pass.
+3. **On the first run, print a code tour before editing.** Inspect just the source, policy and representative records needed to trace one task-relevant path. In chat, under **What exists today**, write up to five complete, plain sentences: what works, the entry point, how the relevant input becomes output, two or three useful file/function pointers when available, and a limitation or unverified piece that matters. Say so if there is no relevant implementation. Save the same tour in the trail. Do not inventory the repo, profile every source, or list every bad record. On later calls, only explore what changed; do not repeat the tour.
+4. **Narrow before asking.** A blocker is absolute only if no safe, useful version of the selected slice is possible without the answer, required input, or permission. Try a narrower read-only output first, state the exclusion, and route ambiguous data to review. Do not infer units, identifiers, permissions, or policy that could turn ambiguity into a confident decision. If still blocked, put one specific question or request and what it unblocks in Needs you now, write the entry and stop before editing product code. Otherwise proceed without waiting. Record provisional assumptions in agent-rules.md with the tag guess, their impact, and a source or default. In the latest trail entry, put up to three consequential assumptions under **Assumptions to confirm**, one complete, client-ready sentence per assumption. Do not repeat them under Ask the client or Needs you now. When /10x-req supplies an answer, replace the provisional rule, note what changed, remove the resolved item from the latest assumptions section, and rerun affected and prior-slice regression checks.
+5. **Plan three slices, build one.** Before editing, show a compact three-line board and say which slice you are building and what you are leaving out; do not wait for approval. In agent-summary.md keep exactly three cards: Slice 1 is low effort/risk, read-only and useful on its own; Slice 2 adds medium effort/risk and value; Slice 3 offers the most value, with the most effort/risk and explicit prerequisites. Do not force a model, agent, or automated gate where it adds no value. Build only Current target, never advance it for the owner, and preserve the last verified slice. A later slice needs satisfied prerequisites and enough time to build and verify it. Never perform live irreversible actions to demonstrate it.
+6. **Set the pass bar before editing, then verify.** Name one useful result, the eligibility/exclusion rules, the check, and the expected result. For data tasks, run across all eligible records and account for exclusions; for other tasks, use checks appropriate to the output. Check at least one normal path by hand and one realistic failure or exclusion; use a synthetic edge case when helpful. Keep business settings in the agent-rules.md machine table; do not hardcode provisional defaults. Run focused checks and relevant existing regressions. If the normal runner is unavailable, run a safe smoke check and state what it did not cover. Report the exact reproduction command, actual result, and limits. Do not mark a slice built without verification or erase the last verified checkpoint.
+7. **Leave the trail.** Prepend one entry under Trail, including on a blocker or time-cap stop (except the missing-goal case). Put failed checks and unsafe outcomes first under Needs you now. Keep Assumptions to confirm directly below it on build entries. Update the board with actual status and leave a short Demo pitch for the latest verified build. Snapshot owner-requirements.md, agent-summary.md, and agent-rules.md if present, in a new dated folder. Never modify the original client records, send, release, or post anything, or read secrets as part of the build.
 ```
 
 #### /10x-reset
@@ -116,15 +83,14 @@ Working files sit in the project folder. The first word of a file name says who 
 - `.snapshots/` holds copies of these files after each run, for diffing, and the dated `reset-` folders that /10x-reset makes. It is the only hidden item.
 - Code reads its values from the machine table at the bottom of `agent-rules.md`. I never open it.
 
-The slash commands are in `.claude/commands/`: /10x-req, /10x-build, and /10x-reset. /10x-build explores, asks the blocker questions, then builds one slice per call. /10x-reset moves the results aside so I can start over.
+The slash commands are in `.claude/commands/`: /10x-req, /10x-build, and /10x-reset. /10x-build gives a short first-run code tour and builds one slice per call, stopping only for an absolute blocker. /10x-reset moves the results aside so I can start over.
 
 The runbook is:
 1. `/10x-req <client's prompt>` (saves the goal).
-2. `/10x-build` (explores and asks the blocker questions).
-3. Ask the client, then `/10x-req <client's answers>`.
-4. `/10x-build`. Say the decision sentence when it prints.
-5. For a change or the next slice, `/10x-req <change>`, then `/10x-build`. If stuck at minute 15, `/10x-build go`. If the results go wrong, `/10x-reset`.
-6. At minute 38, read the Demo pitch from the latest /10x-build entry that built. Stop coding at 40.
+2. `/10x-build` (read the code tour and the three-slice plan while Slice 1 builds).
+3. Confirm the important assumptions while it runs. Record answers with `/10x-req <client's answers>`, then rerun `/10x-build` when needed. If the build stops, answer the one blocker it identifies.
+4. For the next slice, use `/10x-req build slice 2` (or slice 3), then `/10x-build`. Advance only when the last result is verified and you can build and verify the next one in time.
+5. Before the interview hard stop, keep the walkthrough buffer clear of new edits and long commands. Use the latest verified Demo pitch. If you need to start over, use `/10x-reset`.
 
 ## Current target
 
@@ -142,8 +108,10 @@ Every command except /10x-reset writes one entry, headed exactly like this, with
 Under the heading, open with one plain sentence saying what you did this call and why. Then write these parts, in this order, every time. Each item is one full plain sentence. Most important first. No jargon, no arrows. Explain any technical word the first time in a few plain words.
 Say this: one full, plain sentence I can say aloud. In a /10x-build entry that builds, it is the decision sentence.
 Needs you now: any bad row that would be released, any failed eval, and any stop-and-ask item, one line each. If there is nothing, write Nothing.
+Assumptions to confirm (build entries only): put a bold standalone heading here, followed by up to three bullets, most important first. Write each as one complete sentence I can say to the client unchanged, stating the provisional choice and its effect in plain language (for example, “For this first report, can we count only returns tied to a single order line and list the uncertain matches separately?”). If none affect the slice, write None. Keep full details in agent-rules.md, and keep resolved items out of the latest entry.
+
 Result: up to 3 lines with real numbers.
-Ask the client: up to 3 questions, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Exception: a /10x-build entry that stops at blockers lists every open blocker question, not only the top 3.
+Ask the client: up to 3 questions, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Do not duplicate an assumption or a blocker already listed above.
 Changes: only if a rule, the bar, or a hand edit changed. One plain sentence each, with the reason (the owner-requirements.md line, or default).
 Pull only the lines I need from agent-rules.md. Do not copy it in full.
 
@@ -153,11 +121,11 @@ Favor complete ideas in full, easy-to-read sentences over short ones. No clipped
 
 ### Chat reply
 
-After every command, your chat reply is only the Say this sentence and the Needs you now items, 2 to 3 lines in total. The full summary entry, What exists today, and the Demo pitch stay only in agent-summary.md. Do not paste them into the chat.
+Before editing on the first /10x-build, print the short What exists today code tour in chat. Print the three-line plan and decision sentence before a build. The final reply after each command contains only Say this and Needs you now, 2 to 3 lines total (except the missing-goal stop). Keep the full summary, assumptions section, and Demo pitch in agent-summary.md.
 
 ### Decision sentence
 
-The decision sentence is: Because [client number], I'm building slice 1, leaving out [x]. The number must come from the client, or from a fact I recorded in owner-requirements.md. If there is none, write: no number yet. /10x-build uses it as Say this when it builds, and prints it about 30 seconds in, before writing code. A /10x-build entry that stops at blockers has no decision sentence.
+The decision sentence is: I'm building [selected slice] to [useful result], leaving out [boundary]. Lead with a client-provided number only if one is available and useful. /10x-build uses this as Say this when it builds and prints it before writing code.
 
 ### Demo pitch
 
@@ -169,7 +137,7 @@ The Slice board is the top of agent-summary.md. /10x-build writes it before writ
 
 ### Board opener
 
-The board starts with a three-line opener that shows how the slices build on each other: "Slice 1 finds..., Slice 2 makes it more accurate by..., Slice 3 stops...". Then come exactly three cards, in slice order.
+The board starts with three lines showing the progression from a low-effort, low-risk result to a medium-effort improvement to the highest-effort, highest-value outcome. Then come exactly three cards, in slice order. Each slice is useful and demoable once verified; a later slice does not have to automate an action.
 
 ### Card shape
 
@@ -182,7 +150,7 @@ Built or building card, headed: Slice N. <name> (built)
 - Value: the Value line (see below).
 - How it was tested: Bar set before the run: one sentence. Result: tests passed, how many were written blind (without reading the code), and named bad rows caught out of named bad rows, with how many were wrongly recommended for release. Example row: the ID, the facts that made it bad, the decision, and the reason. Run it: the exact command.
 
-Waiting card (slices 2 and 3): In one sentence, Fixes, What the code would do, How it decides, Value (the Value line, with a blank for any number I do not have), Ask the client first (up to 3 questions), Risk (one line).
+Waiting card: In one sentence, Fixes, What the code would do, How it decides, Value (the Value line, with a blank for any number I do not have), Ask the client first (up to 3 questions), Risk (one line).
 
 ### Fixes
 
@@ -218,7 +186,7 @@ Only owner-requirements.md changes your inputs. agent-rules.md is yours: write i
 
 agent-rules.md has four sections, in this order. Rules and limits (the business rules and the 3 to 5 key design choices, plus the rules the code enforces, each with one line saying where). Switches (on/off items in plain words, for example: agent can send money: off). Test set (the pass bar, the named bad row IDs each with one plain line on why it is bad and the decision it should get, the test counts, and the last results). Machine table (two columns: key, value; keep it in sync with the items above it). I never open the machine table.
 
-Always define exactly three slices, no more and no fewer. /10x-build proposes them once no blocker question is open, or on go. See /10x-build for the find, sharpen and stop roles. The agent builds slice 1 automatically, within the build time cap (5 minutes unless I set a number on /10x-build), fanning out subagents as needed. Do not build slice 2 or slice 3 until I say so. For slices 2 and 3, list the client questions to ask before building each, plus a one-line note on the value and the risk.
+Always plan exactly three slices. Build the selected slice only, defaulting to the smallest safe, useful version of Slice 1. Do not build Slice 2 or Slice 3 until I select it and its prerequisites are satisfied. For later slices, record the value, risk, and what must be confirmed before building.
 
 ## Records and secrets
 
