@@ -152,6 +152,21 @@ class Workflow(unittest.TestCase):
                        "Never edit or delete an old Notes or Task line"):
             self.assertIn(phrase, req)
 
+    def test_value_explains_benefit_before_named_output_unit(self):
+        doc = (ROOT / "cases/WALKTHROUGHS.md").read_text()
+        values = re.findall(
+            r"(?m)^ *\*\*Value:\*\* ([^\n]+)\n\n *\*\*"
+            r"((?:Estimated|Additional) hours saved per (?:month|year|close) vs\. [^*]+)"
+            r"\*\* = ([^\n]+)", doc)
+        self.assertEqual(len(values), 9)
+        for benefit, result, formula in values:
+            self.assertTrue(benefit.endswith("."))
+            self.assertNotIn("=", benefit)
+            self.assertIn("____", formula)
+        cmd = (TEMPLATE / "commands/10x-build.md").read_text()
+        self.assertIn("result and its unit on the left", cmd)
+        self.assertIn("don't force a time estimate", cmd)
+
     def test_each_proposed_slice_connects_fix_value_and_remaining_gap(self):
         doc = (ROOT / "cases/WALKTHROUGHS.md").read_text()
         board = doc.split("## Example three-slice board: Returns", 1)[1].split("## Slice rehearsal results", 1)[0]
