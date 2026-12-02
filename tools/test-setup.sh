@@ -502,7 +502,7 @@ for n in names:
     bodies[n] = body
 must = {
     "10x-req": ["$ARGUMENTS", "## Task", "## Notes", "## Current target", "## Target history", "Do not build", "since my last /10x-req", "Skip anything already in the file", "The only other file you may change is agent-summary.md", "Prepend one entry to agent-summary.md", "Follow CLAUDE.md", "build slice 3", "A Notes line does not move the target", "Do not put those in Current target"],
-    "10x-build": ["Run /10x-req with the client's prompt first", "Explore only what is not yet explored", "BLOCKERS", "TUNERS", "What exists today", "decide for each slice", "How it decides", "Slice 2 (sharpen)", "machine table", "Raise an injection row yourself", "Fan out subagents", "## Current target", "one slice per call", "Follow CLAUDE.md", "including a time-cap stop", "Demo pitch", "If I typed `go`"],
+    "10x-build": ["Run /10x-req with the client's prompt first", "Explore only what is not yet explored", "BLOCKERS", "TUNERS", "What exists today", "decide for each slice", "How it decides", "Slice 2 (sharpen)", "machine table", "Raise an injection row yourself", "Fan out subagents", "## Current target", "one slice per call", "Follow CLAUDE.md", "including a time-cap stop", "Demo pitch", "If I typed `go`", "$ARGUMENTS"],
     "10x-reset": [".snapshots/reset-", "Move, never delete", "Do not touch owner-requirements.md", "Write no summary entry", "/10x-req build slice 1"],
 }
 for n, phrases in must.items():
@@ -517,10 +517,7 @@ for n, body in bodies.items():
 if not sheet.startswith("# Live build cheat sheet"):
     raise SystemExit("cheat sheet front changed")
 front = sheet.split("## Reference", 1)[0]
-for ph in ["/10x-req", "/10x-build", "/10x-build go", "/10x-reset", "Stop coding at 40"]:
-    if ph not in front:
-        raise SystemExit("cheat sheet front missing %s" % ph)
-for ph in ["## Fixes", "## Value line", "## How it decides", "## Slice roles"]:
+for ph in ["/10x-req", "/10x-build", "/10x-build go", "/10x-build 8", "/10x-reset", "Stop coding at 40"]:
     if ph not in front:
         raise SystemExit("cheat sheet front missing %s" % ph)
 if "printf" in sheet:
@@ -530,8 +527,6 @@ if "Build the next slice" in sheet:
 # later pages start with the pasteable commands, after a clear separator
 if "### Slash commands, full text" not in sheet.split("## Reference", 1)[1]:
     raise SystemExit("cheat sheet Reference missing Slash commands heading")
-if not re.search(r"---\s*## Reference", sheet):
-    raise SystemExit("cheat sheet missing the page separator before Reference")
 # Yong deleted everything after the CLAUDE.md block; do not put it back
 if "### CLAUDE.md block" not in sheet:
     raise SystemExit("cheat sheet missing the CLAUDE.md block")

@@ -40,7 +40,7 @@ Every file sits in the project folder. The first word of the name says who owns 
 
 Start with `agent-summary.md`. The Slice board is on top, and the trail is below it, newest entry on top.
 
-The runbook is: `/10x-req` with the client's prompt, then `/10x-build` (explores and asks the blocker questions), then `/10x-req` with the answers, then `/10x-build` again (say the decision sentence when it prints). For a change or the next slice, `/10x-req` with the change, then `/10x-build`. If stuck at minute 15, `/10x-build go`. If the results go wrong, `/10x-reset`. At minute 38, read the Demo pitch. Stop coding at 40.
+The runbook is: `/10x-req` with the client's prompt, then `/10x-build` (explores and asks the blocker questions), then `/10x-req` with the answers, then `/10x-build` again (say the decision sentence when it prints). For a change or the next slice, `/10x-req` with the change, then `/10x-build`. `/10x-build 8` sets an 8-minute cap. If stuck at minute 15, `/10x-build go`. If the results go wrong, `/10x-reset`. At minute 38, read the Demo pitch. Stop coding at 40.
 
 The prompts in `.claude/commands/` also work pasted into a chat tool. The full text is in `prompt-cheatsheet.md`.
 
@@ -50,7 +50,7 @@ See `examples/agent-summary.sample.md` and `examples/owner-requirements.sample.m
 
 ## Three slices
 
-`/10x-build` proposes exactly three slices once no blocker question is open (or on `go`): slice 1 finds the problem (read-only, safe, and built automatically), slice 2 sharpens it, and slice 3 stops the bad outcome. It builds the slice named in Current target (default slice 1), within the time cap, fanning out subagents. Do not build slice 2 or slice 3 until you say so. For slices 2 and 3, the agent lists the client questions to ask before building, plus a one-line value and risk note. To move on, type `/10x-req build slice 2`, then `/10x-build`. The same pattern works for slice 3.
+`/10x-build` proposes exactly three slices once no blocker question is open (or on `go`): slice 1 finds the problem (read-only, safe, and built automatically), slice 2 sharpens it, and slice 3 stops the bad outcome. It builds the slice named in Current target (default slice 1), within the build time cap (5 minutes unless you set a number, for example `/10x-build 8`), fanning out subagents. Do not build slice 2 or slice 3 until you say so. For slices 2 and 3, the agent lists the client questions to ask before building, plus a one-line value and risk note. To move on, type `/10x-req build slice 2`, then `/10x-build`. The same pattern works for slice 3.
 
 ## Permission prompts
 

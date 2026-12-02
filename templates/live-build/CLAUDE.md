@@ -104,7 +104,7 @@ An example ID is a real data row, described correctly (a queued repeat of alread
 - Any input column no rule covers goes to a person, never to release.
 - Before running evals, state the bar and the bad row IDs you expect to catch, and write them into agent-rules.md.
 - If anything would release a bad row, or an eval fails, say that first.
-- If you hit the time cap, stop, and still prepend a summary entry that says what ran and what did not.
+- If you hit the time cap, stop at a working state, report what is left, name it under the next step, and still prepend a summary entry that says what ran and what did not.
 
 ## Agent files
 
@@ -114,7 +114,7 @@ Only owner-requirements.md changes your inputs. agent-rules.md is yours: write i
 
 agent-rules.md has four sections, in this order. Rules and limits (the business rules and the 3 to 5 key design choices, plus the rules the code enforces, each with one line saying where). Switches (on/off items in plain words, for example: agent can send money: off). Test set (the pass bar, the named bad row IDs each with one plain line on why it is bad and the decision it should get, the test counts, and the last results). Machine table (two columns: key, value; keep it in sync with the items above it). I never open the machine table.
 
-Always define exactly three slices, no more and no fewer. /10x-build proposes them once no blocker question is open, or on go. See /10x-build for the find, sharpen and stop roles. The agent builds slice 1 automatically, within the time cap, fanning out subagents as needed. Do not build slice 2 or slice 3 until I say so. For slices 2 and 3, list the client questions to ask before building each, plus a one-line note on the value and the risk.
+Always define exactly three slices, no more and no fewer. /10x-build proposes them once no blocker question is open, or on go. See /10x-build for the find, sharpen and stop roles. The agent builds slice 1 automatically, within the build time cap (5 minutes unless I set a number on /10x-build), fanning out subagents as needed. Do not build slice 2 or slice 3 until I say so. For slices 2 and 3, list the client questions to ask before building each, plus a one-line note on the value and the risk.
 
 ## Records and secrets
 

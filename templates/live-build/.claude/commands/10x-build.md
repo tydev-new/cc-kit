@@ -1,15 +1,17 @@
 ---
-description: The one build command. Explores the client's setup, asks the blocker questions, then builds one slice per call. Each call leaves results for the next. Type "go" to build even with a blocker open.
-argument-hint: [go]
+description: The one build command. Explores the client's setup, asks the blocker questions, then builds one slice per call. Each call leaves results for the next. Type "go" to build even with a blocker open. An optional number of minutes sets the time cap for this call.
+argument-hint: [go] [minutes]
 disable-model-invocation: true
 ---
 Follow CLAUDE.md for the trail, the board, and the cards. This is the only command that explores and builds. Each call leaves results for the next call, so do only the work that has not been done yet.
+
+Read $ARGUMENTS. It may contain `go`, a whole number of minutes, both in either order, or be empty. `go` still works alone. The number, if any, is the time cap for what this call is doing. If I did not give a number, use about 3 minutes when this call explores and then stops at blockers, and about 5 minutes when this call builds. If this call both explores a little and then builds, the number caps the build, and exploring keeps its default of about 3 minutes. If I gave a number that is not a whole number from 1 to 30, say this sentence and use the default: That is not a usable time, so I am using the default. Print the time cap in the first status line.
 
 1. Goal. List the folder and read owner-requirements.md first. The goal is the text under ## Task. If owner-requirements.md is missing or the Task section is empty, reply only with this sentence and then stop: Run /10x-req with the client's prompt first.
 
 2. Last results. Read agent-summary.md (the latest entries and the Slice board), agent-rules.md (the rules, and the Test set with its bar and named bad rows), and the code and tests built earlier. Compare owner-requirements.md with the newest copy in .snapshots/ (ignore the reset- folders) to see what changed. If agent-summary.md has no /10x-build entry, this is the first call, so there is nothing earlier to reuse or compare. A call that stopped at blockers leaves no agent-rules.md yet, so rely on its entry. If agent-rules.md was edited by hand and owner-requirements.md does not explain the change, overwrite it from owner-requirements.md and say so in Changes.
 
-3. Explore only what is not yet explored. On the first call that is everything. Reuse earlier findings instead of profiling again, and look again only at what changed. Exploration time cap: about 3 minutes. If a part is not back by then, use what you have, write "not finished" next to what is missing, and still finish the entry.
+3. Explore only what is not yet explored. On the first call that is everything. Reuse earlier findings instead of profiling again, and look again only at what changed. Exploration time cap: about 3 minutes, or the number I set if this call explores and then stops at blockers. If a part is not back by then, use what you have, write "not finished" next to what is missing, and still finish the entry.
    - Data: read every data and policy file, with the goal in mind. Profile the inputs and join them where they link. Flag records that break the rules or look wrong, and name every flagged record by id. List the gaps where the rules are silent, and call out any input column the rules never mention (those go to a person, never to release or send). Sort every gap into BLOCKERS or TUNERS.
    - Questions: list the client questions whose answers would most change the design, the risk, or the value, including volume, time per item, and the cost of a bad outcome. Ask only. Do not guess answers, even when the data tempts you.
    - Value: write the value formula with blanks for volume, time or cost per item, error cost, and anything that can't be undone. Do not treat the sample row count as monthly volume.
@@ -30,7 +32,7 @@ Fan out subagents and do these 3 parts in parallel (note the path each one takes
 (b) blind test cases and a light eval, written only from the policy and owner-requirements.md, without reading the implementation;
 (c) agent-rules.md, updates to the built card's tested lines, plus a short report.
 Run the evals and write the bar, the named bad row ids, and the results into the Test set in agent-rules.md. Fill the built card's How it was tested lines from it, and pick one named bad row as the example row. At these checkpoints print a short status (the Say this line and the Result) and keep going: (1) the data join works, (2) the first decision path runs, (3) the eval is green. Checkpoints are status prints, not pauses.
-Hard time bound: about 5 minutes of build. Hard scope cap: one decision type, a light eval, no UI, and no extras.
+Build time cap: about 5 minutes, or the number I set if this call builds. Size the slice to fit that time. A shorter budget means fewer parts and fewer tests, but never skip the test bar and never skip rerunning all tests. If the work would run over, stop at a working state, report what is left, and name it under the next step. Hard scope cap: one decision type, a light eval, no UI, and no extras.
 
 The entry:
 Prepend one entry to agent-summary.md when the run is finished, including a time-cap stop. Put bad rows and failed evals first in Needs you now. A build entry's Say this is the decision sentence. On a later build, say after the opening sentence what changed since the last Demo pitch. Put every change in the Changes line, one plain sentence each with the time, what changed, and why (the owner-requirements.md line, or default), including conflicts you resolved, like: cap 200 replaced by cap 250, later line. End a build entry with the Demo pitch, as specified in CLAUDE.md.

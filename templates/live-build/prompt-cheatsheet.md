@@ -15,41 +15,18 @@ wget -qO- https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | t
 ```
 
 1. `/10x-req <client's prompt>` (saves the goal).
+
 2. `/10x-build` (explores and asks the blocker questions).
+
 3. Ask the client the questions, then `/10x-req <client's answers>`.
+
 4. `/10x-build`. Say the decision sentence when it prints.
-5. For a change or the next slice: `/10x-req <change>`, then `/10x-build`. If stuck at minute 15: `/10x-build go`. If the results go wrong: `/10x-reset`.
+
+5. For a change or the next slice: `/10x-req <change>`, then `/10x-build`. `/10x-build 8` sets an 8-minute cap. If stuck at minute 15: `/10x-build go`. If the results go wrong: `/10x-reset`.
+
 6. At minute 38, read the Demo pitch from the latest entry. Stop coding at 40.
 
-You only change `owner-requirements.md`, with `/10x-req` or by typing a Notes line. Change the slice or the eval bar only with `/10x-req`. The `agent-*.md` files are read-only for you. Start with `agent-summary.md`. The Slice board is on top, and the trail is below it, newest entry on top.
-
-## Fixes
-
-Template: "Fixes: [the client's problem]. For example, [ID] [what happened], so we [what the slice did]." Calder example: "Fixes: wires going out twice, or for the wrong amount. For example, W2401512 is a queued $198,500 payoff that repeats already-sent W2401511, so we held it." Put background under What it does NOT do, or in the trail, not on this line.
-
-## Value line
-
-One number, one example and one blank. The math stays off the card. The number must come from the client. Never invent one. The ID is a real row from the data.
-
-Template: "Each [bad thing] we stop saves about [client's number]. For example, [ID] is [what's wrong], so we [held it]. I need [missing number] to total it."
-
-Calder example: "Each bad wire we stop saves about $3,200. For example, W2401781 is $2,500 over its demand, so we held it. I need how many bad wires go out a month to total it."
-
-A second line in the same shape is fine when the client has given a second number, for example review time: "Officers spend about $38,400 a month on review today. For example, the 66 clean lines come to them pre-checked. I need the share of review time this removes."
-
-## How it decides
-
-Name the pattern on every card. Examples: rules in code; a model call that extracts and code that decides; a model call that classifies with a confidence score, and low confidence goes to a person; an agent that looks things up with read-only tools. Anything risky or that can't be undone is decided by code, never the model. If the slice uses a model, the evals also cover the model's answers, with named rows where a wrong read would matter. Tests must not depend on a live model call. Save the model's answers to a cache file so reruns match.
-
-When the solution needs a model call, use a Claude model through claude -p with my existing Claude Code login, and never ask for or use an API key. When it needs an agent, use the Claude Agent SDK, which runs on the same login.
-
-Calder: Slice 1 and Slice 3 use rules in code. Slice 2 [illustrative] uses a model call that reads free-text notes and line descriptions, then code that decides.
-
-## Slice roles
-
-Set by `/10x-build` once no blocker question is open (or on `go`). Slice 1 finds the problem (read-only, safe). Slice 2 sharpens it (fewer false alarms and fewer misses) and is a natural fit for a model call, for example catching what rules miss in free text. Slice 3 stops the bad outcome. The board starts with three lines that show how they build on each other.
-
----
+You only change `owner-requirements.md`, with `/10x-req` or by typing a Notes line. The `agent-*.md` files are read-only for you. Start with `agent-summary.md`. The Slice board is on top, and the trail is below it, newest entry on top.
 
 ## Reference
 
@@ -81,11 +58,13 @@ owner-requirements.md has four sections, in this order: ## Current target, ## Ta
 ```
 Follow CLAUDE.md for the trail, the board, and the cards. This is the only command that explores and builds. Each call leaves results for the next call, so do only the work that has not been done yet.
 
+Read $ARGUMENTS. It may contain `go`, a whole number of minutes, both in either order, or be empty. `go` still works alone. The number, if any, is the time cap for what this call is doing. If I did not give a number, use about 3 minutes when this call explores and then stops at blockers, and about 5 minutes when this call builds. If this call both explores a little and then builds, the number caps the build, and exploring keeps its default of about 3 minutes. If I gave a number that is not a whole number from 1 to 30, say this sentence and use the default: That is not a usable time, so I am using the default. Print the time cap in the first status line.
+
 1. Goal. List the folder and read owner-requirements.md first. The goal is the text under ## Task. If owner-requirements.md is missing or the Task section is empty, reply only with this sentence and then stop: Run /10x-req with the client's prompt first.
 
 2. Last results. Read agent-summary.md (the latest entries and the Slice board), agent-rules.md (the rules, and the Test set with its bar and named bad rows), and the code and tests built earlier. Compare owner-requirements.md with the newest copy in .snapshots/ (ignore the reset- folders) to see what changed. If agent-summary.md has no /10x-build entry, this is the first call, so there is nothing earlier to reuse or compare. A call that stopped at blockers leaves no agent-rules.md yet, so rely on its entry. If agent-rules.md was edited by hand and owner-requirements.md does not explain the change, overwrite it from owner-requirements.md and say so in Changes.
 
-3. Explore only what is not yet explored. On the first call that is everything. Reuse earlier findings instead of profiling again, and look again only at what changed. Exploration time cap: about 3 minutes. If a part is not back by then, use what you have, write "not finished" next to what is missing, and still finish the entry.
+3. Explore only what is not yet explored. On the first call that is everything. Reuse earlier findings instead of profiling again, and look again only at what changed. Exploration time cap: about 3 minutes, or the number I set if this call explores and then stops at blockers. If a part is not back by then, use what you have, write "not finished" next to what is missing, and still finish the entry.
    - Data: read every data and policy file, with the goal in mind. Profile the inputs and join them where they link. Flag records that break the rules or look wrong, and name every flagged record by id. List the gaps where the rules are silent, and call out any input column the rules never mention (those go to a person, never to release or send). Sort every gap into BLOCKERS or TUNERS.
    - Questions: list the client questions whose answers would most change the design, the risk, or the value, including volume, time per item, and the cost of a bad outcome. Ask only. Do not guess answers, even when the data tempts you.
    - Value: write the value formula with blanks for volume, time or cost per item, error cost, and anything that can't be undone. Do not treat the sample row count as monthly volume.
@@ -106,7 +85,7 @@ Fan out subagents and do these 3 parts in parallel (note the path each one takes
 (b) blind test cases and a light eval, written only from the policy and owner-requirements.md, without reading the implementation;
 (c) agent-rules.md, updates to the built card's tested lines, plus a short report.
 Run the evals and write the bar, the named bad row ids, and the results into the Test set in agent-rules.md. Fill the built card's How it was tested lines from it, and pick one named bad row as the example row. At these checkpoints print a short status (the Say this line and the Result) and keep going: (1) the data join works, (2) the first decision path runs, (3) the eval is green. Checkpoints are status prints, not pauses.
-Hard time bound: about 5 minutes of build. Hard scope cap: one decision type, a light eval, no UI, and no extras.
+Build time cap: about 5 minutes, or the number I set if this call builds. Size the slice to fit that time. A shorter budget means fewer parts and fewer tests, but never skip the test bar and never skip rerunning all tests. If the work would run over, stop at a working state, report what is left, and name it under the next step. Hard scope cap: one decision type, a light eval, no UI, and no extras.
 
 The entry:
 Prepend one entry to agent-summary.md when the run is finished, including a time-cap stop. Put bad rows and failed evals first in Needs you now. A build entry's Say this is the decision sentence. On a later build, say after the opening sentence what changed since the last Demo pitch. Put every change in the Changes line, one plain sentence each with the time, what changed, and why (the owner-requirements.md line, or default), including conflicts you resolved, like: cap 200 replaced by cap 250, later line. End a build entry with the Demo pitch, as specified in CLAUDE.md.
@@ -119,17 +98,6 @@ After each run, including one that stops at blockers, copy owner-requirements.md
 Move agent-summary.md, agent-rules.md, and the code and tests generated by earlier /10x-build calls into a new folder named .snapshots/reset-YYYYMMDD-HHMM, and list what moved in MOVED.txt there. Move, never delete. Skip anything that is not there. Do not touch owner-requirements.md, the client's data, or any other file. Write no summary entry, because agent-summary.md is gone. The next /10x-build then finds no results and starts from the beginning.
 Reply in two lines. Say this: where the results moved to, and that nothing was deleted. Needs you now: to undo, move the files from that folder back to the project folder; to start over, run /10x-build (and /10x-req build slice 1 first if Current target still names a later slice).
 ```
-
-### The files
-
-Everything sits in one folder. The first word of the name says who owns it.
-
-- `owner-requirements.md`: yours, and the only file you change. `## Current target` is on top (which slice to build and the eval bar). Change the slice or the bar only with `/10x-req`. That replaces Current target and moves the old target into `## Target history` (newest first, with the time). A Notes line does not move the target. `## Task` holds the interview prompt. `## Notes` holds everything else, one short line per fact, newest last. A later Notes line wins, and a line here wins over a written policy file. `/10x-build` reads Current target, not the latest Notes line, to choose the slice and the eval bar.
-- `agent-summary.md`: the one file you read. The Slice board is on top (exactly three cards, rewritten in place). The trail is below it, newest entry on top. Each entry is headed **HH:MM /10x-<cmd>**, then Say this, Needs you now, Result, and Ask the client. Each entry opens with one plain sentence saying what it did and why. A `/10x-build` entry that stops at blockers has a What exists today block in full sentences and lists every open blocker question. A `/10x-build` entry that builds prints the Slice board and the decision sentence before code, and ends with a Demo pitch of three full sentences I can say as written. Every command except `/10x-reset` prepends one entry. The chat reply is only Say this and Needs you now.
-- `agent-rules.md`: written by the agent for its own use. You only read it if you choose to. It holds the business rules and limits, the on/off switches, the test set (the bar, the named bad rows, the last results), and the machine table the code reads. You never open the machine table.
-- `.snapshots/`: copies of those three files after each run, for diffing, plus the dated `reset-` folders that `/10x-reset` makes. The only hidden item.
-
-If `agent-rules.md` is edited by hand, the next `/10x-build` overwrites it from `owner-requirements.md` and says so in Changes. To change anything, change `owner-requirements.md`.
 
 ### CLAUDE.md block
 
@@ -242,7 +210,7 @@ An example ID is a real data row, described correctly (a queued repeat of alread
 - Any input column no rule covers goes to a person, never to release.
 - Before running evals, state the bar and the bad row IDs you expect to catch, and write them into agent-rules.md.
 - If anything would release a bad row, or an eval fails, say that first.
-- If you hit the time cap, stop, and still prepend a summary entry that says what ran and what did not.
+- If you hit the time cap, stop at a working state, report what is left, name it under the next step, and still prepend a summary entry that says what ran and what did not.
 
 ## Agent files
 
@@ -252,7 +220,7 @@ Only owner-requirements.md changes your inputs. agent-rules.md is yours: write i
 
 agent-rules.md has four sections, in this order. Rules and limits (the business rules and the 3 to 5 key design choices, plus the rules the code enforces, each with one line saying where). Switches (on/off items in plain words, for example: agent can send money: off). Test set (the pass bar, the named bad row IDs each with one plain line on why it is bad and the decision it should get, the test counts, and the last results). Machine table (two columns: key, value; keep it in sync with the items above it). I never open the machine table.
 
-Always define exactly three slices, no more and no fewer. /10x-build proposes them once no blocker question is open, or on go. See /10x-build for the find, sharpen and stop roles. The agent builds slice 1 automatically, within the time cap, fanning out subagents as needed. Do not build slice 2 or slice 3 until I say so. For slices 2 and 3, list the client questions to ask before building each, plus a one-line note on the value and the risk.
+Always define exactly three slices, no more and no fewer. /10x-build proposes them once no blocker question is open, or on go. See /10x-build for the find, sharpen and stop roles. The agent builds slice 1 automatically, within the build time cap (5 minutes unless I set a number on /10x-build), fanning out subagents as needed. Do not build slice 2 or slice 3 until I say so. For slices 2 and 3, list the client questions to ask before building each, plus a one-line note on the value and the risk.
 
 ## Records and secrets
 
