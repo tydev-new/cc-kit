@@ -115,6 +115,21 @@ class Workflow(unittest.TestCase):
                     if ":" in label:
                         self.assertRegex(file.read_text(), r"\b" + label.split(".")[-1].split(":")[-1] + r"\b")
 
+    def test_each_proposed_slice_connects_fix_value_and_remaining_gap(self):
+        doc = (ROOT / "cases/WALKTHROUGHS.md").read_text()
+        board = doc.split("## Example three-slice board: Returns", 1)[1]
+        cards = re.split(r"(?m)^### Slice \d\. [^\n]+\n", board)[1:]
+        self.assertEqual(len(cards), 3)
+        for card in cards:
+            labels = re.findall(r"(?m)^\*\*([^*]+):\*\*", card)
+            self.assertEqual(labels, ["Fixes", "How it decides", "Value", "Verify", "Doesn't fix"])
+            self.assertIn("____", card)
+        self.assertIn("Slice 2 groups", cards[0])
+        self.assertIn("Slice 3 can investigate", cards[1])
+        self.assertIn("An Ops owner decides", cards[2])
+        self.assertIn("code-directed sequence", cards[1])
+        self.assertIn("bounded agent chooses", cards[2])
+
 
 class ReadOnlySliceRehearsals(unittest.TestCase):
     def test_prior_auth_missing_clock_routes_to_review(self):

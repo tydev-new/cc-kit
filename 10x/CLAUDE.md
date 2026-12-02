@@ -70,20 +70,13 @@ The board starts with three lines showing the progression from a low-effort, low
 
 ### Card shape
 
-Built or building card, headed: Slice N. <name> (built)
-- In one sentence: what it does for the client.
-- Fixes: the Fixes line (see below).
-- What the code does: up to 3 short bullets.
-- What it does NOT do: up to 3 short bullets. Always say whether it can send or release money.
-- How it decides: name the pattern (see below).
-- Value: the Value line (see below).
-- How it was tested: Bar set before the run: one sentence. Result: tests passed, how many were written blind (without reading the code), and named bad rows caught out of named bad rows, with how many were wrongly recommended for release. Example row: the ID, the facts that made it bad, the decision, and the reason. Run it: the exact command.
+Use the same order for all three cards, whether waiting, building, or verified. Head each card with Slice N. <name> (<status>).
 
-Waiting card: In one sentence, Fixes, What the code would do, How it decides, Value (the Value line, with a blank for any number I do not have), Ask the client first (up to 3 questions), Risk (one line).
-
-### Fixes
-
-Template: "Fixes: [the client's problem]. For example, [ID] [what happened], so we [what the slice did]." The ID is a real row from the data, described correctly (see Example IDs below). Put background (for example, that the team ignores the old tool) under What it does NOT do, or in the trail, not on this line.
+1. **Fixes:** Open with the client problem this slice fixes and the useful outcome. Use one checked source example if it helps. For a waiting slice, describe what it would fix, not what it has already done.
+2. **How it decides:** Name the design pattern and who controls the next step. For a model workflow, name the call stages and fallback. For an agent, name the tool boundary and what makes it stop.
+3. **Value:** Say the expected benefit in plain language, then show one short calculation with units. See Value line below.
+4. **Verify:** For a proposal, name the pass bar and the check. For a built card, give the exact reproduction command, result, one checked example, and any unverified limits. Note a material prerequisite or risk here.
+5. **Doesn't fix:** Close with the remaining gap and why the next slice is worth doing, if time and evidence allow. Slice 3 ends with the human handoff or what remains out of scope, never a fourth slice. State whether it can send, release, or change anything when that boundary matters.
 
 ### How it decides
 
@@ -91,11 +84,11 @@ Name who chooses the next step on every card. Slice 1 is deterministic. Slice 2 
 
 ### Value line
 
-The Value line is not a formula. One number, one example and one blank. The math stays off the card. Template: "Each [bad thing] we stop saves about [client's number]. For example, [ID] is [what's wrong], so we [held it]. I need [missing number] to total it." The number must come from the client, never invented. If I have none yet, leave the slot blank (____). You may add a second Value line in the same shape (for example, review time) when the client has given a second number.
+Keep the first sentence useful even without numbers. Follow it with a compact calculation and say what the estimate is compared with. For example: monthly review hours saved = cases per month × (minutes before − minutes after) ÷ 60. Use today's process as the Slice 1 baseline, then measure each later slice's incremental value against the previous verified slice. If you calculate net savings, subtract the added model, tool, and review costs where applicable. Do not count the same benefit twice.
 
-### Example IDs and card self-check
+Use client-confirmed inputs or explicitly labeled measurements. Leave unknown inputs as blanks and name the number to ask for; do not invent a total or treat sample records as monthly volume. Distinguish projected value from measured value. Do not mistake dollars flagged for dollars saved.
 
-An example ID is a real data row, described correctly (a queued repeat of already-sent W2401511) and checked against the data, never a misreadable label. Before writing a card, confirm the Fixes line, a value line (one number, one example, one blank), and a How it decides line that names the pattern.
+Before publishing the board, check that all three cards start with Fixes, name the design pattern, show a value calculation, and end with Doesn't fix. If you cite a record, check the ID and details against the source first.
 
 ## While building
 

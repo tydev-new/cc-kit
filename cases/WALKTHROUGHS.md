@@ -61,3 +61,43 @@ These are scoped offline rehearsals. Slice 1 runs across the eligible sample rec
 | Ledger Recon | Compared 1,524 exact USD settlement matches. Flagged 161 differences for review, not as missing funds. | Two simulated replies. Flagged a possible merchant batch for `BK10000686`, rejected a made-up settlement reference for `BK10006790`, and created no links. | A specific reference tied at `$785.05` on both sides; a separate multi-settlement bank entry had no exact link, so the handoff asked for batch detail. No money moved. |
 
 Reproduce with `python3 -m unittest discover -s 10x/tests -v` from the kit root.
+
+## Example three-slice board: Returns
+
+This is a proposal, not a claim of measured savings. Blanks are client inputs or measurements to collect.
+
+### Slice 1. Trust the return counts (proposed)
+
+**Fixes:** Ops can't trust totals that include duplicates and uncertain matches. Give them a reason count they can trace back to reliably matched return lines.
+
+**How it decides:** Code matches order, line, and product and lists exceptions separately.
+
+**Value:** The report could shorten the time it takes to prepare a trustworthy count. Monthly hours saved = reports per month (____) × minutes saved per report versus today's process (____) ÷ 60.
+
+**Verify:** Each eligible return contributes one count; duplicates and unmatched rows are excluded and accounted for.
+
+**Doesn't fix:** Similar reasons may still have different labels. Slice 2 groups them without hiding uncertainty.
+
+### Slice 2. Group inconsistent reasons (proposed)
+
+**Fixes:** Different wording for the same return reason makes it hard for Ops to see which category deserves attention.
+
+**How it decides:** Code maps obvious aliases and calls the LLM for ambiguous records. Use one or several structured calls in a code-directed sequence. Check the cited evidence and keep unsupported labels in review.
+
+**Value:** Better reason labels could cut manual classification time. Additional monthly hours saved versus Slice 1 = ambiguous return lines per month (____) × minutes saved per line, including any remaining review (____) ÷ 60. Track model cost separately.
+
+**Verify:** On a labeled set, compare correctly resolved, wrong, and unresolved labels with Slice 1; reject a label that lacks source evidence.
+
+**Doesn't fix:** A reason label says what was reported, not what caused it. Slice 3 can investigate one recurring pattern.
+
+### Slice 3. Investigate one recurring pattern (proposed)
+
+**Fixes:** Ops has a flagged pattern but still has to gather evidence before deciding what to do.
+
+**How it decides:** A bounded agent chooses among return notes, product details, and available shipping records. It returns cited findings or an unresolved handoff and stops at the lookup or time limit.
+
+**Value:** An evidence packet could shorten investigations. Additional monthly hours saved versus Slice 2 = patterns investigated per month (____) × minutes saved per investigation, including human review (____) ÷ 60. Track agent cost separately.
+
+**Verify:** For one known pattern and one missing-evidence case, verify citations and stopping behavior. The agent must not change refunds or policy.
+
+**Doesn't fix:** The agent cannot prove a cause without evidence or make an operational change. An Ops owner decides what to investigate or change.
