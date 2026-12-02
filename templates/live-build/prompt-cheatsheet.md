@@ -2,8 +2,17 @@
 
 The runbook is below. The full prompts are in Reference, for pasting into a chat tool.
 
-Before the clock, from the project folder run: `curl -sL https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .`
-Linux: `wget -qO- https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .`
+Before the clock, from the project folder run:
+
+```
+curl -sL https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .
+```
+
+Linux:
+
+```
+wget -qO- https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz | tar xz -C /tmp && bash /tmp/cc-kit-main/tools/10x.sh .
+```
 
 1. `/10x-req <client's prompt>` (saves the goal).
 2. `/10x-build` (explores and asks the blocker questions).
