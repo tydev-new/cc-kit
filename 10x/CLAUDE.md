@@ -80,7 +80,7 @@ Use the same order for all three cards, whether waiting, building, or verified. 
 
 ### How it decides
 
-Name who chooses the next step on every card. Slice 1 is deterministic. Slice 2 can make one or several structured model calls in an order chosen by code; validate supporting evidence and report abstentions. Slice 3 can let an agent choose among bounded, read-only lookups when its next step depends on earlier results. Every consequential decision still requires deterministic checks or human review. If a model or agent is involved, name the stop rule, failure fallback, and predefined verification bar. Include checked examples and offline replay fixtures; label simulated and live results separately.
+Name who chooses the next step on every card. Slice 1 is deterministic. Slice 2 can make one or several structured model calls in an order chosen by code; validate supporting evidence and report abstentions. Slice 3 can let an agent choose among bounded, read-only lookups when its next step depends on earlier results. When a real action is central to the outcome, let the agent propose it. Code validates the preview, a person approves the exact action, and a separate executor demonstrates the write only on a disposable copy or stub. No live actions or source edits during the demo. If a model or agent is involved, name the stop rule, failure fallback, and predefined verification bar. Include checked examples and offline replay fixtures; label simulated and live results separately.
 
 ### Value line
 

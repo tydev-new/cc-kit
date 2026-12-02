@@ -101,12 +101,11 @@ HEADINGS = [
 LEGACY_SECTION_SHA256 = {
     '## Files': {'8940b436cac3d1f4d4aafb1dc99b997341c6811032b4ed62a9e8cd4d6896df2b', '3cdbadc86dd9950b5b1f173feb8d695edc4a3b3a45d4b60d9c72dfbb366d0be6'},
     '## The summary trail': {'12dd9cf07a6731e08367a79fb35dec6ea352b8feb85b043cedf7d60c372a7c4d', '88432dc3b57b1d10105c6d385c8fe8a9944dab2992f838adb6713e901aef0069', '50ae40dde2ad5d7714486185f065cfe9614a6b41fcf108088dd369fa87c606bc'},
-    '## The Slice board': {'8fb376d13cda0c6a1635f323165f6c776b9a868eab3ff40e30ec899e2181be12', '8ce1a9699a24f14de215f98ef3ed38cd2e303c3922f9eb0060a9962553f9f1b5', '54b20879163598ecfe8b53338a243fc32e43ce9ed8bbf7476172ee04e0f2c93f'},
+    '## The Slice board': {'8fb376d13cda0c6a1635f323165f6c776b9a868eab3ff40e30ec899e2181be12', '8ce1a9699a24f14de215f98ef3ed38cd2e303c3922f9eb0060a9962553f9f1b5', '54b20879163598ecfe8b53338a243fc32e43ce9ed8bbf7476172ee04e0f2c93f', '5c067ddbd3e89aeb0e9059383a5d66cdec02fe93146b924bf5d5f2f2ed662ee3'},
     '## Agent files': {'d1ad0cc55a51140e8380a87bb49e2948a1af28df1c6bfb9aecac9d010bf175e3'},
     '## Records and secrets': {'a90535804c9db3f8279fa26eeb97e9c2d390b70f4e990af78acfc4b752a119fd'},
 }
 LEGACY_CHAT_SHA256 = {"b8f342eb3042c47cd352f25cb29780c8b35cc44ad9c476db35def699ff9d3dce", "2bac5b6b41929c818371b819cfd0d756c2e910935fe50b80df268ad0d7010e4a", '8bc21007331924e892baef07bda2883dff00cf057108a871414502f151403e85'}
-CHAT_TOUR_MARKER = "Before editing on the first /10x-build"
 
 def section_for(text, heading):
     lines = text.splitlines(keepends=True)
@@ -162,10 +161,7 @@ def subsection_for(text, heading):
 
 updated_answer = False
 answer = section_for(dest_text, "## How to answer me")
-if answer and (
-    sha256(answer.rstrip().encode()).hexdigest() in LEGACY_CHAT_SHA256
-    or ("2 to 3 lines" not in answer and CHAT_TOUR_MARKER not in answer)
-):
+if answer and sha256(answer.rstrip().encode()).hexdigest() in LEGACY_CHAT_SHA256:
     chat = subsection_for(src_text, "### Chat reply")
     if not chat:
         raise SystemExit("template missing Chat reply")

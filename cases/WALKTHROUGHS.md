@@ -101,3 +101,15 @@ This is a proposal, not a claim of measured savings. Blanks are client inputs or
 **Verify:** For one known pattern and one missing-evidence case, verify citations and stopping behavior. The agent must not change refunds or policy.
 
 **Doesn't fix:** The agent cannot prove a cause without evidence or make an operational change. An Ops owner decides what to investigate or change.
+
+## Optional Slice 3 action demo
+
+Read-only is the default. When acting is central to the outcome, separate proposing from applying. The demo checks an exact preview, lets a reviewer approve it, and applies only to an in-memory stub. No live systems or original records change.
+
+| Case | Approved action written to the demo stub |
+|---|---|
+| Prior Auth | A review task for `PA-2026-006179`: verify the upstream time zone for source B. No authorization or deadline was issued. |
+| Returns | An Ops investigation ticket for `RMA-000019`: check packing or carrier evidence for product `BT-240`. No cause was asserted and no refund was issued. |
+| Ledger Recon | A follow-up for `BK10000686`: request processor batch details for merchant `M003`. No settlement was linked and nothing was posted. |
+
+For each case, the candidate was previewed without a write. Missing approval, an unsupported action, a wrong target, and an edit after preview were blocked. An unchanged approved preview produced one write to the stub, and retry did not duplicate it. Approval and tool choices were simulated. This is not a production action or a live Claude run.

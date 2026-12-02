@@ -71,6 +71,16 @@ class Workflow(unittest.TestCase):
             install(project)
             self.assertEqual(before, rules.read_bytes())
 
+    def test_setup_keeps_custom_answer_preferences(self):
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp)
+            rules = project / "CLAUDE.md"
+            own = "## How to answer me\n\nLead with the decision and include only one example.\n"
+            rules.write_text(own)
+            install(project)
+            self.assertTrue(rules.read_text().startswith(own))
+            self.assertEqual(rules.read_text().count("## How to answer me"), 1)
+
     def test_setup_backs_up_a_stale_project_command(self):
         with tempfile.TemporaryDirectory() as temp:
             project = Path(temp)
