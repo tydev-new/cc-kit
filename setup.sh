@@ -223,6 +223,20 @@ done
 install_claude
 mkdir -p "$dest/.snapshots"
 
+retired_stamp="$(date +%s)"
+retired_dir=""
+for name in 10x-blockers.md 10x-demo.md 10x-rebuild.md 10x-intro.md; do
+  retired_src="$dest/.claude/commands/$name"
+  if [ -f "$retired_src" ]; then
+    if [ -z "$retired_dir" ]; then
+      retired_dir="$dest/.snapshots/retired-commands-$retired_stamp"
+      mkdir -p "$retired_dir"
+    fi
+    mv "$retired_src" "$retired_dir/$name"
+    echo "moved retired command  $retired_src to $retired_dir/$name"
+  fi
+done
+
 echo
 echo "Wrote the live-build template into $dest."
 echo "Restart Claude Code so / lists /10x-req, /10x-build, and /10x-reset."

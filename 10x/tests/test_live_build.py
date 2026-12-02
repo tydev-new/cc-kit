@@ -93,6 +93,30 @@ class Workflow(unittest.TestCase):
             self.assertEqual(cmd.read_bytes(),
                              (TEMPLATE / "commands/10x-build.md").read_bytes())
 
+    def test_setup_moves_retired_commands_to_snapshots(self):
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp)
+            commands = project / ".claude/commands"
+            commands.mkdir(parents=True)
+            retired = {
+                "10x-blockers.md": "old blockers\n",
+                "10x-demo.md": "old demo\n",
+                "10x-rebuild.md": "old rebuild\n",
+                "10x-intro.md": "old intro\n",
+            }
+            for name, body in retired.items():
+                (commands / name).write_text(body)
+            out = install(project)
+            moved = {}
+            for path in (project / ".snapshots").glob("retired-commands-*/10x-*.md"):
+                moved[path.name] = path.read_text()
+                self.assertIn(f"moved retired command  {commands / path.name} to {path}", out)
+                self.assertFalse((commands / path.name).exists())
+            self.assertEqual(moved, retired)
+            self.assertEqual(sorted(p.name for p in commands.glob("*.md")),
+                             ["10x-build.md", "10x-req.md", "10x-reset.md"])
+            self.assertEqual(install(project).count("moved retired command"), 0)
+
     def test_only_one_workflow_and_setup_are_documented(self):
         runbook = (ROOT / "interview-runbook.md").read_text()
         self.assertIn("setup.sh", runbook)
@@ -128,8 +152,9 @@ class Workflow(unittest.TestCase):
     def test_explore_plan_build_boundary_and_preserved_guards(self):
         command = (TEMPLATE / "commands/10x-build.md").read_text()
         clocks, explore, plan, build = re.split(r"(?m)^## [123]\. [^\n]+\n", command)
-        for phrase in ("Write nothing and take no snapshot", "1 to 30", "8 minutes",
-                       "5 on a return", "explicit interview hard stop", "legacy `go`"):
+        for phrase in ("Write nothing and take no snapshot", "1 to 30", "10 minutes",
+                       "5 on a return", "explicit interview hard stop", "legacy `go`",
+                       "first run when agent-summary.md is missing", "half the cap"):
             self.assertIn(phrase, clocks)
         self.assertIn("Do not propose fixes", explore)
         self.assertIn("Compare two plausible starting points", plan)
@@ -140,7 +165,7 @@ class Workflow(unittest.TestCase):
         for phrase in ("Read owner-requirements.md again", "revised slice definition",
                        "default to Slice 1", "bar alone does not select another slice",
                        "absolute", "Assumptions to confirm", "regression",
-                       "last verified checkpoint", "Snapshot"):
+                       "last verified checkpoint", "Snapshot", ".snapshots/<dated folder>"):
             self.assertIn(phrase, build)
 
     def test_requirements_contract_preserves_goal_and_latest_target(self):
