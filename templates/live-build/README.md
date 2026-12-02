@@ -40,7 +40,7 @@ Every file sits in the project folder. The first word of the name says who owns 
 
 Start with `agent-summary.md`. The Slice board is on top, and the trail is below it, newest entry on top.
 
-The runbook is: `/10x-req` with the client's prompt, then `/10x-build` (explores and asks the blocker questions), then `/10x-req` with the answers, then `/10x-build` again (say the decision sentence when it prints). For a change or the next slice, `/10x-req` with the change, then `/10x-build`. `/10x-build 8` sets an 8-minute cap. If stuck at minute 15, `/10x-build go`. If the results go wrong, `/10x-reset`. At minute 38, read the Demo pitch. Stop coding at 40.
+The runbook is: `/10x-req` with the client's prompt, then `/10x-build` (explores and asks the blocker questions), then `/10x-req` with the answers, then `/10x-build` again (say the decision sentence when it prints). For a change or the next slice, `/10x-req` with the change, then `/10x-build`. `/10x-build 8` sets an 8-minute cap. If stuck at minute 15, `/10x-build go`. If the results go wrong, `/10x-reset`. At minute 38, read the Demo pitch from the latest /10x-build entry that built. Stop coding at 40.
 
 The prompts in `.claude/commands/` also work pasted into a chat tool. The full text is in `prompt-cheatsheet.md`.
 

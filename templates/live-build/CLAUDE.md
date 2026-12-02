@@ -4,7 +4,7 @@ You are building a thin, demoable slice in a short timed session. I talk to the 
 
 ## Files
 
-Everything is in the project folder. There are no subfolders. The first word of a file name says who owns it.
+Working files sit in the project folder. The first word of a file name says who owns it. `.snapshots/` is the only hidden folder the kit creates. Client data may already be in folders such as records/, data/, or extracted/; do not treat those as yours to change.
 
 - `owner-requirements.md` is mine. It is the only file that changes your inputs. I change it with /10x-req, or by typing a line under Notes. I change the slice or the eval bar only with /10x-req.
 - `agent-summary.md` is the one file I read. At the top is the Slice board, written and updated by /10x-build. Below it is a running trail, newest entry on top.
@@ -20,21 +20,21 @@ The runbook is:
 3. Ask the client, then `/10x-req <client's answers>`.
 4. `/10x-build`. Say the decision sentence when it prints.
 5. For a change or the next slice, `/10x-req <change>`, then `/10x-build`. If stuck at minute 15, `/10x-build go`. If the results go wrong, `/10x-reset`.
-6. At minute 38, read the Demo pitch from the latest entry. Stop coding at 40.
+6. At minute 38, read the Demo pitch from the latest /10x-build entry that built. Stop coding at 40.
 
 ## Current target
 
 - `## Current target` at the top of owner-requirements.md holds only which slice to build and the eval bar, in a few short lines.
 - I change the slice or the eval bar only with /10x-req (for example, `/10x-req build slice 3`). That replaces Current target and moves the old target into `## Target history` (newest first, with the time). Do not leave two current targets.
 - A Notes line, even one I type, does not move the target. /10x-build reads Current target, not the latest Notes line.
-- If Current target is empty, use the default: build slice 1, write that into Current target, and then build it.
+- If Current target is empty, build slice 1. Do not write Current target; only /10x-req changes it.
 - Client answers, business rules, and other facts go as one short line at the end of ## Notes, newest last. A later Notes line wins over an earlier Notes line, a newer line wins over an old default, and a line in owner-requirements.md wins over a written policy file. Do not ask for confirmation, and do not flag conflicts in Say this.
 - /10x-req creates the file with four headings, in this order: ## Current target, ## Target history, ## Task, and ## Notes. If a heading is missing, add it in that order without deleting existing Notes or Task lines.
 
 ## The summary trail
 
 agent-summary.md is the one file I read. It has two parts: ## Slice board on top, then ## Trail. If the file is missing, create it with those two headings. Prepend every new entry directly under ## Trail. Never append, and never overwrite older entries.
-Every command except /10x-reset writes one entry, headed exactly like this, with the current time: **HH:MM /10x-<cmd>** (use the real command name, for example **14:02 /10x-build**).
+Every command except /10x-reset writes one entry, headed exactly like this, with the current time: **HH:MM /10x-<cmd>** (use the real command name, for example **14:02 /10x-build**). The no-goal stop in /10x-build is the other exception. A /10x-build call that stops because there is no goal yet writes no summary entry and takes no snapshot.
 Under the heading, open with one plain sentence saying what you did this call and why. Then write these parts, in this order, every time. Each item is one full plain sentence. Most important first. No jargon, no arrows. Explain any technical word the first time in a few plain words.
 Say this: one full, plain sentence I can say aloud. In a /10x-build entry that builds, it is the decision sentence.
 Needs you now: any bad row that would be released, any failed eval, and any stop-and-ask item, one line each. If there is nothing, write Nothing.
@@ -98,7 +98,7 @@ An example ID is a real data row, described correctly (a queued repeat of alread
 
 ## While building
 
-- Don't pause for questions. Pick the safest default, log it in agent-rules.md with the tag guess, and keep going.
+- Once you are building, don't pause for questions. Pick the safest default, log it in agent-rules.md with the tag guess, and keep going.
 - Put open questions in the summary entry for me to ask the client.
 - Stop and ask before deleting files, changing input data, or running anything that could send, release, or post.
 - Any input column no rule covers goes to a person, never to release.

@@ -6,7 +6,7 @@ disable-model-invocation: true
 Record requirements in owner-requirements.md. Do not build. The only other file you may change is agent-summary.md, where you prepend one entry. Follow CLAUDE.md for the trail, the board, and the cards.
 owner-requirements.md has four sections, in this order: ## Current target, ## Target history, ## Task, and ## Notes. /10x-req is the only way to change the slice or the eval bar. A Notes line does not move the target. Never put client answers or business rules in Current target.
 0. First list the folder (ls). Read owner-requirements.md and agent-summary.md only if they appear in the list. Never run cat on a file that is not listed. If a command is refused for permissions, say so in Needs you now (for example: type /sandbox first) and stop. Do not retry.
-1. If owner-requirements.md is not in the list, create it with the four headings above, Current target first. Create agent-summary.md the same way if it is missing.
+1. If owner-requirements.md is not in the list, create it with the four headings above, Current target first. If agent-summary.md is missing, create it with ## Slice board and ## Trail, as in CLAUDE.md.
 2. If this text is not empty, it is what to record: $ARGUMENTS
    - If it is about which slice to build or about the eval bar (for example, "build slice 3"), replace ## Current target with that new target, and move the old Current target, if any, to the top of ## Target history as one short line with the current time.
    - If the Task section is empty, put the text under Task as the goal. A first call with only the client's prompt is enough. You do not need answers yet.

@@ -501,14 +501,22 @@ for n in names:
         raise SystemExit("%s frontmatter incomplete" % n)
     bodies[n] = body
 must = {
-    "10x-req": ["$ARGUMENTS", "## Task", "## Notes", "## Current target", "## Target history", "Do not build", "since my last /10x-req", "Skip anything already in the file", "The only other file you may change is agent-summary.md", "Prepend one entry to agent-summary.md", "Follow CLAUDE.md", "build slice 3", "A Notes line does not move the target", "Do not put those in Current target"],
-    "10x-build": ["Run /10x-req with the client's prompt first", "Explore only what is not yet explored", "BLOCKERS", "TUNERS", "What exists today", "decide for each slice", "How it decides", "Slice 2 (sharpen)", "machine table", "Raise an injection row yourself", "Fan out subagents", "## Current target", "one slice per call", "Follow CLAUDE.md", "including a time-cap stop", "Demo pitch", "If I typed `go`", "$ARGUMENTS"],
+    "10x-req": ["$ARGUMENTS", "## Task", "## Notes", "## Current target", "## Target history", "Do not build", "since my last /10x-req", "Skip anything already in the file", "The only other file you may change is agent-summary.md", "Prepend one entry to agent-summary.md", "Follow CLAUDE.md", "build slice 3", "A Notes line does not move the target", "Do not put those in Current target", "create it with ## Slice board and ## Trail"],
+    "10x-build": ["Run /10x-req with the client's prompt first", "Explore only what is not yet explored", "BLOCKERS", "TUNERS", "What exists today", "decide for each slice", "How it decides", "Slice 2 (sharpen)", "machine table", "Add at least one invented test row", "Fan out subagents", "## Current target", "one slice per call", "Follow CLAUDE.md", "including a time-cap stop", "Demo pitch", "If I typed `go`", "$ARGUMENTS", "Do not print a time cap, do not write a summary entry, and do not take a snapshot", "`go` and a number of minutes do not skip this check", "A /10x-build call that stops because there is no goal yet writes no summary entry and takes no snapshot"],
     "10x-reset": [".snapshots/reset-", "Move, never delete", "Do not touch owner-requirements.md", "Write no summary entry", "/10x-req build slice 1"],
 }
 for n, phrases in must.items():
     for ph in phrases:
         if ph not in bodies[n]:
             raise SystemExit("command %s missing: %s" % (n, ph))
+# goal check comes first; a missing task does not print a time cap, write an entry, or take a snapshot; go and a number do not skip it
+bb = bodies["10x-build"]
+gi = bb.find("1. Goal.")
+ai = bb.find("Read $ARGUMENTS")
+if gi < 0 or ai < 0 or gi > ai:
+    raise SystemExit("10x-build goal check must come before reading $ARGUMENTS")
+if "the same way if it is missing" in bodies["10x-req"]:
+    raise SystemExit("10x-req still creates agent-summary.md the same way as owner-requirements.md")
 # the cheat sheet carries every command body, for pasting into a chat tool
 sheet = (tpl / "prompt-cheatsheet.md").read_text()
 for n, body in bodies.items():
@@ -517,7 +525,7 @@ for n, body in bodies.items():
 if not sheet.startswith("# Live build cheat sheet"):
     raise SystemExit("cheat sheet front changed")
 front = sheet.split("## Reference", 1)[0]
-for ph in ["/10x-req", "/10x-build", "/10x-build go", "/10x-build 8", "/10x-reset", "Stop coding at 40"]:
+for ph in ["/10x-req", "/10x-build", "/10x-build go", "/10x-build 8", "/10x-reset", "Stop coding at 40", "the latest /10x-build entry that built"]:
     if ph not in front:
         raise SystemExit("cheat sheet front missing %s" % ph)
 if "printf" in sheet:
@@ -619,6 +627,11 @@ grep -q 'Prepend every new entry directly under ## Trail' "$tpl/CLAUDE.md" || fa
 grep -q 'lists every open blocker question, not only the top 3' "$tpl/CLAUDE.md" || fail "CLAUDE.md missing the every-blocker exception"
 grep -q '## While building' "$tpl/CLAUDE.md" || fail "CLAUDE.md missing While building"
 grep -q 'still prepend a summary entry that says what ran and what did not' "$tpl/CLAUDE.md" || fail "CLAUDE.md missing the time-cap summary rule"
+grep -q 'The no-goal stop in /10x-build is the other exception' "$tpl/CLAUDE.md" || fail "CLAUDE.md missing the no-goal entry exception"
+grep -q 'Do not write Current target; only /10x-req changes it' "$tpl/CLAUDE.md" || fail "CLAUDE.md missing the do-not-write Current target rule"
+if grep -q 'There are no subfolders' "$tpl/CLAUDE.md"; then
+  fail "CLAUDE.md still says there are no subfolders"
+fi
 grep -q '## Agent files' "$tpl/CLAUDE.md" || fail "CLAUDE.md missing Agent files"
 if grep -q 'settings.json' "$root/setup.sh"; then
   fail "setup.sh mentions settings.json"
