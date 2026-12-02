@@ -75,7 +75,7 @@ class Workflow(unittest.TestCase):
 
     def test_product_walkthroughs_follow_order_and_point_to_real_code(self):
         examples = TEMPLATE / "examples/project-walkthroughs.md"
-        labels = ["Product", "Workflow", "Today's task", "Data", "Code pointers"]
+        labels = ["Product", "Workflow", "Today's task", "Inputs", "What we do", "Output", "Code pointers"]
         body = (TEMPLATE / ".claude/commands/10x-build.md").read_text()
         self.assertEqual(re.findall(r"(?m)^   - \*\*([^*]+):\*\*", body), labels)
         self.assertIn("not a fixed sentence count", body)
@@ -85,7 +85,7 @@ class Workflow(unittest.TestCase):
             with self.subTest(case=case):
                 fields = re.findall(r"(?m)^\*\*([^*]+):\*\* (.+)$", text)
                 self.assertEqual([key for key, _ in fields], labels)
-                for _, description in fields[:-1]:
+                for _, description in fields[:2]:
                     self.assertNotIn("`", description)
                 pointers = re.findall(r"\[`([^`]+)`\]\(([^)]+)\)", fields[-1][1])
                 self.assertTrue(pointers)

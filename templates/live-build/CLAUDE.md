@@ -50,7 +50,7 @@ Favor complete ideas in full, easy-to-read sentences over short ones. No clipped
 
 ### Chat reply
 
-Before editing on the first /10x-build, print Project in 30 seconds in chat: Product, Workflow, Today's task, Data, then Code pointers. Aim for a 30-second skim by limiting scope, not by counting sentences. Print the three-line plan and decision sentence before a build. The final reply after each command contains only Say this and Needs you now, 2 to 3 lines total (except the missing-goal stop). Keep the full summary, assumptions section, and Demo pitch in agent-summary.md.
+Before editing on the first /10x-build, print Project in 30 seconds in chat: Product, Workflow, Today's task, Inputs, What we do, Output, then Code pointers. Aim for a 30-second skim by limiting scope, not by counting sentences. Print the three-line plan and decision sentence before a build. The final reply after each command contains only Say this and Needs you now, 2 to 3 lines total (except the missing-goal stop). Keep the full summary, assumptions section, and Demo pitch in agent-summary.md.
 
 ### Decision sentence
 

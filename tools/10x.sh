@@ -85,11 +85,11 @@ HEADINGS = [
 ]
 LEGACY_SECTION_SHA256 = {
     '## Files': {'8940b436cac3d1f4d4aafb1dc99b997341c6811032b4ed62a9e8cd4d6896df2b', '3cdbadc86dd9950b5b1f173feb8d695edc4a3b3a45d4b60d9c72dfbb366d0be6'},
-    '## The summary trail': {'12dd9cf07a6731e08367a79fb35dec6ea352b8feb85b043cedf7d60c372a7c4d', '88432dc3b57b1d10105c6d385c8fe8a9944dab2992f838adb6713e901aef0069'},
+    '## The summary trail': {'12dd9cf07a6731e08367a79fb35dec6ea352b8feb85b043cedf7d60c372a7c4d', '88432dc3b57b1d10105c6d385c8fe8a9944dab2992f838adb6713e901aef0069', '50ae40dde2ad5d7714486185f065cfe9614a6b41fcf108088dd369fa87c606bc'},
     '## The Slice board': {'8fb376d13cda0c6a1635f323165f6c776b9a868eab3ff40e30ec899e2181be12'},
     '## Agent files': {'d1ad0cc55a51140e8380a87bb49e2948a1af28df1c6bfb9aecac9d010bf175e3'},
 }
-LEGACY_CHAT_SHA256 = {"b8f342eb3042c47cd352f25cb29780c8b35cc44ad9c476db35def699ff9d3dce", "2bac5b6b41929c818371b819cfd0d756c2e910935fe50b80df268ad0d7010e4a"}
+LEGACY_CHAT_SHA256 = {"b8f342eb3042c47cd352f25cb29780c8b35cc44ad9c476db35def699ff9d3dce", "2bac5b6b41929c818371b819cfd0d756c2e910935fe50b80df268ad0d7010e4a", '8bc21007331924e892baef07bda2883dff00cf057108a871414502f151403e85'}
 CHAT_TOUR_MARKER = "Before editing on the first /10x-build"
 
 def section_for(text, heading):

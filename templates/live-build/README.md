@@ -40,7 +40,7 @@ Every file sits in the project folder. The first word of the name says who owns 
 
 Start with `agent-summary.md`. The Slice board is on top, and the trail is below it, newest entry on top.
 
-Run `/10x-req` with the client’s prompt, then `/10x-build`. The first build prints a short product-first walkthrough (Product, Workflow, Today's task, Data, Code pointers) and a three-slice plan, then builds Slice 1 without waiting unless it hits an absolute blocker. Read **Assumptions to confirm** in the latest summary entry and record answers with `/10x-req`. For the next slice, explicitly select it with `/10x-req build slice 2` (or slice 3), then run `/10x-build`. A number, as in `/10x-build 8`, caps the whole call. Leave a final walkthrough buffer before the interview hard stop. Use `/10x-reset` only if you need to start over. See [walkthroughs for the three practice cases](examples/project-walkthroughs.md).
+Run `/10x-req` with the client’s prompt, then `/10x-build`. The first build prints a short product-first walkthrough (Product, Workflow, Today's task, Inputs, What we do, Output, Code pointers) and a three-slice plan, then builds Slice 1 without waiting unless it hits an absolute blocker. Read **Assumptions to confirm** in the latest summary entry and record answers with `/10x-req`. For the next slice, explicitly select it with `/10x-req build slice 2` (or slice 3), then run `/10x-build`. A number, as in `/10x-build 8`, caps the whole call. Leave a final walkthrough buffer before the interview hard stop. Use `/10x-reset` only if you need to start over. See [walkthroughs for the three practice cases](examples/project-walkthroughs.md).
 
 The prompts in `.claude/commands/` also work pasted into a chat tool. The full text is in `prompt-cheatsheet.md`.
 

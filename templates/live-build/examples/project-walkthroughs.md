@@ -8,9 +8,13 @@ These are offline rehearsals based on the shipped code and synthetic records, no
 
 **Workflow:** The tool reads incoming requests, checks member, provider and policy rules, and reports which requests it approves, denies, or holds for review.
 
-**Today's task:** The team needs to spot urgent requests that may be running late. Add a read-only list of candidate due times and requests that need a clock check; leave authorization decisions unchanged.
+**Today's task:** The team needs to spot urgent requests that may be running late, without changing how requests are decided.
 
-**Data:** Requests carry urgency and submission time. Missing time zones or duplicate request IDs make due times uncertain, so those records go to review.
+**Inputs:** One row is a submitted request, with an ID, urgency, and submission timestamp.
+
+**What we do:** For urgent requests with unique IDs and explicit time zones, apply the provisional 72-hour clock. Route unclear timestamps or duplicate IDs to review.
+
+**Output:** A read-only review list showing the request ID and either a candidate due time or a reason to check it manually. No approval or denial.
 
 **Code pointers:** [`cli.py:build_engine`](../../../cases/prior-auth/repo/priorauth/cli.py) loads the inputs; [`engine.py:Engine.decide`](../../../cases/prior-auth/repo/priorauth/engine.py) makes the existing decision.
 
@@ -20,9 +24,13 @@ These are offline rehearsals based on the shipped code and synthetic records, no
 
 **Workflow:** It looks up the order, checks policy, calculates eligible refunds, and ranks the most common recorded reasons.
 
-**Today's task:** Ops wants to know which reasons it can trust enough to investigate. The existing report counts rows as received; Slice 1 counts only reliably matched returns and lists the exceptions without touching refunds.
+**Today's task:** Ops wants to know which reasons it can trust enough to investigate. The existing report counts warehouse rows as received, even when a link is uncertain.
 
-**Data:** Warehouse records tell us what came back and why. Order records tell us what was bought. Match by order, line and SKU; set duplicate or uncertain matches aside.
+**Inputs:** One warehouse row records a return line with a product and reason. An order line records what was sold.
+
+**What we do:** Match on order, line, and product. Count only nonduplicate return lines that match one order line.
+
+**Output:** One row per reason with a count of matched lines, plus a separate list of duplicates and uncertain matches. No refund totals.
 
 **Code pointers:** [`src/cli.ts:main`](../../../cases/returns/repo/src/cli.ts) starts the report; [`summary.ts:summarize`](../../../cases/returns/repo/src/reports/summary.ts) ranks reasons.
 
@@ -32,8 +40,12 @@ These are offline rehearsals based on the shipped code and synthetic records, no
 
 **Workflow:** It imports ledger, processor and bank records into a working database, then reports payments the processor doesn't match.
 
-**Today's task:** Finance also needs to know whether the processor's net settlements match what reached the bank. Start by reporting differences on clear USD matches, without calling them missing funds.
+**Today's task:** Finance also needs to know whether the processor's net settlements match what reached the bank, without mistaking differences for missing funds.
 
-**Data:** Processor transactions group under a settlement ID. Bank descriptions sometimes contain that ID. Compare only when the reference is exact, the bank link is unique, and the amounts are clear.
+**Inputs:** One processor row is a sale or refund; one bank row is a posted movement. Several processor rows can belong to one settlement.
+
+**What we do:** Add up processor activity net of fees and match it to a single bank entry by exact settlement reference.
+
+**Output:** One row per comparable USD settlement with the processor net, bank amount, and difference. For example, STL-20260101-M006: $785.05 vs. $785.05, difference $0.00. List uncertain matches separately.
 
 **Code pointers:** [`recon/cli.py:build`](../../../cases/ledger-recon/repo/recon/cli.py) imports the files; [`unmatched_ledger.sql`](../../../cases/ledger-recon/repo/queries/unmatched_ledger.sql) is the current ledger-to-processor check.
