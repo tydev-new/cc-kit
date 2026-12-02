@@ -502,7 +502,7 @@ for n in names:
     bodies[n] = body
 must = {
     "10x-req": ["$ARGUMENTS", "## Task", "## Notes", "## Current target", "## Target history", "Do not build", "since my last /10x-req", "Skip anything already in the file", "The only other file you may change is agent-summary.md", "Prepend one entry to agent-summary.md", "Follow CLAUDE.md", "build slice 3", "A Notes line does not move the target", "Do not put those in Current target", "create it with ## Slice board and ## Trail"],
-    "10x-build": ["Run /10x-req with the client's prompt first", "Explore only what is not yet explored", "BLOCKERS", "TUNERS", "What exists today", "decide for each slice", "How it decides", "Slice 2 (sharpen)", "machine table", "Add at least one invented test row", "Fan out subagents", "## Current target", "one slice per call", "Follow CLAUDE.md", "including a time-cap stop", "Demo pitch", "If I typed `go`", "$ARGUMENTS", "Do not print a time cap, do not write a summary entry, and do not take a snapshot", "`go` and a number of minutes do not skip this check", "A /10x-build call that stops because there is no goal yet writes no summary entry and takes no snapshot"],
+    "10x-build": ["Run /10x-req with the client's prompt first", "Write nothing and take no snapshot", "Follow the file, trail, and card formats in CLAUDE.md", "$ARGUMENTS", "Project in 30 seconds", "not a fixed sentence count", "no safe, useful version", "`go` never overrides a blocker", "Assumptions to confirm", "exactly three cards", "Build only Current target", "machine table", "pass bar before editing", "time-cap stop", "Demo pitch"],
     "10x-reset": [".snapshots/reset-", "Move, never delete", "Do not touch owner-requirements.md", "Write no summary entry", "/10x-req build slice 1"],
 }
 for n, phrases in must.items():
@@ -511,7 +511,7 @@ for n, phrases in must.items():
             raise SystemExit("command %s missing: %s" % (n, ph))
 # goal check comes first; a missing task does not print a time cap, write an entry, or take a snapshot; go and a number do not skip it
 bb = bodies["10x-build"]
-gi = bb.find("1. Goal.")
+gi = bb.find("1. **Read the goal and target.**")
 ai = bb.find("Read $ARGUMENTS")
 if gi < 0 or ai < 0 or gi > ai:
     raise SystemExit("10x-build goal check must come before reading $ARGUMENTS")
@@ -525,7 +525,7 @@ for n, body in bodies.items():
 if not sheet.startswith("# Live build cheat sheet"):
     raise SystemExit("cheat sheet front changed")
 front = sheet.split("## Reference", 1)[0]
-for ph in ["/10x-req", "/10x-build", "/10x-build go", "/10x-build 8", "/10x-reset", "Stop coding at 40", "the latest /10x-build entry that built"]:
+for ph in ["/10x-req", "/10x-build", "/10x-build 8", "/10x-reset", "absolute blocker", "final walkthrough buffer"]:
     if ph not in front:
         raise SystemExit("cheat sheet front missing %s" % ph)
 if "printf" in sheet:
@@ -570,7 +570,7 @@ if "What exists today" not in sample_sum:
 if sample_sum.count("?") < 4:
     raise SystemExit("summary sample should list every blocker question, not only three")
 for n, body in bodies.items():
-    if n != "10x-reset" and "Follow CLAUDE.md" not in body:
+    if n != "10x-reset" and "CLAUDE.md" not in body:
         raise SystemExit("command %s should point at CLAUDE.md for shared rules" % n)
     if "Every reply starts with one line under 20 words" in body:
         raise SystemExit("command %s still has the old chat-format rule" % n)
@@ -624,7 +624,7 @@ grep -q 'A Notes line, even one I type, does not move the target' "$tpl/CLAUDE.m
 grep -q 'I change the slice or the eval bar only with /10x-req' "$tpl/CLAUDE.md" || fail "CLAUDE.md missing the /10x-req-only target rule"
 grep -q '## The summary trail' "$tpl/CLAUDE.md" || fail "CLAUDE.md missing The summary trail"
 grep -q 'Prepend every new entry directly under ## Trail' "$tpl/CLAUDE.md" || fail "CLAUDE.md missing the summary prepend rule"
-grep -q 'lists every open blocker question, not only the top 3' "$tpl/CLAUDE.md" || fail "CLAUDE.md missing the every-blocker exception"
+grep -q 'Do not duplicate an assumption or a blocker' "$tpl/CLAUDE.md" || fail "CLAUDE.md duplicates interview prompts"
 grep -q '## While building' "$tpl/CLAUDE.md" || fail "CLAUDE.md missing While building"
 grep -q 'still prepend a summary entry that says what ran and what did not' "$tpl/CLAUDE.md" || fail "CLAUDE.md missing the time-cap summary rule"
 grep -q 'The no-goal stop in /10x-build is the other exception' "$tpl/CLAUDE.md" || fail "CLAUDE.md missing the no-goal entry exception"

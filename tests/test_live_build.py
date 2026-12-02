@@ -73,6 +73,28 @@ class Workflow(unittest.TestCase):
             self.assertEqual(example, prompt.split("---\n", 2)[2].rstrip())
         self.assertIn("\n```\n" + (TEMPLATE / "CLAUDE.md").read_text() + "```", doc)
 
+    def test_product_walkthroughs_follow_order_and_point_to_real_code(self):
+        examples = TEMPLATE / "examples/project-walkthroughs.md"
+        labels = ["Product", "Workflow", "Today's task", "Data", "Code pointers"]
+        body = (TEMPLATE / ".claude/commands/10x-build.md").read_text()
+        self.assertEqual(re.findall(r"(?m)^   - \*\*([^*]+):\*\*", body), labels)
+        self.assertIn("not a fixed sentence count", body)
+        cases = dict(re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", examples.read_text()))
+        self.assertEqual(set(cases), {"Prior Auth", "Returns", "Ledger Recon"})
+        for case, text in cases.items():
+            with self.subTest(case=case):
+                fields = re.findall(r"(?m)^\*\*([^*]+):\*\* (.+)$", text)
+                self.assertEqual([key for key, _ in fields], labels)
+                for _, description in fields[:-1]:
+                    self.assertNotIn("`", description)
+                pointers = re.findall(r"\[`([^`]+)`\]\(([^)]+)\)", fields[-1][1])
+                self.assertTrue(pointers)
+                for label, path in pointers:
+                    file = examples.parent / path
+                    self.assertTrue(file.is_file(), path)
+                    if ":" in label:
+                        self.assertRegex(file.read_text(), r"\b" + label.split(".")[-1].split(":")[-1] + r"\b")
+
 
 class ReadOnlySliceRehearsals(unittest.TestCase):
     def test_prior_auth_missing_clock_routes_to_review(self):
