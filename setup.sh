@@ -31,6 +31,8 @@ trap cleanup EXIT
 kit_complete() {
   local root="$1"
   [[ -f "$root/10x/CLAUDE.md" \
+     && -f "$root/10x/schema.md" \
+     && -f "$root/10x/check-files.sh" \
      && -f "$root/10x/commands/10x-req.md" \
      && -f "$root/10x/commands/10x-build.md" \
      && -f "$root/10x/commands/10x-reset.md" ]]
@@ -159,20 +161,28 @@ dest_text = dest.read_text()
 HEADINGS = [
     "## Files",
     "## Current target",
-    "## The summary trail",
-    "## The Slice board",
     "## While building",
-    "## Agent files",
     "## Records and secrets",
     "## Verifying",
+    "## Readability and chat",
 ]
+REMOVED_HEADINGS = [
+    "## The summary trail",
+    "## The Slice board",
+    "## Agent files",
+]
+PREVIOUS_KIT_CLAUDE_SHA256 = {
+    "1c42a5a98e74b00363ce75c911b5dfa13865410c8f5a9e11624f51b9729886d3",
+    "0b07a2450db7ebaa7da790e806a0128b9e9eab4f39097458ca737d81266c97d7",
+}
 LEGACY_SECTION_SHA256 = {
-    '## Current target': {'3fbbe3158182e7e35883abd4222a21e99bbeae2103343f439dfb444718e2c60f'},
-    '## Files': {'8940b436cac3d1f4d4aafb1dc99b997341c6811032b4ed62a9e8cd4d6896df2b', '3cdbadc86dd9950b5b1f173feb8d695edc4a3b3a45d4b60d9c72dfbb366d0be6', '003dba230b554cec4384c4df9d7ab769341eb8e158fbdaee76ff31aad550c278'},
-    '## The summary trail': {'12dd9cf07a6731e08367a79fb35dec6ea352b8feb85b043cedf7d60c372a7c4d', '88432dc3b57b1d10105c6d385c8fe8a9944dab2992f838adb6713e901aef0069', '50ae40dde2ad5d7714486185f065cfe9614a6b41fcf108088dd369fa87c606bc', 'b6568993aa9b0b9f36945622d89ea1b16ed11350427bed64b9b8249a23065815'},
-    '## The Slice board': {'8fb376d13cda0c6a1635f323165f6c776b9a868eab3ff40e30ec899e2181be12', '8ce1a9699a24f14de215f98ef3ed38cd2e303c3922f9eb0060a9962553f9f1b5', '54b20879163598ecfe8b53338a243fc32e43ce9ed8bbf7476172ee04e0f2c93f', '5c067ddbd3e89aeb0e9059383a5d66cdec02fe93146b924bf5d5f2f2ed662ee3', '0d8139d5b3e36dff0650f40d470a92094681293c28a0657848a7518b98ce50b3', 'ac1bfbcab3f6578ba586015deac92904ec2c3cfe72ef05ff87d81867427a0cb9'},
-    '## Agent files': {'d1ad0cc55a51140e8380a87bb49e2948a1af28df1c6bfb9aecac9d010bf175e3', '579c0612d18650ddd2e64c9c5f7812c3241acc1644eed85d68bb8f7d3d9d975c'},
-    '## Records and secrets': {'a90535804c9db3f8279fa26eeb97e9c2d390b70f4e990af78acfc4b752a119fd'},
+    '## Current target': {'3fbbe3158182e7e35883abd4222a21e99bbeae2103343f439dfb444718e2c60f', 'bec1fea2f523b158e516538808a2e1ed159d9b05f614b9250c9dc276c83b7525'},
+    '## Files': {'8940b436cac3d1f4d4aafb1dc99b997341c6811032b4ed62a9e8cd4d6896df2b', '3cdbadc86dd9950b5b1f173feb8d695edc4a3b3a45d4b60d9c72dfbb366d0be6', '003dba230b554cec4384c4df9d7ab769341eb8e158fbdaee76ff31aad550c278', '320766c741d31d1b8db3611338b0e92b19676bed41c5bbd687f8be89d97ba161'},
+    '## The summary trail': {'12dd9cf07a6731e08367a79fb35dec6ea352b8feb85b043cedf7d60c372a7c4d', '88432dc3b57b1d10105c6d385c8fe8a9944dab2992f838adb6713e901aef0069', '50ae40dde2ad5d7714486185f065cfe9614a6b41fcf108088dd369fa87c606bc', 'b6568993aa9b0b9f36945622d89ea1b16ed11350427bed64b9b8249a23065815', 'd6be9f5b5d03653333611c47fe35536577e4595d843e3fff96ae47376b53752d'},
+    '## The Slice board': {'8fb376d13cda0c6a1635f323165f6c776b9a868eab3ff40e30ec899e2181be12', '8ce1a9699a24f14de215f98ef3ed38cd2e303c3922f9eb0060a9962553f9f1b5', '54b20879163598ecfe8b53338a243fc32e43ce9ed8bbf7476172ee04e0f2c93f', '5c067ddbd3e89aeb0e9059383a5d66cdec02fe93146b924bf5d5f2f2ed662ee3', '0d8139d5b3e36dff0650f40d470a92094681293c28a0657848a7518b98ce50b3', 'ac1bfbcab3f6578ba586015deac92904ec2c3cfe72ef05ff87d81867427a0cb9', '3712a466f9149abae2f17b34ef714ec77d745e95639236298c9f44918c265ca7'},
+    '## While building': {'f4c1f0bbd74dc60d40e8068d81cf37087e03ee9ba178dbc07c5d04c2f2612113'},
+    '## Agent files': {'d1ad0cc55a51140e8380a87bb49e2948a1af28df1c6bfb9aecac9d010bf175e3', '579c0612d18650ddd2e64c9c5f7812c3241acc1644eed85d68bb8f7d3d9d975c', '525bd24354d2fd36b2795cdc71acf116bd28f2d458056ac81c4bcd0538dcc9f5'},
+    '## Records and secrets': {'a90535804c9db3f8279fa26eeb97e9c2d390b70f4e990af78acfc4b752a119fd', '527965c7e45e2ae811d0e000523c9e52e509bc0a04def059b3e49431f9c19a9b'},
 }
 LEGACY_CHAT_SHA256 = {"b8f342eb3042c47cd352f25cb29780c8b35cc44ad9c476db35def699ff9d3dce", "2bac5b6b41929c818371b819cfd0d756c2e910935fe50b80df268ad0d7010e4a", '8bc21007331924e892baef07bda2883dff00cf057108a871414502f151403e85'}
 
@@ -228,6 +238,27 @@ def subsection_for(text, heading):
             buf.append(line)
     return ("".join(buf).rstrip() + "\n") if buf else ""
 
+def delete_section(text, heading):
+    lines = text.splitlines(keepends=True)
+    out = []
+    i = 0
+    found = False
+    while i < len(lines):
+        if lines[i].rstrip("\n") == heading:
+            i += 1
+            while i < len(lines) and not lines[i].startswith("## "):
+                i += 1
+            found = True
+            continue
+        out.append(lines[i])
+        i += 1
+    return "".join(out), found
+
+if sha256(dest_text.encode()).hexdigest() in PREVIOUS_KIT_CLAUDE_SHA256 or sha256(dest_text.rstrip().encode()).hexdigest() in PREVIOUS_KIT_CLAUDE_SHA256:
+    dest.write_text(src_text)
+    print("CLAUDE.md existed: upgraded unchanged sections from the previous kit")
+    raise SystemExit(0)
+
 updated_answer = False
 answer = section_for(dest_text, "## How to answer me")
 if answer and sha256(answer.rstrip().encode()).hexdigest() in LEGACY_CHAT_SHA256:
@@ -250,10 +281,17 @@ preserved = []
 for heading, digests in LEGACY_SECTION_SHA256.items():
     current = section_for(out, heading)
     desired = section_for(src_text, heading)
-    if current and sha256(current.rstrip().encode()).hexdigest() in digests:
+    if heading in REMOVED_HEADINGS:
+        if current and sha256(current.rstrip().encode()).hexdigest() in digests:
+            out, _ = delete_section(out, heading)
+            upgraded.append(heading[3:])
+        elif current:
+            preserved.append(heading[3:])
+        continue
+    if current and desired and sha256(current.rstrip().encode()).hexdigest() in digests:
         out, _ = replace_section(out, heading, desired)
         upgraded.append(heading[3:])
-    elif current and current != desired:
+    elif current and desired and current != desired:
         preserved.append(heading[3:])
 for heading in HEADINGS:
     if has_heading(out, heading):
@@ -288,6 +326,9 @@ CLAUDEPY
 for cmd in "$src"/commands/*.md; do
   install_file "$cmd" "$dest/.claude/commands/$(basename "$cmd")"
 done
+install_file "$src/schema.md" "$dest/.claude/10x-schema.md"
+install_file "$src/check-files.sh" "$dest/.claude/10x-check.sh"
+chmod +x "$dest/.claude/10x-check.sh"
 install_claude
 mkdir -p "$dest/.snapshots"
 

@@ -57,7 +57,13 @@ class Workflow(unittest.TestCase):
                                      (TEMPLATE / "commands" / cmd.name).read_bytes())
                 self.assertFalse((project / ".claude/settings.json").exists())
                 self.assertTrue((project / ".snapshots").is_dir())
-                self.assertEqual(install(project).count("unchanged"), 3)
+                self.assertEqual((project / ".claude/10x-schema.md").read_bytes(),
+                                 (TEMPLATE / "schema.md").read_bytes())
+                check = project / ".claude/10x-check.sh"
+                self.assertEqual(check.read_bytes(),
+                                 (TEMPLATE / "check-files.sh").read_bytes())
+                self.assertTrue(check.stat().st_mode & 0o111)
+                self.assertEqual(install(project).count("unchanged"), 5)
                 self.assertFalse(list(project.rglob("*.bak.*")))
 
     def test_install_preserves_project_instructions(self):
@@ -142,6 +148,9 @@ class Workflow(unittest.TestCase):
         (stage / "10x/commands").mkdir(parents=True)
         shutil.copytree(TEMPLATE / "commands", stage / "10x/commands", dirs_exist_ok=True)
         shutil.copy(TEMPLATE / "CLAUDE.md", stage / "10x/CLAUDE.md")
+        shutil.copy(TEMPLATE / "schema.md", stage / "10x/schema.md")
+        shutil.copy(TEMPLATE / "check-files.sh", stage / "10x/check-files.sh")
+        (stage / "10x/check-files.sh").chmod(0o755)
         tarball = Path(temp) / "kit.tar.gz"
         subprocess.run(["tar", "-czf", str(tarball), "-C", str(Path(temp) / "stage"), "cc-kit-main"],
                        check=True)
@@ -157,6 +166,11 @@ class Workflow(unittest.TestCase):
             self.assertEqual(cmd.read_bytes(),
                              (TEMPLATE / "commands" / cmd.name).read_bytes())
         self.assertTrue((project / ".snapshots").is_dir())
+        self.assertEqual((project / ".claude/10x-schema.md").read_bytes(),
+                         (TEMPLATE / "schema.md").read_bytes())
+        check = project / ".claude/10x-check.sh"
+        self.assertEqual(check.read_bytes(), (TEMPLATE / "check-files.sh").read_bytes())
+        self.assertTrue(check.stat().st_mode & 0o111)
 
     def test_setup_from_pipe_installs_from_local_tarball(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -202,6 +216,141 @@ class Workflow(unittest.TestCase):
             self.assertIn("Kit files not found next to setup.sh", result.stdout)
             self._assert_installed(project)
             self.assertEqual(list(watch.iterdir()), [])
+
+    def _schema_required_headings(self):
+        text = (TEMPLATE / "schema.md").read_text().splitlines()
+        required = {}
+        in_req = False
+        current = None
+        for line in text:
+            if line == "## Required headings":
+                in_req = True
+                continue
+            if in_req and line.startswith("## "):
+                break
+            if in_req and line.startswith("### "):
+                current = line[4:]
+                required.setdefault(current, [])
+                continue
+            if in_req and current and line.startswith("- `## "):
+                required[current].append(line[len("- `"):-1])
+        return required
+
+    def _run_check(self, project):
+        claude = project / ".claude"
+        claude.mkdir(exist_ok=True)
+        schema = claude / "10x-schema.md"
+        if not schema.exists():
+            shutil.copy(TEMPLATE / "schema.md", schema)
+        script = claude / "10x-check.sh"
+        if not script.exists():
+            shutil.copy(TEMPLATE / "check-files.sh", script)
+            script.chmod(0o755)
+        return subprocess.run(
+            ["sh", str(script), str(project)],
+            text=True, capture_output=True,
+        )
+
+    def test_commands_reference_installed_schema_and_check_script(self):
+        build = (TEMPLATE / "commands/10x-build.md").read_text()
+        req = (TEMPLATE / "commands/10x-req.md").read_text()
+        self.assertIn(".claude/10x-schema.md", build)
+        self.assertIn(".claude/10x-schema.md", req)
+        self.assertIn(".claude/10x-check.sh", build)
+        self.assertIn("Do not close out until the check prints OK", build)
+        self.assertNotIn("Follow the file, trail, and card formats in CLAUDE.md", build)
+        self.assertNotIn("using the shape in CLAUDE.md", req)
+
+    def test_check_files_accepts_a_complete_fixture(self):
+        required = self._schema_required_headings()
+        self.assertEqual(set(required), {"owner-requirements.md", "agent-summary.md"})
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp)
+            for name, headings in required.items():
+                (project / name).write_text("\n".join(headings) + "\n")
+            shutil.copy(TEMPLATE / "schema.md", project / "10x-schema.md")
+            result = self._run_check(project)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.stdout, "OK\n")
+
+    def test_check_files_lists_missing_sections(self):
+        required = self._schema_required_headings()
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp)
+            (project / "owner-requirements.md").write_text("## Task\n")
+            (project / "agent-summary.md").write_text("## Trail\n")
+            shutil.copy(TEMPLATE / "schema.md", project / "10x-schema.md")
+            result = self._run_check(project)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("Missing in owner-requirements.md:", result.stdout)
+            self.assertIn("## Current target", result.stdout)
+            self.assertIn("## Slice board", result.stdout)
+            self.assertNotIn("OK\n", result.stdout)
+
+    def test_check_files_headings_stay_in_sync_with_schema(self):
+        required = self._schema_required_headings()
+        self.assertTrue(all(h.startswith("## ") for heads in required.values() for h in heads))
+        schema = (TEMPLATE / "schema.md").read_text()
+        for heading in [h for heads in required.values() for h in heads]:
+            self.assertIn("`%s`" % heading, schema)
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp)
+            shutil.copy(TEMPLATE / "schema.md", project / "10x-schema.md")
+            for name, headings in required.items():
+                (project / name).write_text("\n".join(headings) + "\n")
+            for name, headings in required.items():
+                for heading in headings:
+                    with self.subTest(file=name, heading=heading):
+                        broken = [h for h in headings if h != heading]
+                        (project / name).write_text("\n".join(broken) + "\n")
+                        result = self._run_check(project)
+                        self.assertEqual(result.returncode, 1, result.stdout)
+                        self.assertIn(heading, result.stdout)
+                (project / name).write_text("\n".join(headings) + "\n")
+
+    def test_setup_merges_claude_on_empty_custom_and_previous_kit(self):
+        with tempfile.TemporaryDirectory() as temp:
+            empty = Path(temp) / "empty"
+            empty.mkdir()
+            out = install(empty)
+            self.assertIn("installed", out)
+            self.assertIn("10x-schema.md", out)
+            self.assertIn("10x-check.sh", out)
+            self._assert_installed(empty)
+            rerun = install(empty)
+            self.assertEqual(rerun.count("unchanged"), 5)
+            self.assertIn("CLAUDE.md already has the kit sections: skipped", rerun)
+
+            custom = Path(temp) / "custom"
+            custom.mkdir()
+            custom_text = "# Local project\n\n## Files\n\nKeep client notes private.\n"
+            (custom / "CLAUDE.md").write_text(custom_text)
+            out = install(custom)
+            self.assertIn("Preserved existing non-template sections", out)
+            text = (custom / "CLAUDE.md").read_text()
+            self.assertTrue(text.startswith(custom_text))
+            self.assertIn("## Current target", text)
+            self.assertIn("## Readability and chat", text)
+            self.assertEqual(text.count("## Files"), 1)
+            before = (custom / "CLAUDE.md").read_bytes()
+            install(custom)
+            self.assertEqual(before, (custom / "CLAUDE.md").read_bytes())
+
+            previous = Path(temp) / "previous"
+            previous.mkdir()
+            old = subprocess.check_output(
+                ["git", "-C", str(ROOT), "show", "3fdf641:10x/CLAUDE.md"]
+            )
+            (previous / "CLAUDE.md").write_bytes(old)
+            out = install(previous)
+            self.assertIn("upgraded unchanged sections from the previous kit", out)
+            self.assertEqual((previous / "CLAUDE.md").read_bytes(),
+                             (TEMPLATE / "CLAUDE.md").read_bytes())
+            upgraded = (previous / "CLAUDE.md").read_text()
+            self.assertNotIn("## The Slice board", upgraded)
+            self.assertNotIn("## The summary trail", upgraded)
+            self.assertEqual(upgraded.count("# Live-build working agreement"), 1)
+            self.assertIn("already has the kit sections: skipped", install(previous))
 
     def test_product_walkthroughs_follow_order_and_point_to_real_code(self):
         examples = ROOT / "cases/WALKTHROUGHS.md"
@@ -272,9 +421,9 @@ class Workflow(unittest.TestCase):
             self.assertTrue(benefit.endswith("."))
             self.assertNotIn("=", benefit)
             self.assertIn("____", formula)
-        cmd = (TEMPLATE / "commands/10x-build.md").read_text()
-        self.assertIn("result and its unit on the left", cmd)
-        self.assertIn("don't force a time estimate", cmd)
+        schema = (TEMPLATE / "schema.md").read_text()
+        self.assertIn("result and its unit on the left", schema)
+        self.assertIn("don't force a time estimate", schema)
 
     def test_each_proposed_slice_connects_fix_value_and_remaining_gap(self):
         doc = (ROOT / "cases/WALKTHROUGHS.md").read_text()

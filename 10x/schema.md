@@ -1,0 +1,85 @@
+# File formats
+
+Use this file when you write `owner-requirements.md`, `agent-summary.md`, or `agent-rules.md`. After setup, it is installed at `.claude/10x-schema.md`. The always-on rules stay in `CLAUDE.md`. The slice design patterns stay in `/10x-build`.
+
+## Required headings
+
+The check script reads only this section. When a listed file is present, it must contain each heading below. Headings are written as their own lines.
+
+### owner-requirements.md
+
+- `## Current target`
+- `## Target history`
+- `## Task`
+- `## Notes`
+
+### agent-summary.md
+
+- `## Slice board`
+- `## Trail`
+
+## owner-requirements.md
+
+The file has four sections, in this order: `## Current target`, `## Target history`, `## Task`, and `## Notes`. /10x-req creates the file with those four headings. If a heading is missing, add it in that order without deleting existing Notes or Task lines.
+
+`## Current target` holds only the explicit build scope, selected or revised slice, and eval bar, in a few short lines. `## Target history` holds previous targets, newest first, each as one short line with the time. `## Task` holds the client's goal. `## Notes` holds client answers, business rules, and other facts, each as one short line at the end, newest last.
+
+Never put client answers or business rules in Current target. Never edit or delete an old Notes or Task line. Current target is replaced in place, and the old target is kept only in Target history. Do not leave two current targets.
+
+## agent-summary.md
+
+The file has two parts: `## Slice board` on top, then `## Trail`. If the file is missing, create it with those two headings.
+
+### Trail
+
+Prepend every new entry directly under `## Trail`. Never append, and never overwrite older entries.
+
+Every command except /10x-reset writes one entry, headed exactly like this, with the current time: **HH:MM /10x-<cmd>** (use the real command name, for example **14:02 /10x-build**). The no-goal stop in /10x-build is the other exception. A /10x-build call that stops because there is no goal yet writes no summary entry and takes no snapshot.
+
+Under the heading, open with one plain sentence saying what you did this call and why. Then write these parts, in this order, every time. Each item is one full plain sentence. Most important first. No jargon, and no arrow symbols. Explain any technical word the first time in a few plain words.
+
+Say this: one full, plain sentence I can say aloud. In a /10x-build entry that builds, it is the decision sentence.
+
+Needs you now: any bad row that would be released, any failed eval, and any stop-and-ask item, one line each. If there is nothing, write Nothing.
+
+Assumptions to confirm (build entries only): put a bold standalone heading here, followed by up to three bullets, most important first. Write each as one complete sentence I can say to the client unchanged, stating the provisional choice and its effect in plain language (for example, "For this first report, can we count only returns tied to a single order line and list the uncertain matches separately?"). If none affect the slice, write None. Keep full details in agent-rules.md, and keep resolved items out of the latest entry.
+
+Result: up to 3 lines with real numbers.
+
+Ask the client: list only the questions whose answers are needed to reach the current target, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Never pad, and do not duplicate an assumption or a blocker already listed above.
+
+Changes: only if a rule, the bar, or a hand edit changed. One plain sentence each, with the reason (the owner-requirements.md line, or default).
+
+Pull only the lines I need from agent-rules.md. Do not copy it in full.
+
+The decision sentence is: I'm building [resolved target] to [useful result], leaving out [boundary]. Lead with a client-provided number only if one is available and useful. /10x-build uses this as Say this when it builds and prints it before writing code.
+
+Every /10x-build entry that builds ends with a Demo pitch: three full, plain sentences I could say to the client as written. The first says what it caught, with one real example. The second says how we know it works and what it cannot do on its own; if anything bad still got through, say that first. The third is the built card's first Value line. No labels, no fragments, no shorthand.
+
+### Slice board
+
+The Slice board is the top of agent-summary.md. /10x-build writes it before writing code, and updates it in place on later calls. A /10x-build entry that stops at a blocker keeps or updates the board and marks the blocked slice's status as blocked. Each card is written for me to read aloud to the client.
+
+Restate the client decision before the board. Compare two plausible starting points; use findings to constrain the promise, not to redefine the goal. The board starts with three lines showing the progression from a low-effort, low-risk result to a medium-effort improvement to the highest-effort, highest-value outcome. Then come exactly three cards, in slice order. Each slice is useful and demoable once verified; a later slice does not have to automate an action.
+
+Use the same order for all three cards, whether waiting, building, or verified. Head each card with Slice N. <name> (<status>).
+
+1. **Fixes:** Open with the client problem this slice fixes and the useful outcome. Use one checked source example if it helps. For a waiting slice, describe what it would fix, not what it has already done.
+2. **How it decides:** Name the design pattern and who controls the next step, following the slice patterns in /10x-build. For a model workflow, name the call stages and fallback. For an agent, name the tool boundary and what makes it stop. If a model or agent is involved, name the stop rule, failure fallback, and predefined verification bar. Include checked examples and offline replay fixtures, and label simulated and live results separately.
+3. **Value:** Say the expected benefit in a complete sentence, then put the equation on its own line with the result and unit named on the left. See the Value line rules below.
+4. **Verify:** For a proposal, name the pass bar and the check. For a built card, give the exact reproduction command, result, one checked example, and any unverified limits. Note a material prerequisite or risk here.
+5. **Doesn't fix:** Close with the remaining gap and why the next slice is worth doing, if time and evidence allow. Slice 3 ends with the human handoff or what remains out of scope, never a fourth slice. State whether it can send, release, or change anything when that boundary matters.
+
+Compare Slice 1 to today's process and higher slices to the previous verified slice. End Slices 1 and 2 with the gap that motivates the next slice.
+
+Start the Value line with a plain sentence saying who benefits and how, so the owner can read it aloud without reading the math. On a separate line state the result, unit, and period (if applicable) on the left of the equation. For example: Estimated review hours saved per month = cases per month x (minutes before - minutes after) ÷ 60. Use the unit that fits the benefit, such as time, dollars, or cases resolved; divide by 60 only to convert minutes to hours. Use today's process as the Slice 1 baseline, then measure each later slice's incremental value against the previous verified slice. If you calculate net savings, subtract the added model, tool, and review costs where applicable. Do not count the same benefit twice.
+
+The sentence that explains the benefit should not include an equals sign. Put the equation on the next line, with the result and its unit on the left. Pick a unit that fits the benefit; don't force a time estimate. Leave unknowns blank and distinguish estimates from measured results. Use client-confirmed inputs or explicitly labeled measurements. Leave unknown inputs as blanks and name the number to ask for; do not invent a total or treat sample records as monthly volume. Distinguish projected value from measured value. Do not mistake dollars flagged for dollars saved.
+
+Before publishing the board, check that all three cards start with Fixes, name the design pattern, show a value calculation, and end with Doesn't fix. If you cite a record, check the ID and details against the source first.
+
+## agent-rules.md
+
+Write agent-rules.md in plain words, most important first (top 3, then the rest). Each rule: bold the key words, one plain sentence of what was decided, one short line of why, a tag (sure, guess, or ask client), and a source line that points at the line in owner-requirements.md, or default if you guessed. No jargon, no paragraphs.
+
+The file has four sections, in this order. Rules and limits (the business rules and the 3 to 5 key design choices, plus the rules the code enforces, each with one line saying where). Switches (on/off items in plain words, for example: agent can send money: off). Test set (the pass bar, the named bad row IDs each with one plain line on why it is bad and the decision it should get, the test counts, and the last results). Machine table (two columns: key, value; keep it in sync with the items above it). I never open the machine table.
