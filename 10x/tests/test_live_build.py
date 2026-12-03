@@ -357,10 +357,12 @@ class Workflow(unittest.TestCase):
 
     def test_product_walkthrough_follows_order_and_points_to_real_code(self):
         examples = ROOT / "cases/WALKTHROUGHS.md"
-        labels = ["Product", "Workflow", "Today's task", "Inputs", "What we do", "Output", "Code pointers"]
+        labels = ["Product", "Workflow", "Today's task", "Inputs", "What we do", "Output", "What we checked", "Code pointers"]
         body = (TEMPLATE / "commands/10x-build.md").read_text()
         self.assertEqual(re.findall(r"(?m)^   - \*\*([^*]+):\*\*", body), labels)
-        self.assertIn("not a fixed sentence count", body)
+        self.assertIn("not by a fixed sentence or item count", body)
+        self.assertIn("30 seconds to 1 minute", body)
+        self.assertIn("What we checked", body)
         cases = dict(re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", examples.read_text().split("\n## Slice proposals", 1)[0]))
         text = cases["Returns"]
         fields = re.findall(r"(?m)^\*\*([^*]+):\*\* (.+)$", text)
@@ -416,9 +418,12 @@ class Workflow(unittest.TestCase):
         board = doc.split("## Example three-slice board: Returns", 1)[1].split("## Slice rehearsal results", 1)[0]
         values = re.findall(
             r"(?m)^ *\*\*Value:\*\* ([^\n]+)\n\n *\*\*"
-            r"((?:Estimated|Additional) hours saved per (?:month|year|close) vs\. [^*]+)"
+            r"((?:Estimated|Additional) [^*]+)"
             r"\*\* = ([^\n]+)", board)
         self.assertEqual(len(values), 3)
+        self.assertIn("**Estimated hours saved per month vs. today**", board)
+        self.assertIn("**Estimated hours saved per month vs. today** = cases per month (____) × (minutes before - minutes after) ÷ 60.",
+                      (TEMPLATE / "schema.md").read_text())
         for benefit, result, formula in values:
             self.assertTrue(benefit.endswith("."))
             self.assertNotIn("=", benefit)
@@ -440,7 +445,7 @@ class Workflow(unittest.TestCase):
     def test_commands_ask_for_llm_in_slice_2_agent_in_slice_3_and_the_bias_line(self):
         plan = (TEMPLATE / "commands/10x-build.md").read_text().split("## 2. Plan", 1)[1].split("## 3. Build", 1)[0]
         self.assertIn("Favor the design that shows the most customer value in the demo, even at higher token cost.", plan)
-        self.assertRegex(plan, r"Slice 2: code-directed workflow with LLM calls\.\*\* Slice 2 is expected to use LLM calls")
+        self.assertRegex(plan, r"Slice 2: LLM calls with validation and a fallback\.\*\* Slice 2 is expected to use LLM calls")
         self.assertRegex(plan, r"Slice 3: bounded agent by default\.\*\* Plan a bounded agent")
         self.assertIn("If the card does not use an agent, it must say why in one sentence.", plan)
         self.assertRegex(plan, r"Slice 1: deterministic baseline\.\*\* Keep it runnable without an LLM")

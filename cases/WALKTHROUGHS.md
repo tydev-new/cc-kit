@@ -16,9 +16,9 @@ These are offline rehearsals based on the shipped code and synthetic records, no
 
 **Output:** The CLI summarizes existing authorization outcomes or prints the decision and reasons for one request. It doesn't show which urgent requests are closest to overdue.
 
-**Code pointers:** [`cli.py:build_engine`](prior-auth/repo/priorauth/cli.py) loads the inputs; [`engine.py:Engine.decide`](prior-auth/repo/priorauth/engine.py) makes the existing decision.
+**What we checked:** The extract includes urgent rows without explicit time zones, including PA-2026-006179. The extract alone does not establish the correct time zone.
 
-**Checked finding.** The extract includes urgent rows without explicit time zones, including PA-2026-006179. The extract alone does not establish the correct time zone.
+**Code pointers:** [`cli.py:build_engine`](prior-auth/repo/priorauth/cli.py) loads the inputs; [`engine.py:Engine.decide`](prior-auth/repo/priorauth/engine.py) makes the existing decision.
 
 ## Returns
 
@@ -30,13 +30,13 @@ These are offline rehearsals based on the shipped code and synthetic records, no
 
 **Inputs:** One warehouse row records a return line with a product and reason. An order line records what was sold.
 
-**What we do:** The current summary adds one count for each warehouse row under its recorded reason, even if the row is duplicated or the order link is unclear. It doesn't check those links before counting.
+**What we do:** The current summary adds one count for each warehouse row under its recorded reason. It does not check for duplicate rows or confirm the order link before counting, and it does not group similar reason spellings or read notes.
 
 **Output:** The existing report lists counts and computed refunds by reason and by product category. It doesn't show a product-and-reason shortlist backed by orders.
 
-**Code pointers:** [`src/cli.ts:main`](returns/repo/src/cli.ts) starts the report; [`summary.ts:summarize`](returns/repo/src/reports/summary.ts) ranks reasons.
+**What we checked:** The printed warehouse refund total is not a number the COO can quote, because WMS1 amounts look like cents and WMS2 amounts look like dollars; that unit reading is an inference. The Ridgeline Boot is 201 of 982 return rows. RMA-000038 appears twice with the same details, and RMA-000053 appears under two order IDs.
 
-**Checked finding.** RMA-000038 appears twice with the same details; RMA-000053 appears under two order IDs. The existing reason report counts those rows as received.
+**Code pointers:** [`src/cli.ts:main`](returns/repo/src/cli.ts) starts the report; [`summary.ts:summarize`](returns/repo/src/reports/summary.ts) ranks reasons.
 
 ## Ledger Recon
 
@@ -52,9 +52,9 @@ These are offline rehearsals based on the shipped code and synthetic records, no
 
 **Output:** The report flags ledger payments with no processor sale for the same reference and amount. It doesn't compare the net processor settlement with a corresponding bank entry.
 
-**Code pointers:** [`recon/cli.py:build`](ledger-recon/repo/recon/cli.py) imports the files; [`unmatched_ledger.sql`](ledger-recon/repo/queries/unmatched_ledger.sql) is the current ledger-to-processor check.
+**What we checked:** Some bank entries include a specific settlement reference. Others, like BK10000686, lack one. A merchant hint does not establish a match.
 
-**Checked finding.** Some bank entries include a specific settlement reference. Others, like BK10000686, lack one. A merchant hint does not establish a match.
+**Code pointers:** [`recon/cli.py:build`](ledger-recon/repo/recon/cli.py) imports the files; [`unmatched_ledger.sql`](ledger-recon/repo/queries/unmatched_ledger.sql) is the current ledger-to-processor check.
 
 ## Slice proposals
 
@@ -114,49 +114,53 @@ These are proposals, not claims about shipped features or measured savings. Use 
 
 ## Example three-slice board: Returns
 
-The COO needs to know where Ops should investigate rising return costs. Compare a product-and-reason shortlist with a refund-dollar ranking. Start with the shortlist: we can trace counts back to orders, but have not tied the dollar totals out with Finance. Blanks are client inputs or measurements to collect.
+The COO needs to decide where Ops should act first to cut return cost, and he needs a number he can trust before he acts. Compare a customer fraud screen with a product-and-reason picture. The fraud screen is weakly supported: the extracts have no payment or address fields, and Marcus does not want to punish good customers who need a different size. Start with the product-and-reason picture, first making the money and the labels trustworthy. Blanks are client inputs or measurements to collect.
 
-### Slice 1. Give Ops a place to start investigating (proposed)
+- Slice 1: a trusted ranking of return cost by product and standard reason (low effort, no LLM).
+- Slice 2: a model reads inconsistent reasons and notes and labels the likely cause with quoted evidence (medium effort).
+- Slice 3: investigator agents test the leading causes and propose Ops tickets for approval (highest payoff, highest risk).
 
-**Fixes:** Ops doesn't know which product and reported reason deserve a closer look. Show a short ranked list with example orders. One duplicated defect row illustrates why the existing reason report isn't enough; removing that risk is part of making the shortlist credible.
+### Slice 1. Trusted ranking of return cost by product and reason (proposed)
 
-**How it decides:** Code matches order, line, and product, then ranks product-and-reason combinations by matched return-line count. List exceptions separately. No refund-dollar or frequency-per-unit-sold claims.
+**Fixes:** Marcus cannot act on a warehouse total that mixes WMS1 amounts as dollars with WMS2 dollar amounts, or on a reason table with many spellings. This slice accounts for every row, reconciles warehouse amounts against order-line prices, maps official and obvious reason aliases with a written table, and gives Ops a ranked table of refunded dollars by product and standard reason, with the Ridgeline Boot at the top and doubtful rows listed separately.
 
-**Value:** Ops could spend less time deciding which product to investigate first.
+**How it decides:** Deterministic code, runnable without an LLM, and kept as the fallback for every later slice. Exact duplicate RMA copies are counted once. Rows whose stated order does not own the line, and SKUs that do not match the catalog as written, go to a review list. Reason mapping is a written table, not a model. Warehouse amounts are compared with order-line price times quantity, and units that do not reconcile go to review rather than being assumed. Compared with today's report, which prints an unusable warehouse total and no product view, this is the first number Marcus can quote.
 
-**Estimated hours saved per month vs. today** = reports per month (____) × minutes saved per report (____) ÷ 60.
+**Value:** Ops and finance stop reconciling the warehouse numbers by hand and can start on the right product the same day.
 
-**Verify:** Each eligible return line contributes once; the shortlist includes traceable order IDs, and duplicate or unmatched rows are accounted for separately.
+**Estimated hours saved per month vs. today** = monthly return reviews (____) × (minutes to reconcile by hand (____) minus minutes with the ranked table (____)) ÷ 60.
 
-**Doesn't fix:** Similar reasons may still have different labels. Slice 2 groups them without hiding uncertainty.
+**Verify:** Pass bar: all return rows are counted as used, duplicate, or review, and the cleaned total ties to price times quantity for rows that reconcile, with the rest listed. Run `npm test` plus the new checks, then hand-check a WMS1 amount, a WMS2 amount on a discounted order, and one exact duplicate RMA.
 
-### Slice 2. Group inconsistent reasons (proposed)
+**Doesn't fix:** It shows what was reported, not why. Free-text reasons and exception notes are still unread, so the next slice reads them.
 
-**Fixes:** Different wording for the same return reason makes it hard for Ops to see which category deserves attention.
+### Slice 2. Read reasons and notes for the likely cause (proposed)
 
-**How it decides:** Code maps obvious aliases and calls the LLM for ambiguous records. Use one or several structured calls in a code-directed sequence. Check the cited evidence and keep unsupported labels in review.
+**Fixes:** The same cause is spelled many ways, and many eligible rows have a reason the official list does not include. This slice labels each return with a likely cause and a quote from the record, so Ops can see whether the Ridgeline Boot is a defect, a sizing problem, or a shipping problem.
 
-**Value:** Ops could spend less time sorting unclear return reasons by hand.
+**How it decides:** A workflow with three LLM calls. The first call extracts the cause and a quote from the reason, notes, and condition. The second call reviews the label against the quote and the condition and flags conflicts. The third call drafts one plain sentence per top product. Code validates the schema, requires the quote to appear in the record text, and sends unsupported labels to review. If the model is unavailable or invalid, it falls back to Slice 1's rule mapping and says so. Verification bar: a labeled set comparing Slice 1 and Slice 2 on correct, wrong, and unresolved. Offline replay fixtures are labeled as replay, not as live results. Record text is treated as data, not instructions.
 
-**Additional hours saved per month vs. Slice 1** = ambiguous return lines per month (____) × net minutes saved per line after review (____) ÷ 60. Track model cost separately.
+**Value:** Ops gets a cause for rows that the rule mapping could only call "other", so fewer returns stay unexplained.
 
-**Verify:** On a labeled set, compare correctly resolved, wrong, and unresolved labels with Slice 1; reject a label that lacks source evidence.
+**Additional hours saved per month vs. Slice 1** = rows per month needing a cause (____) × share the model resolves correctly (____) × minutes per row (____) ÷ 60, minus review time for flagged rows (____). Model cost is tracked separately.
 
-**Doesn't fix:** A reason label says what was reported, not what caused it. Slice 3 can investigate one recurring pattern.
+**Verify:** On the labeled set, report coverage, wrong answers, and unresolved rows next to Slice 1. Reject any label whose quote is not in the record. Prove the fallback by running with the model off.
 
-### Slice 3. Investigate one recurring pattern (proposed)
+**Doesn't fix:** Each row is labeled alone. It cannot say whether defects cluster by size, receipt date, or warehouse, or whether a few customers return a lot. The next slice investigates.
 
-**Fixes:** Ops has a flagged pattern but still has to gather evidence before deciding what to do.
+### Slice 3. Investigator agents test the leading causes (proposed)
 
-**How it decides:** A bounded agent chooses among return notes, product details, and available shipping records. It returns cited findings or an unresolved handoff and stops at the lookup or time limit.
+**Fixes:** Marcus asked whether it is fraud, sizing, shipping, or one bad product. This slice puts one bounded investigator agent on each of the top products, plus a reviewer agent, to test those causes and return a recommendation with evidence, or an explicit unresolved result.
 
-**Value:** Ops could spend less time gathering evidence and preparing each follow-up.
+**How it decides:** Each investigator agent chooses its next step among read-only lookups and code run in a scratch copy of the data, with hard limits on tool calls and time. The reviewer agent rechecks every claim against numbers computed by code and rejects any claim without evidence. Customer patterns are flagged for review only, never as an accusation. Agents may propose a typed action, an ops investigation ticket with evidence. Code shows a preview and validates the target. A person must approve that exact ticket, and code revalidates before applying it to a stub in the demo. No refunds, no customer blocks, and no edits to original records. Secrets, network sends, and source deletes are off limits. Stop rule: the limits above or a reviewer rejection, then return unresolved. Fallback: Slice 2 labels and the Slice 1 ranking. Replay fixtures are labeled replay.
 
-**Additional hours saved per month vs. Slice 2** = investigations per month (____) × net minutes saved per investigation after human review (____) ÷ 60. Track agent cost separately.
+**Value:** Ops gets an evidence-backed first action per top product instead of starting each investigation from scratch, and Marcus can see what to fix first.
 
-**Verify:** For one known pattern and one missing-evidence case, verify citations and stopping behavior. The agent must not change refunds or policy.
+**Estimated return cost avoided per quarter vs. Slice 2** = Ridgeline Boot returns per quarter (____) × refund per return (____) × share removed by the fix (____).
 
-**Doesn't fix:** The agent cannot prove a cause without evidence or make an operational change. An Ops owner decides what to investigate or change.
+**Verify:** Run the replay of the investigators and the reviewer, then the action-gate tests: unapproved ticket blocked, changed ticket blocked, one approved ticket written to the stub, retry not duplicated. Name what was replayed and what was live.
+
+**Doesn't fix:** It cannot send, refund, block a customer, or change policy. The Ops owner decides what to do with each ticket.
 
 ## Slice rehearsal results
 

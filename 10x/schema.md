@@ -56,6 +56,12 @@ The decision sentence is: I'm building [resolved target] to [useful result], lea
 
 Every /10x-build entry that builds ends with a Demo pitch: three full, plain sentences I could say to the client as written. The first says what it caught, with one real example. The second says how we know it works and what it cannot do on its own; if anything bad still got through, say that first. The third is the built card's first Value line. No labels, no fragments, no shorthand.
 
+### Project in 30 seconds
+
+On the first /10x-build, write this in chat and in the trail, before proposing slices, with these labels in order: Product, Workflow, Today's task, Inputs, What we do, Output, What we checked, Code pointers.
+
+Write it so I can say it aloud in 30 seconds to 1 minute during an interview. Scope it by the need to describe the work clearly, and by that time limit, not by a fixed sentence or item count. The Product, Workflow, Today's task, Inputs, What we do, Output, and Code pointers lines describe the product and the code only, with no findings. What we checked holds only the findings that matter for the client goal, still inside that spoken time. Put the full data audit in the trail, and put open questions under Ask the client.
+
 ### Slice board
 
 The Slice board is the top of agent-summary.md. /10x-build writes it before writing code, and updates it in place on later calls. A /10x-build entry that stops at a blocker keeps or updates the board and marks the blocked slice's status as blocked. Each card is written for me to read aloud to the client.
@@ -72,7 +78,7 @@ Use the same order for all three cards, whether waiting, building, or verified. 
 
 Compare Slice 1 to today's process and higher slices to the previous verified slice. End Slices 1 and 2 with the gap that motivates the next slice.
 
-Start the Value line with a plain sentence saying who benefits and how, so the owner can read it aloud without reading the math. On a separate line state the result, unit, and period (if applicable) on the left of the equation. For example: Estimated review hours saved per month = cases per month x (minutes before - minutes after) ÷ 60. Use the unit that fits the benefit, such as time, dollars, or cases resolved; divide by 60 only to convert minutes to hours. Use today's process as the Slice 1 baseline, then measure each later slice's incremental value against the previous verified slice. If you calculate net savings, subtract the added model, tool, and review costs where applicable. Do not count the same benefit twice.
+Start the Value line with a plain sentence saying who benefits and how, so the owner can read it aloud without reading the math. On a separate line state the result, unit, and period (if applicable) on the left of the equation. For example: **Estimated hours saved per month vs. today** = cases per month (____) × (minutes before - minutes after) ÷ 60. Use the unit that fits the benefit, such as time, dollars, or cases resolved; divide by 60 only to convert minutes to hours. Use today's process as the Slice 1 baseline, then measure each later slice's incremental value against the previous verified slice. If you calculate net savings, subtract the added model, tool, and review costs where applicable. Do not count the same benefit twice.
 
 The sentence that explains the benefit should not include an equals sign. Put the equation on the next line, with the result and its unit on the left. Pick a unit that fits the benefit; don't force a time estimate. Leave unknowns blank and distinguish estimates from measured results. Use client-confirmed inputs or explicitly labeled measurements. Leave unknown inputs as blanks and name the number to ask for; do not invent a total or treat sample records as monthly volume. Distinguish projected value from measured value. Do not mistake dollars flagged for dollars saved.
 

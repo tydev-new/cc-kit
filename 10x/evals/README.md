@@ -49,5 +49,5 @@ That copies the candidate to `golden/approved/`. The candidate folder is left un
 
 ## How a later run is scored
 
-1. Shape gate (`check-shape.sh`): required labels, three cards, Slice 1 without an LLM, Slice 2 with LLM calls and a fallback, Slice 3 an agent or a one-sentence reason, the safety boundary. A run that fails this gate fails overall.
+1. Shape gate (`check-shape.sh`): the eight Explore labels, three cards, Slice 1 without an LLM, Slice 2 with LLM calls and a fallback, Slice 3 an agent or a one-sentence reason, the safety boundary. A run that fails this gate fails overall.
 2. Baseline comparison: a reviewer checks that the run states the same facts, points to the same files, and proposes the same kind of design for each slice, at the same ambition and the same safety boundary. Each material difference is labeled worse, equivalent, or better. A worse difference fails the run.

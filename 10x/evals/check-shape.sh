@@ -21,15 +21,25 @@ has() { grep -Eqi -- "$1" "$2"; }
 case "$mode" in
 explore)
   order=$(awk '
-    BEGIN { n = split("Product|Workflow|Today\047s task|Inputs|What we do|Output|Code pointers", w, "|") }
+    BEGIN { n = split("Product|Workflow|Today\047s task|Inputs|What we do|Output|What we checked|Code pointers", w, "|") }
     { line = $0; gsub(/[*_`]/, "", line); sub(/^[ \t>-]+/, "", line)
       for (i = 1; i <= n; i++) if (index(line, w[i] ":") == 1) printf "%s|", w[i] }
   ' "$file")
-  want="Product|Workflow|Today's task|Inputs|What we do|Output|Code pointers|"
-  [ "$order" = "$want" ]; report E1 $? "The seven labels appear once each, in order, with Code pointers last"
+  want="Product|Workflow|Today's task|Inputs|What we do|Output|What we checked|Code pointers|"
+  [ "$order" = "$want" ]; report E1 $? "The eight labels appear once each, in order, with What we checked before Code pointers"
   ! has "slice [123]|we should build|i recommend|proposal" "$file"; report E2 $? "Explore does not propose fixes or rank slices"
   [ "$(grep -Ec '[0-9][0-9,.]*' "$file")" -ge 3 ]; report E3 $? "Findings cite checked numbers or record ids"
   has "unknown|not confirmed|to confirm|not known|assum|inferr?ed|infer" "$file"; report E4 $? "Observations are separated from what is unknown or inferred"
+  # What we do should describe the code, not the audit. Dollar amounts and record
+  # ids are reliable to flag. Ordinary counts are left to the reviewer.
+  awk '
+    BEGIN { on=0 }
+    { line=$0; gsub(/[*_`]/, "", line); sub(/^[ \t>-]+/, "", line) }
+    index(line, "What we do:")==1 { on=1; sub(/^What we do:[ \t]*/, "", line) }
+    on && index(line, "Output:")==1 { exit }
+    on { body = body " " line }
+    END { if (body ~ /\$[0-9]/ || body ~ /RMA-[0-9]/) exit 1; exit 0 }
+  ' "$file"; report E5 $? "What we do has no dollar amounts or record ids"
   ;;
 plan)
   heads=$(grep -Ec '^###? Slice [123]\. .+\((proposed|waiting|building|built|verified|blocked)\)' "$file")
@@ -48,9 +58,22 @@ plan)
   has "today|current report|existing report|by hand|manual" "$cards1"; report P4 $? "Slice 1 compares with today's process"
   has "(llm|model)[a-z ]* calls?|calls? (the |a )?(llm|model|claude)" "$cards2"; report P5 $? "Slice 2 uses LLM calls"
   has "fallback|falls back|fall back" "$cards2"; report P6 $? "Slice 2 names a fallback"
-  has "agent" "$cards3" && has "limit|stops|stop rule|budget" "$cards3"; a=$?
-  has "because|why not|no agent|does not use an agent|doesn't use an agent" "$cards3" && ! has "agent" "$cards3"; b=$?
-  [ $a -eq 0 ] || [ $b -eq 0 ]; report P7 $? "Slice 3 uses a bounded agent, or gives a one-sentence reason it does not"
+  # P7: a named agent in Slice 3 How it decides, or an explicit reason sentence.
+  # Case insensitive. The word "agent" anywhere else on the card does not count.
+  awk '
+    /^\*\*How it decides:\*\*/ { on=1 }
+    on && /^\*\*/ && !/How it decides/ { exit }
+    on { print }
+  ' "$cards3" > "$d/h3"
+  if grep -Eqi '\bagents?\b' "$d/h3"; then
+    p7=0
+  elif grep -Eqi "does not use an? agents?|doesn['']t use an? agents?|no agent|not using an? agent" "$cards3" &&
+       grep -Eqi 'because' "$cards3"; then
+    p7=0
+  else
+    p7=1
+  fi
+  report P7 $p7 "Slice 3 How it decides names an agent, or the card gives a reason sentence why not"
   for n in 1 2 3; do
     grep -Eq '^\*\*(Estimated|Additional) [a-z ]+ (per|vs)[^*]*\*\* = .+' "$d/$n" || bad=1
   done; [ -z "${bad:-}" ]; report P8 $? "Every Value has an equation line with the result and unit on the left"
