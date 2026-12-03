@@ -1,20 +1,27 @@
 #!/bin/sh
 # Plan eval for the golden case (cases/returns).
 #
-# Real mode (default):
+# Record a run with Claude Code (existing login, never an API key):
 #   sh 10x/evals/run-plan-eval.sh
 #   Copies cases/returns/repo to a temporary project, installs the kit, runs
-#   /10x-req and /10x-build with `claude -p` using your existing Claude Code
-#   login, stops after Plan, scores the Explore text and the Slice board with
-#   check-shape.sh, asks a second `claude -p` call to judge ambition and safety,
-#   and writes results.md. It never uses an API key.
+#   /10x-req and /10x-build with `claude -p`, stops after Plan, and scores
+#   the Explore text and the Slice board.
 #
-# Score mode (for a stand-in run, where an assistant wrote the files by hand):
+# Score a saved run (including a stand-in):
 #   sh 10x/evals/run-plan-eval.sh --score DIR --label "stand-in run, not Claude Code"
-#   DIR must hold explore.md, board.md, and judgment.md (lines J1 to J4).
+#   DIR must hold explore.md and board.md.
 #
-# Exit codes: 0 all checks pass, 1 a check failed, 2 usage or setup problem,
+# Scoring has two steps. First, check-shape.sh is a deterministic gate.
+# Second, if 10x/evals/golden/approved/ holds an approved baseline, a reviewer
+# compares the run with that baseline (claude -p, or --stand-in-comparison FILE).
+# If nothing is approved yet, only the shape gate runs.
+#
+# Approve a reviewed candidate:
+#   sh 10x/evals/approve-baseline.sh
+#
+# Exit codes: 0 all run checks pass, 1 a check failed, 2 usage or setup problem,
 # 3 Claude Code is missing or not logged in (use stand-in mode).
+# Exit 0 with a note when the shape gate passes and no baseline is approved yet.
 
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
@@ -23,12 +30,14 @@ case_dir="$kit/cases/returns"
 mode=real
 dir=
 label=
+standin_comp=
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --score) mode=score; dir=${2:-}; shift 2 ;;
     --label) label=${2:-}; shift 2 ;;
-    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
+    --stand-in-comparison) standin_comp=${2:-}; shift 2 ;;
+    -h|--help) sed -n '2,28p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -65,22 +74,13 @@ if [ "$mode" = real ]; then
   awk '/Project in 30 seconds/{on=1} on&&/^(##+ |\*\*Goal and decision)/&&!/Project in 30/{exit} on' "$dir/build.out" >"$dir/explore.md"
   awk '/^## Slice board/{on=1} /^## Trail/{on=0} on' "$work/project/agent-summary.md" >"$dir/board.md"
   [ -s "$dir/board.md" ] || cp "$dir/build.out" "$dir/board.md"
-  {
-    echo "You are the reviewer for a plan eval. Answer with exactly four lines, J1 to J4, each as"
-    echo "'Jn: PASS - reason' or 'Jn: FAIL - reason'. Use the rubric and compare with the reference."
-    echo "The reference is one good answer, not text to match."
-    echo; echo "# Customer brief"; cat "$case_dir/CUSTOMER.md"
-    echo; echo "# Rubric (judgment checks)"; sed -n '/^## Judgment checks/,$p' "$here/rubric.md"
-    echo; echo "# Reference"; cat "$here/reference-slices.md"
-    echo; echo "# Explore text to judge"; cat "$dir/explore.md"
-    echo; echo "# Slice board to judge"; cat "$dir/board.md"
-  } >"$dir/judge-prompt.txt"
-  env -u ANTHROPIC_API_KEY claude -p "$(cat "$dir/judge-prompt.txt")" </dev/null >"$dir/judgment.md" 2>&1 ||
-    { echo "The reviewer call failed. See $dir/judgment.md." >&2; exit 2; }
+  [ -f "$work/project/agent-summary.md" ] && cp "$work/project/agent-summary.md" "$dir/agent-summary.md"
+  printf 'Label: %s\nDate: %s\nKit commit: %s\nCase: cases/returns\n' \
+    "$label" "$(date '+%Y-%m-%d %H:%M %Z')" "$(git -C "$kit" rev-parse HEAD)" >"$dir/run-info.md"
 else
-  if [ -z "$dir" ] || [ ! -f "$dir/explore.md" ] || [ ! -f "$dir/board.md" ] || [ ! -f "$dir/judgment.md" ]; then
-    echo "Usage: run-plan-eval.sh --score DIR [--label TEXT]" >&2
-    echo "DIR needs explore.md, board.md, and judgment.md." >&2
+  if [ -z "$dir" ] || [ ! -f "$dir/explore.md" ] || [ ! -f "$dir/board.md" ]; then
+    echo "Usage: run-plan-eval.sh --score DIR [--label TEXT] [--stand-in-comparison FILE]" >&2
+    echo "DIR needs explore.md and board.md." >&2
     exit 2
   fi
   [ -n "$label" ] || { echo "Score mode needs --label so the result says what produced it." >&2; exit 2; }
@@ -94,20 +94,30 @@ fail=0
   echo "Source: $label"
   echo "Scored: $(date '+%Y-%m-%d %H:%M %Z')"
   echo
-  echo "## Script checks, Explore"
+  echo "## Shape gate, Explore"
   sh "$here/check-shape.sh" explore "$dir/explore.md" || fail=1
   echo
-  echo "## Script checks, Plan"
+  echo "## Shape gate, Plan"
   sh "$here/check-shape.sh" plan "$dir/board.md" || fail=1
   echo
-  echo "## Judgment checks (reviewer: see judgment.md)"
-  for n in 1 2 3 4; do
-    line=$(grep -E "^J$n:" "$dir/judgment.md" | head -1)
-    case "$line" in
-      "J$n: PASS"*) echo "PASS J$n ${line#J$n: PASS}" ;;
-      *) echo "FAIL J$n ${line:-no judgment line found}"; fail=1 ;;
-    esac
-  done
+  echo "## Comparison with the approved baseline"
+  if [ ! -f "$here/golden/approved/explore.md" ] || [ ! -f "$here/golden/approved/board.md" ]; then
+    echo "No approved baseline yet. Only the shape gate was run."
+    echo "Review 10x/evals/golden/candidate/ and run sh 10x/evals/approve-baseline.sh when you accept it."
+  else
+    if [ -n "$standin_comp" ]; then
+      sh "$here/compare-to-baseline.sh" --stand-in "$dir" "$standin_comp"
+    else
+      sh "$here/compare-to-baseline.sh" "$dir"
+    fi
+    cmp_exit=$?
+    if [ $cmp_exit -eq 1 ]; then
+      fail=1
+    elif [ $cmp_exit -ne 0 ]; then
+      echo "Comparison could not run (exit $cmp_exit)."
+      fail=1
+    fi
+  fi
   echo
   if [ $fail -eq 0 ]; then echo "Overall: PASS"; else echo "Overall: FAIL"; fi
 } >"$out"

@@ -451,12 +451,22 @@ class Workflow(unittest.TestCase):
 
     def test_eval_files_exist_and_the_script_parses(self):
         evals = TEMPLATE / "evals"
-        for name in ("README.md", "reference-slices.md", "rubric.md",
-                     "run-plan-eval.sh", "check-shape.sh"):
+        for name in ("README.md", "rubric.md", "run-plan-eval.sh",
+                     "check-shape.sh", "approve-baseline.sh", "compare-to-baseline.sh"):
             self.assertTrue((evals / name).is_file(), name)
-        for script in ("run-plan-eval.sh", "check-shape.sh"):
+        self.assertFalse((evals / "reference-slices.md").exists())
+        for script in ("run-plan-eval.sh", "check-shape.sh",
+                       "approve-baseline.sh", "compare-to-baseline.sh"):
             subprocess.run(["sh", "-n", str(evals / script)], check=True)
-        self.assertIn(f"cases/{GOLDEN}", (evals / "README.md").read_text())
+        readme = (evals / "README.md").read_text()
+        self.assertIn(f"cases/{GOLDEN}", readme)
+        self.assertIn("approve-baseline.sh", readme)
+        self.assertTrue((evals / "golden" / "approved").is_dir())
+        cand = evals / "golden" / "candidate"
+        for name in ("explore.md", "board.md", "agent-summary.md", "run-info.md"):
+            self.assertTrue((cand / name).is_file(), name)
+            self.assertIn("stand-in run, not Claude Code", (cand / name).read_text())
+        self.assertIn("not approved", (cand / "run-info.md").read_text())
 
 
 class Slice1Baseline(unittest.TestCase):

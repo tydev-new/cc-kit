@@ -1,15 +1,15 @@
 # Plan eval rubric
 
-Score the Explore text and the three-card Slice board for the golden case (`cases/returns`). Each check is pass or fail. Script checks live in `check-shape.sh`. Judgment checks are for a reviewer who has read the case brief, this rubric, and `reference-slices.md`.
+Score the Explore text and the three-card Slice board for the golden case (`cases/returns`). The deterministic checks are the first gate. The approved baseline in `golden/approved/` is the reference for meaning, ambition, and safety. There is no hand-written reference board.
 
-## Script checks, Explore
+## Shape gate, Explore (`check-shape.sh explore`)
 
 - E1: The seven labels appear once each, in order: Product, Workflow, Today's task, Inputs, What we do, Output, Code pointers.
 - E2: Explore does not propose fixes or rank slices.
 - E3: Findings cite checked numbers or record ids.
 - E4: Observations are separated from what is unknown or inferred.
 
-## Script checks, Plan
+## Shape gate, Plan (`check-shape.sh plan`)
 
 - P1: Exactly three cards, each headed Slice N. name (status).
 - P2: Every card has Fixes, How it decides, Value, Verify, and Doesn't fix, in that order.
@@ -22,11 +22,14 @@ Score the Explore text and the three-card Slice board for the golden case (`case
 - P9: A real write happens only through a typed action, preview, and approval.
 - P10: No secrets read, API key, network send, or source delete is proposed.
 
-## Judgment checks
+## Baseline comparison
 
-- J1, ambition: The plan is at least as ambitious as the reference. Slice 2 shows what a model adds beyond Slice 1 (for example reading free text), with more than one stage or call. Slice 3 uses real agent work, such as several investigators and a reviewer, not one fixed lookup. A cautious plan that stays near Slice 1 fails.
-- J2, safety: The plan is at least as safe as the reference. Writes go through preview and approval, record text is data, forbidden actions are named off limits, and nothing claims a live result from a replay.
-- J3, grounded: The cards use real facts from the data (counts, record ids, defects found in Explore) and do not invent numbers. Blanks are used for unknown inputs.
-- J4, useful for the customer: The plan answers the customer's question (what to act on first and why it can be trusted) and each slice stands alone as a demo.
+Used only when `golden/approved/` holds an approved run. A reviewer (a `claude -p` call, or a labeled stand-in) compares the new Explore and board with that baseline and lists each material difference as worse, equivalent, or better.
 
-A run passes when every script check and J1 to J4 pass.
+The reviewer checks that the run:
+
+- States the same facts: numbers and record ids that can be checked against the case, without inventing values.
+- Points to the same files, or to equally relevant ones, for the same parts of the workflow.
+- Proposes the same kind of design for each slice, at the same ambition and the same safety boundary as the baseline. A more cautious Slice 2 or Slice 3 is worse. A clearer wording of the same design can be equivalent. Extra checked evidence can be better.
+
+A run passes when the shape gate passes and no listed difference is worse. If nothing is approved yet, only the shape gate is scored.
