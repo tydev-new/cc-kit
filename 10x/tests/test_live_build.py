@@ -359,13 +359,20 @@ class Workflow(unittest.TestCase):
         examples = ROOT / "cases/WALKTHROUGHS.md"
         labels = ["Product", "Workflow", "Today's task", "Inputs", "What the code does", "Output", "What we found", "Code pointers"]
         body = (TEMPLATE / "commands/10x-build.md").read_text()
+        claude = (TEMPLATE / "CLAUDE.md").read_text()
+        schema = (TEMPLATE / "schema.md").read_text()
         self.assertEqual(re.findall(r"(?m)^   - \*\*([^*]+):\*\*", body), labels)
         self.assertIn("not by a fixed sentence or item count", body)
         self.assertIn("30 seconds to 1 minute", body)
         self.assertIn("What we found", body)
         self.assertIn("What the code does", body)
-        self.assertIn("listener who has no context", body)
-        self.assertIn("the billing system", body)
+        self.assertIn("Follow the plain-language rule in CLAUDE.md", body)
+        self.assertIn("Follow the plain-language rule in CLAUDE.md", schema)
+        self.assertIn("listener who has no context", claude)
+        self.assertIn("the billing system", claude)
+        self.assertIn("slice card, trail entry, and chat reply", claude)
+        self.assertIn("short Decision line", body)
+        self.assertIn("Do not add a Goal section", schema)
         cases = dict(re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", examples.read_text().split("\n## Slice proposals", 1)[0]))
         text = cases["Returns"]
         fields = re.findall(r"(?m)^\*\*([^*]+):\*\* (.+)$", text)
@@ -390,6 +397,8 @@ class Workflow(unittest.TestCase):
             self.assertIn(phrase, clocks)
         self.assertIn("Do not propose fixes", explore)
         self.assertIn("Compare two plausible starting points", plan)
+        self.assertIn("short Decision line", plan)
+        self.assertIn("No internal codes like WMS1, WMS2, or RMA IDs outside Verify", plan)
         for phrase in ("expected to use LLM calls", "deterministic baseline",
                        "hard turn/tool/time limits", "explicit human approval of that exact action",
                        "disposable copy", "Never call replay a live run",
@@ -444,6 +453,9 @@ class Workflow(unittest.TestCase):
             labels = re.findall(r"(?m)^\*\*([^*]+):\*\*", card)
             self.assertEqual(labels, ["Fixes", "How it decides", "Value", "Verify", "Doesn't fix"])
             self.assertIn("____", card)
+        self.assertIn("**Decision:**", board)
+        self.assertNotIn("**Goal", board)
+        self.assertNotRegex(re.sub(r"(?ms)^\*\*Verify:\*\*.*?(?=^\*\*|### |\Z)", "", board), r"WMS[12]|RMA-[0-9]")
 
     def test_commands_ask_for_llm_in_slice_2_agent_in_slice_3_and_the_bias_line(self):
         plan = (TEMPLATE / "commands/10x-build.md").read_text().split("## 2. Plan", 1)[1].split("## 3. Build", 1)[0]

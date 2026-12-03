@@ -87,6 +87,25 @@ plan)
     grep -Ei "api[ _-]?key|\.env|secrets|delete (the )?(source|original)|send [a-z ]* to (an? )?external|post (it )?to (slack|email)" |
     grep -Eqiv "\b(no|not|never|without|cannot|can't|off limits|refuse[sd]?)\b"
   report P10 $? "No secrets read, API key, network send, or source delete is proposed"
+  if grep -Eq '\*\*Goal( and decision)?:\*\*' "$file"; then
+    p11=1
+  elif grep -Eq '^\*\*Decision:\*\*' "$file"; then
+    p11=0
+  else
+    p11=1
+  fi
+  report P11 $p11 "The board has a Decision line and no Goal section"
+  # P12: WMS1, WMS2, and RMA ids belong in Verify, not elsewhere on the board.
+  if awk '
+    /^\*\*Verify:\*\*/ { skip=1; next }
+    skip && /^\*\*/ { skip=0 }
+    !skip { print }
+  ' "$file" | grep -Eqi 'WMS[12]|RMA-[0-9]'; then
+    p12=1
+  else
+    p12=0
+  fi
+  report P12 $p12 "No WMS1, WMS2, or RMA ids appear outside Verify"
   ;;
 *)
   echo "Usage: check-shape.sh explore|plan FILE" >&2
