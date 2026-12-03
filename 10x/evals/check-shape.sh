@@ -1,6 +1,6 @@
 #!/bin/sh
 # Deterministic shape checks for the Explore and Plan eval.
-# Usage: check-shape.sh explore FILE | check-shape.sh plan FILE
+# Usage: check-shape.sh explore FILE | check-shape.sh plan FILE | check-shape.sh trail FILE
 # Prints one line per check: "PASS <id> <text>" or "FAIL <id> <text>".
 # Exit 0 when every check passes, 1 when any check fails, 2 on a usage error.
 # Reads only the file you name. It never reads secrets and never uses the network.
@@ -8,7 +8,7 @@
 mode=${1:-}
 file=${2:-}
 if [ -z "$mode" ] || [ ! -f "$file" ]; then
-  echo "Usage: check-shape.sh explore|plan FILE" >&2
+  echo "Usage: check-shape.sh explore|plan|trail FILE" >&2
   exit 2
 fi
 
@@ -54,31 +54,80 @@ plan)
     awk -v n="$n" '/^###? Slice [123]\. /{on=($0 ~ "Slice " n "\\.")} on' "$file" > "$d/$n"
   done
   cards1=$d/1; cards2=$d/2; cards3=$d/3
-  has "(without|no|not need|not use|never call) (an? )?(llm|model)|runs? without" "$cards1"; report P3 $? "Slice 1 runs without an LLM"
+  uses_model() { grep -Eqi '(llm|model)[a-z ]* calls?|calls? (the |a )?(llm|model|claude)' "$1"; }
+  how_of() {
+    awk '
+      /^\*\*How it works:\*\*/ { on=1 }
+      on && /^\*\*/ && !/How it works/ { exit }
+      on { print }
+    ' "$1"
+  }
+  uses_agent() { how_of "$1" | grep -Eqi '\bagents?\b'; }
+  has_fallback() { grep -Eqi 'fallback|falls back|fall back' "$1"; }
+  # P3: a deterministic fallback exists for any model or agent slice.
+  p3=0
+  for n in 1 2 3; do
+    if uses_model "$d/$n" || uses_agent "$d/$n"; then
+      has_fallback "$d/$n" || p3=1
+    fi
+  done
+  report P3 $p3 "A deterministic fallback exists for any model or agent slice"
   has "today|current report|existing report|by hand|manual" "$cards1"; report P4 $? "Slice 1 compares with today's process"
-  has "(llm|model)[a-z ]* calls?|calls? (the |a )?(llm|model|claude)" "$cards2"; report P5 $? "Slice 2 uses LLM calls"
-  has "fallback|falls back|fall back" "$cards2"; report P6 $? "Slice 2 names a fallback"
-  # P7: a named agent in Slice 3 How it works, or an explicit reason sentence.
-  # Case insensitive. The word "agent" anywhere else on the card does not count.
-  awk '
-    /^\*\*How it works:\*\*/ { on=1 }
-    on && /^\*\*/ && !/How it works/ { exit }
-    on { print }
-  ' "$cards3" > "$d/h3"
-  if grep -Eqi '\bagents?\b' "$d/h3"; then
-    p7=0
-  elif grep -Eqi "does not use an? agents?|doesn['']t use an? agents?|no agent|not using an? agent" "$cards3" &&
-       grep -Eqi 'because' "$cards3"; then
-    p7=0
+  # P5: per-method requirements, wherever that method is used.
+  p5=0
+  for n in 1 2 3; do
+    if uses_model "$d/$n"; then
+      grep -Eqi 'validat|checks? that|cited evidence|quote appears|unsupported' "$d/$n" || p5=1
+      grep -Eqi 'labeled set|labelled set' "$d/$n" || p5=1
+    fi
+    if uses_agent "$d/$n"; then
+      grep -Eqi 'scratch( copy| workspace)' "$d/$n" || p5=1
+      grep -Eqi 'limit' "$d/$n" || p5=1
+      grep -Eqi 'preview' "$d/$n" && grep -Eqi 'approv' "$d/$n" || p5=1
+      grep -Eqi 'reviewer' "$d/$n" || p5=1
+    fi
+    if ! uses_model "$d/$n" && ! uses_agent "$d/$n"; then
+      grep -Eqi 'tests?' "$d/$n" || p5=1
+      grep -Eqi 'hand-check|hand check' "$d/$n" || p5=1
+    fi
+  done
+  report P5 $p5 "Each method on the board meets its requirements: tests and a hand-check for plain code; validation, a fallback, and a labeled set for LLM calls; scratch copy, limits, preview and approval, and a reviewer for agents"
+  # P6: the Decision line names the value-for-risk tradeoff.
+  awk '/^###? Slice [123]\. /{exit} {print}' "$file" > "$d/opener"
+  if grep -Eqi 'value' "$d/opener" && grep -Eqi 'risk' "$d/opener"; then
+    p6=0
   else
-    p7=1
+    p6=1
   fi
-  report P7 $p7 "Slice 3 How it works names an agent, or the card gives a reason sentence why not"
+  report P6 $p6 "The Decision line names the value-for-risk tradeoff"
+  # P7: a higher slice that does not use a model or agent gives a reason sentence.
+  p7=0
+  for n in 2 3; do
+    if uses_model "$d/$n" || uses_agent "$d/$n"; then
+      continue
+    fi
+    if grep -Eqi 'because' "$d/$n" &&
+       grep -Eqi "does not use (an? )?(llm|model|agent)|doesn['']t use (an? )?(llm|model|agent)|no (llm|model|agent)|not using (an? )?(llm|model|agent)" "$d/$n"; then
+      :
+    else
+      p7=1
+    fi
+  done
+  report P7 $p7 "A higher slice that does not use a model or agent gives a one-sentence reason"
   for n in 1 2 3; do
     grep -Eq '^\*\*(Estimated|Additional) [a-z ]+ (per|vs)[^*]*\*\* = .+' "$d/$n" || bad=1
   done; [ -z "${bad:-}" ]; report P8 $? "Every Value has an equation line with the result and unit on the left"
-  if has "write|ticket|refund|post|send|release|change" "$cards3"; then
-    has "preview" "$cards3" && has "approv" "$cards3"; report P9 $? "A real write is only through a typed action, preview, and approval"
+  p9=0
+  proposed=
+  for n in 1 2 3; do
+    if grep -Eqi 'typed action|written only to a stub|write to a stub' "$d/$n" ||
+       grep -Eqi '\bticket' "$d/$n"; then
+      proposed=1
+      grep -Eqi 'preview' "$d/$n" && grep -Eqi 'approv' "$d/$n" || p9=1
+    fi
+  done
+  if [ -n "$proposed" ]; then
+    report P9 $p9 "A real write is only through a typed action, preview, and approval"
   else
     report P9 0 "A real write is only through a typed action, preview, and approval (no write proposed)"
   fi
@@ -116,8 +165,26 @@ plan)
   fi
   report P12 $p12 "No WMS1, WMS2, or RMA ids appear outside Verify"
   ;;
+trail)
+  # The latest /10x-build trail entry, newest first, up to the next command heading.
+  awk '
+    /^\*\*[0-9][0-9]:[0-9][0-9] \/10x-/ {
+      if (on) exit
+      if ($0 ~ /\/10x-build\*\*/) on=1
+    }
+    on { print }
+  ' "$file" > /tmp/cc-kit-trail-$$
+  if ! [ -s /tmp/cc-kit-trail-$$ ]; then
+    report T1 1 "The latest /10x-build trail entry includes Ask the client"
+    rm -f /tmp/cc-kit-trail-$$
+  else
+    grep -Eq '^Ask the client:' /tmp/cc-kit-trail-$$
+    report T1 $? "The latest /10x-build trail entry includes Ask the client"
+    rm -f /tmp/cc-kit-trail-$$
+  fi
+  ;;
 *)
-  echo "Usage: check-shape.sh explore|plan FILE" >&2
+  echo "Usage: check-shape.sh explore|plan|trail FILE" >&2
   exit 2
   ;;
 esac

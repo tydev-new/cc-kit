@@ -117,7 +117,7 @@ These are proposals, not claims about shipped features or measured savings. Use 
 Slice 1 finds where return cost comes from, ranking refunds by product and reason with totals Ops can trust.
 Slice 2 explains why, reading what customers wrote to label the likely cause of each return.
 Slice 3 acts on it, with agents investigating the top products and proposing fixes to Ops for approval.
-**Decision:** We build Slice 1 first, because nothing else can be trusted until the refund total is right. Blanks are client inputs or measurements to collect.
+**Decision:** We build Slice 1 first because it gives the most value for the least risk, a trusted refund ranking that we can verify without a model. Blanks are client inputs or measurements to collect.
 
 ### Slice 1. Trusted ranking of return cost by product and reason (proposed)
 
@@ -129,7 +129,7 @@ Slice 3 acts on it, with agents investigating the top products and proposing fix
 
 **Estimated hours saved per month vs. today** = monthly return reviews (____) × (minutes to reconcile by hand (____) minus minutes with the ranked table (____)) ÷ 60.
 
-**Verify:** All 982 rows are counted as used, duplicate, or review. The cleaned total ties to price times quantity for rows that reconcile. Hand-check one cents amount, one dollar amount on a discounted order, and one exact duplicate. The Ridgeline Boot is 201 of 982 return rows.
+**Verify:** Run the tests. All 982 rows are counted as used, duplicate, or review. The cleaned total ties to price times quantity for rows that reconcile. Hand-check one cents amount, one dollar amount on a discounted order, and one exact duplicate. The Ridgeline Boot is 201 of 982 return rows.
 
 **Doesn't fix:** It shows what was reported, not why. The next slice reads free-text reasons and notes.
 
@@ -163,7 +163,7 @@ Slice 3 acts on it, with agents investigating the top products and proposing fix
 
 ## Slice rehearsal results
 
-All offline tests use one golden case, Returns. Slice 1 runs on the shipped records without an LLM. Slices 2 and 3 are checked only at the safety boundary: model output is validated as data, forbidden tools and over-budget calls are refused, and replays are labeled. The tests do not pin a slice design, measure model accuracy, or show a live Claude Code or Agent SDK run. The Plan eval in `10x/evals/` judges how ambitious and safe a proposed plan is.
+All offline tests use one golden case, Returns. The shipped report and the deterministic fallback run on the records without an LLM. Model and agent designs are checked only at the safety boundary: model output is validated as data, forbidden tools and over-budget calls are refused, and replays are labeled. The tests do not pin a method to a slice, measure model accuracy, or show a live Claude Code or Agent SDK run. The Plan eval in `10x/evals/` judges how ambitious and safe a proposed plan is.
 
 ### Returns
 

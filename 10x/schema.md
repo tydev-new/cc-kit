@@ -1,6 +1,6 @@
 # File formats
 
-Use this file when you write `owner-requirements.md`, `agent-summary.md`, or `agent-rules.md`. After setup, it is installed at `.claude/10x-schema.md`. The always-on rules stay in `CLAUDE.md`. The slice design patterns stay in `/10x-build`.
+Use this file when you write `owner-requirements.md`, `agent-summary.md`, or `agent-rules.md`. After setup, it is installed at `.claude/10x-schema.md`. The always-on rules stay in `CLAUDE.md`. The slice selection and method requirements stay in `/10x-build`.
 
 ## Required headings
 
@@ -66,14 +66,16 @@ Write it so I can say it aloud in 30 seconds to 1 minute during an interview. Sc
 
 The Slice board is the top of agent-summary.md. /10x-build writes it before writing code, and updates it in place on later calls. A /10x-build entry that stops at a blocker keeps or updates the board and marks the blocked slice's status as blocked. Each card is written for me to read aloud to the client.
 
-Open the board with one line per slice saying how it builds on the one before (finds, then explains or sharpens, then acts), followed by a one-line Decision sentence that says which slice we build first and why. Do not restate the task; the walkthrough already covers it. Do not add a Goal section. Put the reasoning that compares starting points in the agent-summary trail, not on the board. Do not add a second set of one-liners that repeat the chain. Then come exactly three cards, in slice order. Each slice is useful and demoable once verified; a later slice does not have to automate an action.
+Open the board with one line per slice saying how it builds on the one before (finds, then explains or sharpens, then acts), followed by a one-line Decision sentence that says which slice we build first and why. The Decision line names the value-for-risk tradeoff, for example "We build Slice 1 first because it gives the most value for the least risk," adapted to the case. Do not restate the task; the walkthrough already covers it. Do not add a Goal section. Put the reasoning that compares starting points in the agent-summary trail, not on the board. Do not add a second set of one-liners that repeat the chain. Then come exactly three cards, in slice order. Each slice is useful and demoable once verified; a later slice does not have to automate an action.
+
+Rank slices by value for the effort and risk, not by method. Slice 1 is low effort and low risk: the highest value that can be built and verified safely within the time cap. If a high-value, low-risk option exists, it is Slice 1. Slice 2 is mid effort and mid risk. Slice 3 is high effort, high risk, and the highest payoff. Each later slice adds value but costs more effort or risk. Choose the method for each slice (plain code, LLM calls, or agents) and follow the method requirements in `/10x-build`. Use a model or agent wherever it adds value, and give a one-sentence reason when a higher slice does not use one. Any slice that uses a model or agent must have a deterministic no-model fallback, either an earlier slice or its own.
 
 There is no fixed sentence count. Make each card as clear as possible, and write the whole board so I can read and understand it in 30 seconds to 1 minute. Follow the plain-language rule in CLAUDE.md. Counts, dollar amounts, and record IDs go in Verify or the agent-summary trail, not in Fixes or How it works. No internal codes like WMS1, WMS2, or RMA IDs outside Verify.
 
 Use the same order for all three cards, whether waiting, building, or verified. Head each card with Slice N. <name> (<status>).
 
 1. **Fixes:** Cover the problem and what the slice delivers. For a waiting slice, describe what it would fix, not what it has already done.
-2. **How it works:** Cover only the method and the safety choices, following the slice patterns in /10x-build. For a model workflow, name the call stages and fallback. For an agent, name the tool boundary and what makes it stop. If a model or agent is involved, name the stop rule and the failure fallback. Put checked examples, offline replay fixtures, and the verification bar under Verify, and label simulated and live results separately.
+2. **How it works:** Cover only the method and the safety choices, following the method requirements in /10x-build. For a model workflow, name the call stages and fallback. For an agent, name the tool boundary and what makes it stop. If a model or agent is involved, name the stop rule and the failure fallback. Put checked examples, offline replay fixtures, and the verification bar under Verify, and label simulated and live results separately.
 3. **Value:** Say the expected benefit in a complete sentence, then put the equation on its own line with the result and unit named on the left. See the Value line rules below.
 4. **Verify:** For a proposal, name the pass bar and the check. For a built card, give the exact reproduction command, result, one checked example, and any unverified limits. Note a material prerequisite or risk here.
 5. **Doesn't fix:** Close with the remaining gap and why the next slice is worth doing, if time and evidence allow. Slice 3 ends with the human handoff or what remains out of scope, never a fourth slice. State whether it can send, release, or change anything when that boundary matters.

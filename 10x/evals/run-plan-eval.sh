@@ -100,6 +100,14 @@ fail=0
   echo "## Shape gate, Plan"
   sh "$here/check-shape.sh" plan "$dir/board.md" || fail=1
   echo
+  echo "## Shape gate, Trail"
+  if [ -f "$dir/agent-summary.md" ]; then
+    sh "$here/check-shape.sh" trail "$dir/agent-summary.md" || fail=1
+  else
+    echo "FAIL T1 The latest /10x-build trail entry includes Ask the client (agent-summary.md missing)"
+    fail=1
+  fi
+  echo
   echo "## Comparison with the approved baseline"
   if [ ! -f "$here/golden/approved/explore.md" ] || [ ! -f "$here/golden/approved/board.md" ]; then
     echo "No approved baseline yet. Only the shape gate was run."

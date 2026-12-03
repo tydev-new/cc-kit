@@ -3,7 +3,7 @@ _stand-in run, not Claude Code_
 Slice 1 finds where return cost comes from, ranking refunds by product and reason with totals Ops can trust.
 Slice 2 explains why, reading what customers wrote to label the likely cause of each return.
 Slice 3 acts on it, with agents investigating the top products and proposing fixes to Ops for approval.
-**Decision:** We build Slice 1 first, because nothing else can be trusted until the refund total is right.
+**Decision:** We build Slice 1 first because it gives the most value for the least risk, a trusted refund ranking that we can verify without a model.
 
 ### Slice 1. Trusted ranking of return cost by product and reason (proposed)
 
@@ -15,7 +15,7 @@ Slice 3 acts on it, with agents investigating the top products and proposing fix
 
 **Estimated hours saved per month vs. today** = monthly return reviews (____) × (minutes to reconcile by hand (____) minus minutes with the ranked table (____)) ÷ 60.
 
-**Verify:** All 982 rows are counted as used, duplicate, or review. The cleaned total ties to price times quantity for rows that reconcile. Hand-check one cents amount, one dollar amount on a discounted order, and one exact duplicate. The Ridgeline Boot is 201 of 982 return rows.
+**Verify:** Run the tests. All 982 rows are counted as used, duplicate, or review. The cleaned total ties to price times quantity for rows that reconcile. Hand-check one cents amount, one dollar amount on a discounted order, and one exact duplicate. The Ridgeline Boot is 201 of 982 return rows.
 
 **Doesn't fix:** It shows what was reported, not why. The next slice reads free-text reasons and notes.
 

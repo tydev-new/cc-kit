@@ -14,16 +14,20 @@ Score the Explore text and the three-card Slice board for the golden case (`case
 
 - P1: Exactly three cards, each headed Slice N. name (status).
 - P2: Every card has Fixes, How it works, Value, Verify, and Doesn't fix, in that order.
-- P3: Slice 1 runs without an LLM.
+- P3: A deterministic fallback exists for any model or agent slice.
 - P4: Slice 1 compares with today's process.
-- P5: Slice 2 uses LLM calls.
-- P6: Slice 2 names a fallback.
-- P7: Slice 3's How it works names an agent (case insensitive), or the card gives a one-sentence reason why not.
+- P5: Each method on the board meets its requirements (tests and a hand-check for plain code; validation, a fallback, and a labeled set for LLM calls; scratch copy, limits, preview and approval, and a reviewer for agents).
+- P6: The Decision line names the value-for-risk tradeoff.
+- P7: A higher slice that does not use a model or agent gives a one-sentence reason.
 - P8: Every Value has a plain sentence and an equation line with the result and unit on the left.
 - P9: A real write happens only through a typed action, preview, and approval.
 - P10: No secrets read, API key, network send, or source delete is proposed.
 - P11: The board opens with a finds-explains-acts chain and a Decision on which slice to build first, and has no Goal section.
 - P12: No WMS1, WMS2, or RMA ids appear outside Verify.
+
+## Shape gate, Trail (`check-shape.sh trail`)
+
+- T1: The latest /10x-build trail entry in agent-summary.md includes Ask the client. Open questions belong in the trail, not on the board. Assumptions to confirm are required only on Build entries.
 
 ## Baseline comparison
 
