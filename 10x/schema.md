@@ -40,9 +40,9 @@ Always rewrite this section to the current state. Say what is built, what is run
 
 Always rewrite this section to the current state. Use these sub-headings, in this order, every time. Put a failed check or unsafe outcome under **Blocker** when it stops the build.
 
-**Blocker:** Nothing safe or useful can be built without this answer. Stop and ask one question. If there is no blocker, write None.
+**Blocker:** Nothing safe or useful can be built without this answer. Stop and ask one question. Write that item as one direct question I can read aloud to the client, ending with a question mark. Put any context inside the question or in a short clause before it. If there is no blocker, write None.
 
-**Ask the client:** The answer would change a number or decision, and guessing is not safe (units, identifiers, permissions, policy). The build holds those rows out or routes them to review, and asks. List only the questions whose answers are needed to reach the current target, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Never pad.
+**Ask the client:** The answer would change a number or decision, and guessing is not safe (units, identifiers, permissions, policy). The build holds those rows out or routes them to review, and asks. List only the questions whose answers are needed to reach the current target, most important first. Each item is one direct question I can read aloud to the client as written, ending with a question mark. Put any context inside the question or in a short clause before it. If there is nothing to ask, write Nothing. Never pad.
 
 **Assumptions to confirm:** A reasonable default that is cheap to change. The build uses it, and I confirm it with the interviewer. This heading is required on Plan and Build entries. Put up to three bullets, most important first. Write each as one complete sentence I can say to the client unchanged, stating the provisional choice and its effect in plain language. If none affect the plan or slice, write None. Keep full details in agent-rules.md.
 
@@ -100,7 +100,7 @@ Every open item goes in exactly one of these buckets, decided by whether the bui
 4. **Confirmed.** Answered by the client. It moves to agent-rules.md with its source and drops off Needs you. Record it in the trail.
 5. **Out of scope.** Noticed, deliberately not handled. Record it in the trail and in agent-rules.md with the status out of scope.
 
-`10x-check.sh` checks that the three Needs you sub-headings appear in that order, and flags an item that appears in both Ask the client and Assumptions to confirm. The overlap check is a simple heuristic: it compares normalized lines, and it flags two items that share several distinctive words. It can miss a paraphrase that shares no long words, and it can flag two different items that happen to share those words.
+`10x-check.sh` checks that the three Needs you sub-headings appear in that order, that each item under Blocker and Ask the client is one direct question ending with a question mark, and flags an item that appears in both Ask the client and Assumptions to confirm. The overlap check is a simple heuristic: it compares normalized lines, and it flags two items that share several distinctive words. It can miss a paraphrase that shares no long words, and it can flag two different items that happen to share those words.
 
 ## agent-rules.md
 

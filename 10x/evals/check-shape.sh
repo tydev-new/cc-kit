@@ -233,8 +233,44 @@ trail)
   if [ -s /tmp/cc-kit-assum-$$ ] && grep -Eiq '(^|[^A-Za-z])(cents|units)([^A-Za-z]|$)' /tmp/cc-kit-assum-$$; then
     t2=1
   fi
-  rm -f /tmp/cc-kit-needs-$$ /tmp/cc-kit-ask-$$ /tmp/cc-kit-assum-$$
+  rm -f /tmp/cc-kit-ask-$$ /tmp/cc-kit-assum-$$
   report T2 $t2 "A cents or units question, if present, is under Ask the client, not Assumptions to confirm"
+  # T3: each Blocker and Ask the client item is one direct question ending with ?
+  awk '
+    function rest(line) {
+      sub(/^\*\*[^*]+\*\*:?[[:space:]]*/, "", line)
+      return line
+    }
+    function empty_label(s) {
+      return s ~ /^(None|Nothing)\.?$/
+    }
+    function add_item(kind, text,    ntext) {
+      ntext = text
+      sub(/^[[:space:]]*[-*][[:space:]]+/, "", ntext)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", ntext)
+      if (ntext == "" || empty_label(ntext)) return
+      nitems++
+      items[nitems] = ntext
+      kinds[nitems] = kind
+    }
+    /^\*\*Blocker(:\*\*|\*\*)/ { sec="blocker"; add_item("blocker", rest($0)); next }
+    /^\*\*Ask the client(:\*\*|\*\*)/ { sec="ask"; add_item("ask", rest($0)); next }
+    /^\*\*Assumptions to confirm(:\*\*|\*\*)/ { sec="assum"; next }
+    /^\*\*/ { sec=""; next }
+    sec=="ask" || sec=="blocker" { add_item(sec, $0) }
+    END {
+      for (i = 1; i <= nitems; i++) {
+        text = items[i]
+        okq = (text ~ /\?$/)
+        head = text
+        sub(/\?$/, "", head)
+        if (!okq || index(head, "?")) exit 1
+      }
+      exit 0
+    }
+  ' /tmp/cc-kit-needs-$$; t3=$?
+  rm -f /tmp/cc-kit-needs-$$
+  report T3 $t3 "Each item under Blocker and Ask the client is one direct question, ending with a question mark"
   check_jargon "$file"; report J1 $? "No internal-code-looking tokens appear outside Verify and Code pointers"
   ;;
 *)

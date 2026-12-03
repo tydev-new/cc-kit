@@ -12,10 +12,10 @@ Say this: We build Slice 1 first because it gives the most value for the least r
 
 **Ask the client:**
 
-- Does one of the warehouse systems store refunds in cents rather than dollars? If so, the printed warehouse total is inflated and should not be quoted.
+- Does one of the warehouse systems store refunds in cents rather than dollars, so that the printed warehouse total should be treated as inflated and not quoted?
 - Should the 130 returns tied to orders paid in Canadian dollars be totaled in US dollars?
 - Should time checks use December 3, 2026, Pacific Time (the run night) as the as-of moment, or an extract date you name?
-- One return id appears twice with two different order numbers, and only one of those orders owns the line. Which row should count? We will hold both rows until you say.
+- One return id appears twice with two different order numbers, and only one of those orders owns the line: which row should count, if we hold both rows until you say?
 
 **Assumptions to confirm:**
 

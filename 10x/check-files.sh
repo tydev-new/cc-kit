@@ -3,7 +3,9 @@
 # contain the required headings listed in 10x-schema.md.
 # When agent-summary.md has ## Needs you, also check that **Blocker**,
 # **Ask the client**, and **Assumptions to confirm** appear in that order,
-# and flag an item that appears in both Ask and Assumptions.
+# that each item under Blocker and Ask the client is one direct question
+# ending with a question mark, and flag an item that appears in both Ask
+# and Assumptions.
 # The overlap check is a simple heuristic: it compares normalized lines,
 # and it flags two items that share three or more distinctive words
 # (length 5 or more, ignoring a short stop list). It can miss a paraphrase
@@ -186,12 +188,24 @@ if [ -f "$summary" ] && grep -Eq '^## Needs you$' "$summary"; then
       next
     }
     /^\*\*/ { sec = ""; next }
-    sec == "ask" || sec == "assum" { add_item(sec, $0) }
+    sec == "ask" || sec == "assum" || sec == "blocker" { add_item(sec, $0) }
     END {
       if (!pos_b || !pos_a || !pos_s) {
         print "Needs you is missing required sub-headings, in this order: **Blocker**, **Ask the client**, **Assumptions to confirm**."
       } else if (!(pos_b < pos_a && pos_a < pos_s)) {
         print "Needs you sub-headings are out of order. They must appear as **Blocker**, then **Ask the client**, then **Assumptions to confirm**."
+      }
+      for (i = 1; i <= nitems; i++) {
+        if (kinds[i] != "ask" && kinds[i] != "blocker") continue
+        text = items[i]
+        okq = (text ~ /\?$/)
+        head = text
+        sub(/\?$/, "", head)
+        if (!okq || index(head, "?")) {
+          excerpt = text
+          if (length(excerpt) > 80) excerpt = substr(excerpt, 1, 77) "..."
+          print "Each item under Blocker and Ask the client must be one direct question, ending with a question mark: " excerpt
+        }
       }
       for (i = 1; i <= nitems; i++) {
         if (kinds[i] != "ask") continue

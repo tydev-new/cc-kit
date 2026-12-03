@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copy the live-build commands into a project directory.
-# Does not change ~/.claude. Does not write settings.json.
+# Does not change ~/.claude. Writes or merges project .claude/settings.json so the check script can run without a permission prompt.
 # From the project folder (macOS):
 #   curl -fsSL https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- .
 # From the project folder (Linux):
@@ -136,6 +136,169 @@ install_file() {
   fi
   cp "$from" "$to"
   echo "installed  $to"
+}
+
+# Allow the installed check script to run without a Claude Code permission prompt.
+# Rules use the current Bash permission syntax: a trailing :* is the same as a trailing space and *.
+KIT_CHECK_ALLOW='Bash(.claude/10x-check.sh:*)
+Bash(bash .claude/10x-check.sh:*)'
+
+install_settings() {
+  local to="$dest/.claude/settings.json"
+  local tmp status rc
+  mkdir -p "$(dirname "$to")"
+  tmp="$(mktemp)"
+
+  merge_settings_python() {
+    python3 - "$to" "$tmp" "$KIT_CHECK_ALLOW" <<'PY'
+import json, sys
+from pathlib import Path
+
+src = Path(sys.argv[1])
+out = Path(sys.argv[2])
+wanted = [line for line in sys.argv[3].splitlines() if line.strip()]
+
+def dump(data):
+    out.write_text(json.dumps(data, indent=2) + "\n")
+
+existing = None
+if src.exists():
+    raw = src.read_text()
+    if raw.strip():
+        try:
+            existing = json.loads(raw)
+        except json.JSONDecodeError:
+            print("error")
+            sys.exit(2)
+    else:
+        existing = {}
+
+if existing is None:
+    dump({"permissions": {"allow": list(wanted)}})
+    print("installed")
+    sys.exit(0)
+
+if not isinstance(existing, dict):
+    print("error")
+    sys.exit(2)
+
+perms = existing.get("permissions")
+if perms is None:
+    existing["permissions"] = {"allow": list(wanted)}
+    dump(existing)
+    print("updated")
+    sys.exit(0)
+if not isinstance(perms, dict):
+    print("error")
+    sys.exit(2)
+
+allow = perms.get("allow")
+if allow is None:
+    perms["allow"] = list(wanted)
+    dump(existing)
+    print("updated")
+    sys.exit(0)
+if not isinstance(allow, list):
+    print("error")
+    sys.exit(2)
+
+missing = [rule for rule in wanted if rule not in allow]
+if not missing:
+    print("unchanged")
+    sys.exit(0)
+perms["allow"] = list(allow) + missing
+dump(existing)
+print("updated")
+PY
+  }
+
+  merge_settings_jq() {
+    local wanted_json
+    wanted_json="$(printf '%s\n' "$KIT_CHECK_ALLOW" | jq -R . | jq -s .)"
+    if [ ! -e "$to" ] || [ ! -s "$to" ]; then
+      jq -n --argjson wanted "$wanted_json" '{permissions: {allow: $wanted}}' > "$tmp"
+      echo "installed"
+      return 0
+    fi
+    if ! jq -e . "$to" >/dev/null 2>&1; then
+      echo "error"
+      return 2
+    fi
+    if ! jq -e --argjson wanted "$wanted_json" '
+      (.permissions? == null or (.permissions | type == "object"))
+      and (.permissions.allow? == null or (.permissions.allow | type == "array"))
+    ' "$to" >/dev/null; then
+      echo "error"
+      return 2
+    fi
+    if jq -e --argjson wanted "$wanted_json" '
+      .permissions.allow as $a | $a != null and all($wanted[]; . as $r | $a | index($r))
+    ' "$to" >/dev/null; then
+      echo "unchanged"
+      return 0
+    fi
+    jq --argjson wanted "$wanted_json" '
+      .permissions = (.permissions // {})
+      | .permissions.allow = (
+          (.permissions.allow // []) +
+          [$wanted[] | select(. as $r | ((.permissions.allow // []) | index($r)) | not)]
+        )
+    ' "$to" > "$tmp"
+    echo "updated"
+  }
+
+  write_fresh_settings() {
+    cat > "$tmp" <<'JSON'
+{
+  "permissions": {
+    "allow": [
+      "Bash(.claude/10x-check.sh:*)",
+      "Bash(bash .claude/10x-check.sh:*)"
+    ]
+  }
+}
+JSON
+  }
+
+  rc=0
+  if command -v python3 >/dev/null 2>&1; then
+    set +e
+    status="$(merge_settings_python)"
+    rc=$?
+    set -e
+  elif command -v jq >/dev/null 2>&1; then
+    set +e
+    status="$(merge_settings_jq)"
+    rc=$?
+    set -e
+  else
+    if [ ! -e "$to" ]; then
+      write_fresh_settings
+      mv "$tmp" "$to"
+      echo "installed  $to"
+      return 0
+    fi
+    rm -f "$tmp"
+    echo "Could not merge kit permission rules into $to (need python3 or jq); existing settings were left unchanged."
+    return 0
+  fi
+
+  if [ "$status" = "unchanged" ]; then
+    rm -f "$tmp"
+    echo "unchanged  $to"
+    return 0
+  fi
+  if [ "$status" != "installed" ] && [ "$status" != "updated" ]; then
+    rm -f "$tmp"
+    echo "Could not merge kit permission rules into $to; existing settings were left unchanged."
+    return 0
+  fi
+  if [ "$status" = "updated" ] && [ -e "$to" ]; then
+    cp "$to" "$to.bak.$(date +%s).$$.$RANDOM"
+    echo "backed up  $to"
+  fi
+  mv "$tmp" "$to"
+  echo "$status  $to"
 }
 
 install_claude() {
@@ -329,6 +492,7 @@ done
 install_file "$src/schema.md" "$dest/.claude/10x-schema.md"
 install_file "$src/check-files.sh" "$dest/.claude/10x-check.sh"
 chmod +x "$dest/.claude/10x-check.sh"
+install_settings
 install_claude
 mkdir -p "$dest/.snapshots"
 

@@ -22,6 +22,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE = ROOT / "10x"
+KIT_SETTINGS = """{
+  "permissions": {
+    "allow": [
+      "Bash(.claude/10x-check.sh:*)",
+      "Bash(bash .claude/10x-check.sh:*)"
+    ]
+  }
+}
+"""
 GOLDEN = "returns"
 
 
@@ -58,7 +67,9 @@ class Workflow(unittest.TestCase):
                 for cmd in commands.glob("*.md"):
                     self.assertEqual(cmd.read_bytes(),
                                      (TEMPLATE / "commands" / cmd.name).read_bytes())
-                self.assertFalse((project / ".claude/settings.json").exists())
+                settings = project / ".claude/settings.json"
+                self.assertTrue(settings.is_file())
+                self.assertEqual(settings.read_text(), KIT_SETTINGS)
                 self.assertTrue((project / ".snapshots").is_dir())
                 self.assertEqual((project / ".claude/10x-schema.md").read_bytes(),
                                  (TEMPLATE / "schema.md").read_bytes())
@@ -66,7 +77,7 @@ class Workflow(unittest.TestCase):
                 self.assertEqual(check.read_bytes(),
                                  (TEMPLATE / "check-files.sh").read_bytes())
                 self.assertTrue(check.stat().st_mode & 0o111)
-                self.assertEqual(install(project).count("unchanged"), 5)
+                self.assertEqual(install(project).count("unchanged"), 6)
                 self.assertFalse(list(project.rglob("*.bak.*")))
 
     def test_install_preserves_project_instructions(self):
@@ -174,6 +185,8 @@ class Workflow(unittest.TestCase):
         check = project / ".claude/10x-check.sh"
         self.assertEqual(check.read_bytes(), (TEMPLATE / "check-files.sh").read_bytes())
         self.assertTrue(check.stat().st_mode & 0o111)
+        settings = project / ".claude/settings.json"
+        self.assertEqual(settings.read_text(), KIT_SETTINGS)
 
     def test_setup_from_pipe_installs_from_local_tarball(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -286,7 +299,10 @@ class Workflow(unittest.TestCase):
         self.assertIn(".claude/10x-schema.md", build)
         self.assertIn(".claude/10x-schema.md", req)
         self.assertIn(".claude/10x-check.sh", build)
+        self.assertIn("bash .claude/10x-check.sh", build)
         self.assertIn("Do not close out until the check prints OK", build)
+        self.assertIn(".claude/10x-check.sh", req)
+        self.assertIn("bash .claude/10x-check.sh", req)
         self.assertNotIn("Follow the file, trail, and card formats in CLAUDE.md", build)
         self.assertNotIn("using the shape in CLAUDE.md", req)
 
@@ -384,6 +400,50 @@ class Workflow(unittest.TestCase):
             )
             self.assertNotIn("OK\n", result.stdout)
 
+    def test_check_files_requires_direct_questions_under_ask_and_blocker(self):
+        required = self._schema_required_headings()
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp)
+            (project / "owner-requirements.md").write_text(
+                "\n".join(required["owner-requirements.md"]) + "\n")
+            shutil.copy(TEMPLATE / "schema.md", project / "10x-schema.md")
+            bad_ask = (
+                "**Blocker:** None\n\n"
+                "**Ask the client:**\n\n"
+                "- Does one of the warehouse systems store refunds in cents rather than dollars? If so, the printed warehouse total is inflated and should not be quoted.\n\n"
+                "**Assumptions to confirm:** None\n"
+            )
+            (project / "agent-summary.md").write_text(self._minimal_summary(bad_ask))
+            result = self._run_check(project)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn(
+                "one direct question, ending with a question mark",
+                result.stdout,
+            )
+            self.assertNotIn("OK\n", result.stdout)
+            bad_blocker = (
+                "**Blocker:** A permission prompt stopped the check.\n\n"
+                "**Ask the client:** Nothing\n\n"
+                "**Assumptions to confirm:** None\n"
+            )
+            (project / "agent-summary.md").write_text(self._minimal_summary(bad_blocker))
+            result = self._run_check(project)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn(
+                "one direct question, ending with a question mark",
+                result.stdout,
+            )
+            good = (
+                "**Blocker:** Can you type /sandbox first so the check can run?\n\n"
+                "**Ask the client:**\n\n"
+                "- Does one of the warehouse systems store refunds in cents rather than dollars, so that the printed warehouse total should be treated as inflated and not quoted?\n\n"
+                "**Assumptions to confirm:** None\n"
+            )
+            (project / "agent-summary.md").write_text(self._minimal_summary(good))
+            result = self._run_check(project)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.stdout, "OK\n")
+
     def test_schema_and_commands_define_open_item_buckets(self):
         schema = (TEMPLATE / "schema.md").read_text()
         build = (TEMPLATE / "commands/10x-build.md").read_text()
@@ -409,7 +469,7 @@ class Workflow(unittest.TestCase):
             self.assertIn("10x-check.sh", out)
             self._assert_installed(empty)
             rerun = install(empty)
-            self.assertEqual(rerun.count("unchanged"), 5)
+            self.assertEqual(rerun.count("unchanged"), 6)
             self.assertIn("CLAUDE.md already has the kit sections: skipped", rerun)
 
             custom = Path(temp) / "custom"
@@ -442,6 +502,57 @@ class Workflow(unittest.TestCase):
             self.assertNotIn("## The summary trail", upgraded)
             self.assertEqual(upgraded.count("# Live-build working agreement"), 1)
             self.assertIn("already has the kit sections: skipped", install(previous))
+
+    def test_setup_merges_settings_permissions(self):
+        allow = [
+            "Bash(.claude/10x-check.sh:*)",
+            "Bash(bash .claude/10x-check.sh:*)",
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            fresh = Path(temp) / "fresh"
+            fresh.mkdir()
+            out = install(fresh)
+            settings = fresh / ".claude/settings.json"
+            self.assertIn("installed  %s" % settings, out)
+            self.assertEqual(settings.read_text(), KIT_SETTINGS)
+            data = json.loads(settings.read_text())
+            self.assertEqual(data["permissions"]["allow"], allow)
+            rerun = install(fresh)
+            self.assertIn("unchanged  %s" % settings, rerun)
+            self.assertEqual(settings.read_bytes(), KIT_SETTINGS.encode())
+            self.assertFalse(list(settings.parent.glob("settings.json.bak.*")))
+
+            existing = Path(temp) / "existing"
+            existing.mkdir()
+            prior = {
+                "model": "sonnet",
+                "hooks": {"Notification": []},
+                "permissions": {
+                    "deny": ["Bash(rm *)"],
+                    "allow": ["Bash(git status)"],
+                },
+            }
+            claude = existing / ".claude"
+            claude.mkdir()
+            (claude / "settings.json").write_text(json.dumps(prior, indent=2) + "\n")
+            out = install(existing)
+            merged_path = existing / ".claude/settings.json"
+            self.assertIn("updated  %s" % merged_path, out)
+            self.assertIn("backed up  %s" % merged_path, out)
+            merged = json.loads(merged_path.read_text())
+            self.assertEqual(merged["model"], "sonnet")
+            self.assertEqual(merged["hooks"], {"Notification": []})
+            self.assertEqual(merged["permissions"]["deny"], ["Bash(rm *)"])
+            self.assertEqual(
+                merged["permissions"]["allow"],
+                ["Bash(git status)"] + allow,
+            )
+            self.assertEqual(merged["permissions"]["allow"].count(allow[0]), 1)
+            self.assertEqual(merged["permissions"]["allow"].count(allow[1]), 1)
+            before = merged_path.read_bytes()
+            rerun = install(existing)
+            self.assertIn("unchanged  %s" % merged_path, rerun)
+            self.assertEqual(merged_path.read_bytes(), before)
 
     def test_product_walkthrough_follows_order_and_points_to_real_code(self):
         examples = ROOT / "cases/WALKTHROUGHS.md"
@@ -633,9 +744,14 @@ class Workflow(unittest.TestCase):
         assum = needs.split("**Assumptions to confirm:**", 1)[1]
         self.assertNotIn("Nothing", ask)
         self.assertIn(
-            "Does one of the warehouse systems store refunds in cents rather than dollars?",
+            "Does one of the warehouse systems store refunds in cents rather than dollars, so that the printed warehouse total should be treated as inflated and not quoted?",
             ask,
         )
+        self.assertIn(
+            "One return id appears twice with two different order numbers, and only one of those orders owns the line: which row should count, if we hold both rows until you say?",
+            ask,
+        )
+        self.assertNotIn("We will hold both rows until you say.", ask)
         self.assertIn("orders paid in Canadian dollars", ask)
         self.assertNotIn("cents", assum.lower())
         self.assertNotIn("Canadian dollars", assum)
@@ -695,6 +811,7 @@ class Workflow(unittest.TestCase):
         )
         self.assertIn("PASS T1", out.stdout, out.stdout)
         self.assertIn("PASS T2", out.stdout, out.stdout)
+        self.assertIn("PASS T3", out.stdout, out.stdout)
         self.assertIn("PASS J1", out.stdout, out.stdout)
         with tempfile.TemporaryDirectory() as temp:
             bad = Path(temp) / "bad.md"
@@ -723,6 +840,20 @@ class Workflow(unittest.TestCase):
                 text=True, capture_output=True,
             )
             self.assertIn("FAIL T1", out.stdout, out.stdout)
+            self.assertNotEqual(out.returncode, 0)
+            not_q = Path(temp) / "not-q.md"
+            not_q.write_text(
+                "## Needs you\n\n"
+                "**Blocker:** None\n\n"
+                "**Ask the client:**\n\n"
+                "- One return id appears twice with two different order numbers, and only one of those orders owns the line. Which row should count? We will hold both rows until you say.\n\n"
+                "**Assumptions to confirm:** None\n"
+            )
+            out = subprocess.run(
+                ["sh", str(script), "trail", str(not_q)],
+                text=True, capture_output=True,
+            )
+            self.assertIn("FAIL T3", out.stdout, out.stdout)
             self.assertNotEqual(out.returncode, 0)
 
     def test_shape_gate_requires_as_of_moment_and_check_types(self):

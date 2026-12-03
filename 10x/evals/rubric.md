@@ -31,6 +31,7 @@ Score the Explore text and the three-card Slice board for the golden case (`case
 
 - T1: The Needs you section uses **Blocker**, **Ask the client**, and **Assumptions to confirm**, in that order. Open questions and assumptions belong under ## Needs you, not on the board. Assumptions to confirm are required on Plan and Build entries.
 - T2: A cents or units question, if present, is under Ask the client, not Assumptions to confirm.
+- T3: Each item under Blocker and Ask the client is one direct question, ending with a question mark.
 - J1: No internal-code-looking tokens appear outside Verify and Code pointers.
 
 ## Baseline comparison
