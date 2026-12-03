@@ -748,7 +748,11 @@ class Workflow(unittest.TestCase):
             ask,
         )
         self.assertIn(
-            "One return id appears twice with two different order numbers, and only one of those orders owns the line: which row should count, if we hold both rows until you say?",
+            "One return appears twice with two different order numbers, so which order should it count against?",
+            ask,
+        )
+        self.assertIn(
+            "Should we check dates as of tonight, December 3, or as of a different date you name?",
             ask,
         )
         self.assertNotIn("We will hold both rows until you say.", ask)
@@ -812,6 +816,7 @@ class Workflow(unittest.TestCase):
         self.assertIn("PASS T1", out.stdout, out.stdout)
         self.assertIn("PASS T2", out.stdout, out.stdout)
         self.assertIn("PASS T3", out.stdout, out.stdout)
+        self.assertIn("PASS T4", out.stdout, out.stdout)
         self.assertIn("PASS J1", out.stdout, out.stdout)
         with tempfile.TemporaryDirectory() as temp:
             bad = Path(temp) / "bad.md"
@@ -856,17 +861,28 @@ class Workflow(unittest.TestCase):
             self.assertIn("FAIL T3", out.stdout, out.stdout)
             self.assertNotEqual(out.returncode, 0)
 
-    def test_shape_gate_requires_as_of_moment_and_check_types(self):
+    def test_shape_gate_requires_spoken_what_we_found_and_trail_audit(self):
         script = TEMPLATE / "evals/check-shape.sh"
         build = (TEMPLATE / "commands/10x-build.md").read_text()
         schema = (TEMPLATE / "schema.md").read_text()
         claude = (TEMPLATE / "CLAUDE.md").read_text()
         self.assertIn("Before planning, profile the data against the action the build will protect.", build)
         self.assertIn("Any check whose result depends on time takes an explicit as-of moment.", build)
-        self.assertIn("Name the as-of moment, and give results by check type", schema)
+        self.assertIn("Report the count and dollar total for each problem in the trail.", build)
+        self.assertNotIn("Report the count and dollar total for each problem you find in What we found.", build)
+        self.assertIn("What we found is spoken.", build)
+        self.assertIn("Don't label check types aloud.", build)
+        self.assertIn("What we found is spoken, still inside that spoken time.", schema)
+        self.assertIn("Don't label check types aloud.", schema)
+        self.assertNotIn("give results by check type", schema)
         self.assertNotIn("Before planning, profile the data against the action the build will protect.", claude)
         self.assertNotIn("as-of moment", claude)
-        checks = (
+        spoken = (
+            "As of December 3, I checked the data for anything that would make the ranking wrong. "
+            "The printed warehouse total of $11.5 million can't be trusted, because one system appears to store refunds in cents."
+        )
+        labeled = (
+            "As of December 3, I checked the data. "
             "Time: 71 returns arrived late, $14,463.63. "
             "State: 0 matched orders are cancelled. "
             "Consistency: 68 amounts disagree with the order line. "
@@ -889,7 +905,8 @@ class Workflow(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             missing_asof = Path(temp) / "no-asof.md"
             missing_asof.write_text(walkthrough(
-                "The extract is recent. " + checks + " The $11.5 million total is inferred."
+                "I checked the data for anything that would make the ranking wrong. "
+                "The $11.5 million total appears to be inflated."
             ))
             out = subprocess.run(
                 ["sh", str(script), "explore", str(missing_asof)],
@@ -897,34 +914,61 @@ class Workflow(unittest.TestCase):
             )
             self.assertIn("FAIL E6", out.stdout, out.stdout)
             self.assertNotEqual(out.returncode, 0)
-            missing_types = Path(temp) / "no-types.md"
-            missing_types.write_text(walkthrough(
-                "As of December 3, 2026, Pacific Time, the $11.5 million total is inflated (inferred)."
-            ))
+            labeled_found = Path(temp) / "labeled.md"
+            labeled_found.write_text(walkthrough(labeled))
             out = subprocess.run(
-                ["sh", str(script), "explore", str(missing_types)],
+                ["sh", str(script), "explore", str(labeled_found)],
                 text=True, capture_output=True,
             )
             self.assertIn("FAIL E6", out.stdout, out.stdout)
             self.assertNotEqual(out.returncode, 0)
             good = Path(temp) / "good.md"
-            good.write_text(walkthrough(
-                "As of December 3, 2026, Pacific Time, nothing is stale against the run night. "
-                + checks + " The $11.5 million total is inferred."
-            ))
+            good.write_text(walkthrough(spoken))
             out = subprocess.run(
                 ["sh", str(script), "explore", str(good)],
                 text=True, capture_output=True,
             )
             self.assertIn("PASS E6", out.stdout, out.stdout)
             self.assertIn("PASS E1", out.stdout, out.stdout)
+            # Trail missing a check type fails T4.
+            thin = Path(temp) / "thin-trail.md"
+            thin.write_text(
+                "## Needs you\n\n"
+                "**Blocker:** None\n\n"
+                "**Ask the client:** Nothing\n\n"
+                "**Assumptions to confirm:** None\n\n"
+                "## Trail\n\n"
+                "**11:25 /10x-build**\n\n"
+                "Time: 71 returns arrived late.\n\n"
+                "State: 0 matched orders are cancelled.\n\n"
+                "Identity: 28 returns appear twice.\n\n"
+                "Completeness: 11 reasons are blank.\n\n"
+                "**21:26 /10x-req**\n\n"
+                "I recorded the brief.\n"
+            )
+            out = subprocess.run(
+                ["sh", str(script), "trail", str(thin)],
+                text=True, capture_output=True,
+            )
+            self.assertIn("FAIL T4", out.stdout, out.stdout)
+            self.assertNotEqual(out.returncode, 0)
         cand = TEMPLATE / "evals/golden/candidate/explore.md"
         out = subprocess.run(
             ["sh", str(script), "explore", str(cand)],
             text=True, capture_output=True,
         )
         self.assertIn("PASS E6", out.stdout, out.stdout)
-        self.assertIn("As of December 3, 2026, Pacific Time", cand.read_text())
+        self.assertIn(
+            "As of December 3, I checked the data for anything that would make the ranking wrong.",
+            cand.read_text(),
+        )
+        self.assertNotIn("Time:", cand.read_text().split("**What we found:**", 1)[1].split("**Code pointers:**", 1)[0])
+        summary = TEMPLATE / "evals/golden/candidate/agent-summary.md"
+        out = subprocess.run(
+            ["sh", str(script), "trail", str(summary)],
+            text=True, capture_output=True,
+        )
+        self.assertIn("PASS T4", out.stdout, out.stdout)
 
 
 class Slice1Baseline(unittest.TestCase):

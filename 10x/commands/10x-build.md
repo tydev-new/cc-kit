@@ -21,7 +21,7 @@ Start with the client goal. Inspect only the source, policy and representative i
    - **Inputs:** Name only relevant sources. Say what one record, request or event represents and which fields matter. Don't invent a source.
    - **What the code does:** Explain how the existing code gets from inputs to output. If the relevant rule or transformation does not exist, say so. Don't propose it here. Describe the product and the code only. Do not put audit findings here.
    - **Output:** Describe what the current workflow produces and what one output row or item represents. If there is no relevant output today, say so.
-   - **What we found:** Report what the audit found that matters for the client goal. Name the as-of moment and give results by check type, with a count and dollar total for each problem. Separate observations from inferences. Keep this short enough that the whole walkthrough still fits the time below.
+   - **What we found:** What we found is spoken. Open with the as-of moment and what you checked for. Then give only the problems that would change the answer to the client's goal, with one number per problem and what it means for the result. Don't label check types aloud. Put the full five-type audit, with exact counts and dollar totals, in the trail. Separate observations from inferences. Keep this short enough that the whole walkthrough still fits the time below.
    - **Code pointers:** Last, point to the entry point and the relevant files, if present.
 
 Write **Project in 30 seconds** so I can say it aloud in 30 seconds to 1 minute during an interview. Scope the walkthrough by the need to describe the work clearly, and by that time limit, not by a fixed sentence or item count. The Product, Workflow, Today's task, Inputs, What the code does, Output, and Code pointers lines describe the product and the code only, with no findings. Put the full data audit in the agent-summary.md trail. Put open questions under ## Needs you. Follow the plain-language rule in CLAUDE.md. Check the code and representative inputs rather than relying on the README alone. **Do not propose fixes, rank slices, or change the customer's goal in Explore.** On reruns, reuse findings and update only what changed. Don't repeat the walkthrough.
@@ -34,7 +34,7 @@ Before planning, profile the data against the action the build will protect. For
 - Identity. Is it a duplicate, or is it missing a match in another file?
 - Completeness. Are required fields missing, or is the line unreadable?
 
-Report the count and dollar total for each problem you find in What we found. Any check whose result depends on time takes an explicit as-of moment. If the as-of moment, a unit, or which record wins is unclear, put the question under Ask the client and build around it by holding those records.
+Report the count and dollar total for each problem in the trail. Any check whose result depends on time takes an explicit as-of moment. If the as-of moment, a unit, or which record wins is unclear, put the question under Ask the client and build around it by holding those records.
 
 ## 2. Plan: three slices against the customer goal
 

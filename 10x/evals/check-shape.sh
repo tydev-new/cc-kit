@@ -50,7 +50,7 @@ explore)
   [ "$order" = "$want" ]; report E1 $? "The eight labels appear once each, in order, with What we found before Code pointers"
   ! has "slice [123]|we should build|i recommend|proposal" "$file"; report E2 $? "Explore does not propose fixes or rank slices"
   [ "$(grep -Ec '[0-9][0-9,.]*' "$file")" -ge 3 ]; report E3 $? "Findings cite checked numbers or record ids"
-  has "unknown|not confirmed|to confirm|not known|assum|inferr?ed|infer" "$file"; report E4 $? "Observations are separated from what is unknown or inferred"
+  has "unknown|not confirmed|to confirm|not known|assum|inferr?ed|infer|appears? to" "$file"; report E4 $? "Observations are separated from what is unknown or inferred"
   # What the code does should describe the code, not the audit. Dollar amounts and record
   # ids are reliable to flag. Ordinary counts are left to the reviewer.
   awk '
@@ -61,24 +61,24 @@ explore)
     on { body = body " " line }
     END { if (body ~ /\$[0-9]/ || body ~ /RMA-[0-9]/) exit 1; exit 0 }
   ' "$file"; report E5 $? "What the code does has no dollar amounts or record ids"
-  # E6: What we found must name an as-of moment and report findings by check type.
+  # E6: What we found must name an as-of moment and must not label check types aloud.
   awk '
     BEGIN { on=0 }
-    { line=$0; gsub(/[*_`]/, "", line); sub(/^[ \t>-]+/, "", line) }
-    index(line, "What we found:")==1 { on=1; sub(/^What we found:[ \t]*/, "", line) }
+    { line=$0; gsub(/[*_`]/, "", line); sub(/^[ 	>-]+/, "", line) }
+    index(line, "What we found:")==1 { on=1; sub(/^What we found:[ 	]*/, "", line) }
     on && index(line, "Code pointers:")==1 { exit }
     on { body = body "\n" line }
     END {
       low = tolower(body)
       if (low !~ /as[ -]of/) exit 1
-      if (low !~ /time:/) exit 1
-      if (low !~ /state:/) exit 1
-      if (low !~ /consistency:/) exit 1
-      if (low !~ /identity:/) exit 1
-      if (low !~ /completeness:/) exit 1
+      if (low ~ /time:/) exit 1
+      if (low ~ /state:/) exit 1
+      if (low ~ /consistency:/) exit 1
+      if (low ~ /identity:/) exit 1
+      if (low ~ /completeness:/) exit 1
       exit 0
     }
-  ' "$file"; report E6 $? "What we found names the as-of moment and reports findings by check type"
+  ' "$file"; report E6 $? "What we found names the as-of moment and does not label check types"
   check_jargon "$file"; report J1 $? "No internal-code-looking tokens appear outside Verify and Code pointers"
   ;;
 plan)
@@ -271,6 +271,39 @@ trail)
   ' /tmp/cc-kit-needs-$$; t3=$?
   rm -f /tmp/cc-kit-needs-$$
   report T3 $t3 "Each item under Blocker and Ask the client is one direct question, ending with a question mark"
+  # T4: the Explore run's trail entry has the full five-type audit with counts.
+  awk '
+    /^## Trail$/ { trail=1; next }
+    trail && /^## / { trail=0 }
+    trail && /\*\*[0-9][0-9]:[0-9][0-9] \/10x-build\*\*/ {
+      if (body != "") { trail=0; next }
+      on=1
+      next
+    }
+    trail && on && /\*\*[0-9][0-9]:[0-9][0-9] \/10x-/ { on=0; next }
+    trail && on { body = body "\n" $0 }
+    END {
+      low = tolower(body)
+      n = split("time: state: consistency: identity: completeness:", labels, " ")
+      for (i = 1; i <= n; i++) {
+        lab = labels[i]
+        p = index(low, lab)
+        if (!p) exit 1
+        rest = substr(low, p + length(lab))
+        # text after this label, up to the next type label or the end, must include a count
+        split("time: state: consistency: identity: completeness:", others, " ")
+        cut = length(rest) + 1
+        for (j = 1; j <= 5; j++) {
+          if (others[j] == lab) continue
+          q = index(rest, others[j])
+          if (q && q < cut) cut = q
+        }
+        chunk = substr(rest, 1, cut - 1)
+        if (chunk !~ /[0-9]/) exit 1
+      }
+      exit 0
+    }
+  ' "$file"; report T4 $? "The trail Explore entry names all five check types and includes a count for each"
   check_jargon "$file"; report J1 $? "No internal-code-looking tokens appear outside Verify and Code pointers"
   ;;
 *)
