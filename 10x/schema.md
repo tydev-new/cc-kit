@@ -62,7 +62,7 @@ Every /10x-build entry that builds ends with a Demo pitch: three full, plain sen
 
 On the first /10x-build, write this in chat and in the trail, before proposing slices, with these labels in order: Product, Workflow, Today's task, Inputs, What the code does, Output, What we found, Code pointers.
 
-Write it so I can say it aloud in 30 seconds to 1 minute during an interview. Scope it by the need to describe the work clearly, and by that time limit, not by a fixed sentence or item count. The Product, Workflow, Today's task, Inputs, What the code does, Output, and Code pointers lines describe the product and the code only, with no findings. What we found holds what the audit found that matters for the client goal, still inside that spoken time. Put the full data audit in the trail, and put open questions under ## Needs you. Follow the plain-language rule in CLAUDE.md.
+Write it so I can say it aloud in 30 seconds to 1 minute during an interview. Scope it by the need to describe the work clearly, and by that time limit, not by a fixed sentence or item count. The Product, Workflow, Today's task, Inputs, What the code does, Output, and Code pointers lines describe the product and the code only, with no findings. What we found holds what the audit found that matters for the client goal, still inside that spoken time. Name the as-of moment, and give results by check type, with a count and dollar total for each problem. Put the full data audit in the trail, and put open questions under ## Needs you. Follow the plain-language rule in CLAUDE.md.
 
 ### Slice board
 

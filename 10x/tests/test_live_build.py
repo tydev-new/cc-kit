@@ -725,6 +725,76 @@ class Workflow(unittest.TestCase):
             self.assertIn("FAIL T1", out.stdout, out.stdout)
             self.assertNotEqual(out.returncode, 0)
 
+    def test_shape_gate_requires_as_of_moment_and_check_types(self):
+        script = TEMPLATE / "evals/check-shape.sh"
+        build = (TEMPLATE / "commands/10x-build.md").read_text()
+        schema = (TEMPLATE / "schema.md").read_text()
+        claude = (TEMPLATE / "CLAUDE.md").read_text()
+        self.assertIn("Before planning, profile the data against the action the build will protect.", build)
+        self.assertIn("Any check whose result depends on time takes an explicit as-of moment.", build)
+        self.assertIn("Name the as-of moment, and give results by check type", schema)
+        self.assertNotIn("Before planning, profile the data against the action the build will protect.", claude)
+        self.assertNotIn("as-of moment", claude)
+        checks = (
+            "Time: 71 returns arrived late, $14,463.63. "
+            "State: 0 matched orders are cancelled. "
+            "Consistency: 68 amounts disagree with the order line. "
+            "Identity: 28 return ids appear twice. "
+            "Completeness: 11 reasons are blank, $2,219.96."
+        )
+
+        def walkthrough(found):
+            return (
+                "**Product:** Harbor and Pine sells outdoor gear.\n\n"
+                "**Workflow:** Ops runs a report.\n\n"
+                "**Today's task:** Find why return cost is rising.\n\n"
+                "**Inputs:** Returns, orders, products, and customers.\n\n"
+                "**What the code does:** The code checks a 30-day rule and prints a summary.\n\n"
+                "**Output:** A summary by reason and category.\n\n"
+                f"**What we found:** {found}\n\n"
+                "**Code pointers:** See `src/cli.ts`.\n"
+            )
+
+        with tempfile.TemporaryDirectory() as temp:
+            missing_asof = Path(temp) / "no-asof.md"
+            missing_asof.write_text(walkthrough(
+                "The extract is recent. " + checks + " The $11.5 million total is inferred."
+            ))
+            out = subprocess.run(
+                ["sh", str(script), "explore", str(missing_asof)],
+                text=True, capture_output=True,
+            )
+            self.assertIn("FAIL E6", out.stdout, out.stdout)
+            self.assertNotEqual(out.returncode, 0)
+            missing_types = Path(temp) / "no-types.md"
+            missing_types.write_text(walkthrough(
+                "As of December 3, 2026, Pacific Time, the $11.5 million total is inflated (inferred)."
+            ))
+            out = subprocess.run(
+                ["sh", str(script), "explore", str(missing_types)],
+                text=True, capture_output=True,
+            )
+            self.assertIn("FAIL E6", out.stdout, out.stdout)
+            self.assertNotEqual(out.returncode, 0)
+            good = Path(temp) / "good.md"
+            good.write_text(walkthrough(
+                "As of December 3, 2026, Pacific Time, nothing is stale against the run night. "
+                + checks + " The $11.5 million total is inferred."
+            ))
+            out = subprocess.run(
+                ["sh", str(script), "explore", str(good)],
+                text=True, capture_output=True,
+            )
+            self.assertIn("PASS E6", out.stdout, out.stdout)
+            self.assertIn("PASS E1", out.stdout, out.stdout)
+        cand = TEMPLATE / "evals/golden/candidate/explore.md"
+        out = subprocess.run(
+            ["sh", str(script), "explore", str(cand)],
+            text=True, capture_output=True,
+        )
+        self.assertIn("PASS E6", out.stdout, out.stdout)
+        self.assertIn("As of December 3, 2026, Pacific Time", cand.read_text())
+
 
 class Slice1Baseline(unittest.TestCase):
     """The golden-case shipped report is deterministic and runs offline."""

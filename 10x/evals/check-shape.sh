@@ -61,6 +61,24 @@ explore)
     on { body = body " " line }
     END { if (body ~ /\$[0-9]/ || body ~ /RMA-[0-9]/) exit 1; exit 0 }
   ' "$file"; report E5 $? "What the code does has no dollar amounts or record ids"
+  # E6: What we found must name an as-of moment and report findings by check type.
+  awk '
+    BEGIN { on=0 }
+    { line=$0; gsub(/[*_`]/, "", line); sub(/^[ \t>-]+/, "", line) }
+    index(line, "What we found:")==1 { on=1; sub(/^What we found:[ \t]*/, "", line) }
+    on && index(line, "Code pointers:")==1 { exit }
+    on { body = body "\n" line }
+    END {
+      low = tolower(body)
+      if (low !~ /as[ -]of/) exit 1
+      if (low !~ /time:/) exit 1
+      if (low !~ /state:/) exit 1
+      if (low !~ /consistency:/) exit 1
+      if (low !~ /identity:/) exit 1
+      if (low !~ /completeness:/) exit 1
+      exit 0
+    }
+  ' "$file"; report E6 $? "What we found names the as-of moment and reports findings by check type"
   check_jargon "$file"; report J1 $? "No internal-code-looking tokens appear outside Verify and Code pointers"
   ;;
 plan)

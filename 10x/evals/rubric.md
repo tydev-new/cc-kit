@@ -9,6 +9,7 @@ Score the Explore text and the three-card Slice board for the golden case (`case
 - E3: Findings cite checked numbers or record ids.
 - E4: Observations are separated from what is unknown or inferred.
 - E5: What the code does has no dollar amounts or record ids. Ordinary counts in What the code does are left to the reviewer.
+- E6: What we found names the as-of moment and reports findings by check type (Time, State, Consistency, Identity, Completeness).
 - J1: No internal-code-looking tokens appear outside Verify and Code pointers.
 
 ## Shape gate, Plan (`check-shape.sh plan`)
