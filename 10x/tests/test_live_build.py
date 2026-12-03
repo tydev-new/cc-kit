@@ -365,7 +365,7 @@ class Workflow(unittest.TestCase):
         self.assertIn("What we found", body)
         self.assertIn("What the code does", body)
         self.assertIn("listener who has no context", body)
-        self.assertIn("one warehouse system logs cents as dollars", body)
+        self.assertIn("the billing system", body)
         cases = dict(re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", examples.read_text().split("\n## Slice proposals", 1)[0]))
         text = cases["Returns"]
         fields = re.findall(r"(?m)^\*\*([^*]+):\*\* (.+)$", text)
