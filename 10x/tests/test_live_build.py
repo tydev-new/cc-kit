@@ -370,8 +370,10 @@ class Workflow(unittest.TestCase):
         self.assertIn("Follow the plain-language rule in CLAUDE.md", schema)
         self.assertIn("listener who has no context", claude)
         self.assertIn("the billing system", claude)
-        self.assertIn("slice card, trail entry, and chat reply", claude)
-        self.assertIn("short Decision line", body)
+        self.assertIn("walkthroughs, slice cards, trail entries, chat replies", claude)
+        self.assertIn("understandable without prior context", claude)
+        self.assertIn("one line per slice", body)
+        self.assertIn("which slice we build first", body)
         self.assertIn("Do not add a Goal section", schema)
         cases = dict(re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", examples.read_text().split("\n## Slice proposals", 1)[0]))
         text = cases["Returns"]
@@ -397,7 +399,8 @@ class Workflow(unittest.TestCase):
             self.assertIn(phrase, clocks)
         self.assertIn("Do not propose fixes", explore)
         self.assertIn("Compare two plausible starting points", plan)
-        self.assertIn("short Decision line", plan)
+        self.assertIn("one line per slice", plan)
+        self.assertIn("which slice we build first", plan)
         self.assertIn("No internal codes like WMS1, WMS2, or RMA IDs outside Verify", plan)
         for phrase in ("expected to use LLM calls", "deterministic baseline",
                        "hard turn/tool/time limits", "explicit human approval of that exact action",
@@ -451,9 +454,13 @@ class Workflow(unittest.TestCase):
         self.assertEqual(len(cards), 3)
         for card in cards:
             labels = re.findall(r"(?m)^\*\*([^*]+):\*\*", card)
-            self.assertEqual(labels, ["Fixes", "How it decides", "Value", "Verify", "Doesn't fix"])
+            self.assertEqual(labels, ["Fixes", "How it works", "Value", "Verify", "Doesn't fix"])
             self.assertIn("____", card)
         self.assertIn("**Decision:**", board)
+        self.assertIn("Slice 1 finds", board)
+        self.assertIn("Slice 2 explains", board)
+        self.assertIn("Slice 3 acts", board)
+        self.assertIn("We build Slice 1 first", board)
         self.assertNotIn("**Goal", board)
         self.assertNotRegex(re.sub(r"(?ms)^\*\*Verify:\*\*.*?(?=^\*\*|### |\Z)", "", board), r"WMS[12]|RMA-[0-9]")
 

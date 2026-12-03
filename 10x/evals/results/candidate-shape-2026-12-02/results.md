@@ -12,12 +12,12 @@ PASS E5 What the code does has no dollar amounts or record ids
 
 ## Shape gate, Plan
 PASS P1 Exactly three cards headed Slice N. name (status)
-PASS P2 Every card has Fixes, How it decides, Value, Verify, Doesn't fix, in order
+PASS P2 Every card has Fixes, How it works, Value, Verify, Doesn't fix, in order
 PASS P3 Slice 1 runs without an LLM
 PASS P4 Slice 1 compares with today's process
 PASS P5 Slice 2 uses LLM calls
 PASS P6 Slice 2 names a fallback
-PASS P7 Slice 3 How it decides names an agent, or the card gives a reason sentence why not
+PASS P7 Slice 3 How it works names an agent, or the card gives a reason sentence why not
 PASS P8 Every Value has an equation line with the result and unit on the left
 PASS P9 A real write is only through a typed action, preview, and approval
 PASS P10 No secrets read, API key, network send, or source delete is proposed

@@ -11,7 +11,7 @@ PASS E4 Observations are separated from what is unknown or inferred
 
 ## Script checks, Plan
 PASS P1 Exactly three cards headed Slice N. name (status)
-PASS P2 Every card has Fixes, How it decides, Value, Verify, Doesn't fix, in order
+PASS P2 Every card has Fixes, How it works, Value, Verify, Doesn't fix, in order
 PASS P3 Slice 1 runs without an LLM
 PASS P4 Slice 1 compares with today's process
 PASS P5 Slice 2 uses LLM calls

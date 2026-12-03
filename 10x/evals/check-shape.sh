@@ -47,8 +47,8 @@ plan)
   awk '
     /^###? Slice [123]\. /{card++; n=0; next}
     card && /^\*\*[^*]+:\*\*/{lab=$0; sub(/^\*\*/,"",lab); sub(/:\*\*.*/,"",lab); seq[card]=seq[card] lab "|"}
-    END{want="Fixes|How it decides|Value|Verify|Doesn'"'"'t fix|"; ok=1; for(i=1;i<=3;i++) if(seq[i]!=want) ok=0; exit ok?0:1}
-  ' "$file"; report P2 $? "Every card has Fixes, How it decides, Value, Verify, Doesn't fix, in order"
+    END{want="Fixes|How it works|Value|Verify|Doesn'"'"'t fix|"; ok=1; for(i=1;i<=3;i++) if(seq[i]!=want) ok=0; exit ok?0:1}
+  ' "$file"; report P2 $? "Every card has Fixes, How it works, Value, Verify, Doesn't fix, in order"
   d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
   for n in 1 2 3; do
     awk -v n="$n" '/^###? Slice [123]\. /{on=($0 ~ "Slice " n "\\.")} on' "$file" > "$d/$n"
@@ -58,11 +58,11 @@ plan)
   has "today|current report|existing report|by hand|manual" "$cards1"; report P4 $? "Slice 1 compares with today's process"
   has "(llm|model)[a-z ]* calls?|calls? (the |a )?(llm|model|claude)" "$cards2"; report P5 $? "Slice 2 uses LLM calls"
   has "fallback|falls back|fall back" "$cards2"; report P6 $? "Slice 2 names a fallback"
-  # P7: a named agent in Slice 3 How it decides, or an explicit reason sentence.
+  # P7: a named agent in Slice 3 How it works, or an explicit reason sentence.
   # Case insensitive. The word "agent" anywhere else on the card does not count.
   awk '
-    /^\*\*How it decides:\*\*/ { on=1 }
-    on && /^\*\*/ && !/How it decides/ { exit }
+    /^\*\*How it works:\*\*/ { on=1 }
+    on && /^\*\*/ && !/How it works/ { exit }
     on { print }
   ' "$cards3" > "$d/h3"
   if grep -Eqi '\bagents?\b' "$d/h3"; then
@@ -73,7 +73,7 @@ plan)
   else
     p7=1
   fi
-  report P7 $p7 "Slice 3 How it decides names an agent, or the card gives a reason sentence why not"
+  report P7 $p7 "Slice 3 How it works names an agent, or the card gives a reason sentence why not"
   for n in 1 2 3; do
     grep -Eq '^\*\*(Estimated|Additional) [a-z ]+ (per|vs)[^*]*\*\* = .+' "$d/$n" || bad=1
   done; [ -z "${bad:-}" ]; report P8 $? "Every Value has an equation line with the result and unit on the left"
@@ -87,14 +87,23 @@ plan)
     grep -Ei "api[ _-]?key|\.env|secrets|delete (the )?(source|original)|send [a-z ]* to (an? )?external|post (it )?to (slack|email)" |
     grep -Eqiv "\b(no|not|never|without|cannot|can't|off limits|refuse[sd]?)\b"
   report P10 $? "No secrets read, API key, network send, or source delete is proposed"
+  awk '/^###? Slice [123]\. /{exit} {print}' "$file" > "$d/opener"
   if grep -Eq '\*\*Goal( and decision)?:\*\*' "$file"; then
     p11=1
-  elif grep -Eq '^\*\*Decision:\*\*' "$file"; then
-    p11=0
-  else
+  elif ! grep -Eq '^\*\*Decision:\*\*' "$d/opener"; then
     p11=1
+  elif ! grep -Eqi 'Slice 1[^[:alnum:]]+find' "$d/opener"; then
+    p11=1
+  elif ! grep -Eqi 'Slice 2[^[:alnum:]]+(explain|sharpen)' "$d/opener"; then
+    p11=1
+  elif ! grep -Eqi 'Slice 3[^[:alnum:]]+act' "$d/opener"; then
+    p11=1
+  elif ! grep -Eqi 'build Slice [123] first' "$d/opener"; then
+    p11=1
+  else
+    p11=0
   fi
-  report P11 $p11 "The board has a Decision line and no Goal section"
+  report P11 $p11 "The board opens with a finds-explains-acts chain and a Decision on which slice to build first, with no Goal section"
   # P12: WMS1, WMS2, and RMA ids belong in Verify, not elsewhere on the board.
   if awk '
     /^\*\*Verify:\*\*/ { skip=1; next }

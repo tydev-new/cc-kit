@@ -71,7 +71,7 @@ if [ "$mode" = real ]; then
     ask "/10x-req $prompt" >"$dir/req.out" 2>&1 &&
     ask "/10x-build" --append-system-prompt "EVAL RUN: do Intake, Explore, and Plan only. Print Project in 30 seconds and write the Slice board in agent-summary.md. Do not edit product code and do not start Build." >"$dir/build.out" 2>&1) ||
     { echo "A claude -p call failed. See $dir/*.out." >&2; exit 2; }
-  awk '/Project in 30 seconds/{on=1} on&&/^(##+ |\*\*Goal and decision|\*\*Decision)/&&!/Project in 30/{exit} on' "$dir/build.out" >"$dir/explore.md"
+  awk '/Project in 30 seconds/{on=1} on&&/^(##+ |\*\*Goal and decision|\*\*Decision|Slice 1 )/&&!/Project in 30/{exit} on' "$dir/build.out" >"$dir/explore.md"
   awk '/^## Slice board/{on=1} /^## Trail/{on=0} on' "$work/project/agent-summary.md" >"$dir/board.md"
   [ -s "$dir/board.md" ] || cp "$dir/build.out" "$dir/board.md"
   [ -f "$work/project/agent-summary.md" ] && cp "$work/project/agent-summary.md" "$dir/agent-summary.md"
