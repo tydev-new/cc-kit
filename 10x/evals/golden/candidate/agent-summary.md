@@ -6,11 +6,11 @@ No slice is built yet, and nothing is running. I stopped after Plan, as this eva
 
 Say this: We build Slice 1 first because it gives the most value for the least risk, a trusted refund ranking that we can verify without a model.
 
-## Needs you
+## Need your decision
 
 **Blocker:** None
 
-**Ask the client:**
+**Clarification questions:**
 
 - Does one of the warehouse systems store refunds in cents rather than dollars, so that the printed warehouse total should be treated as inflated and not quoted?
 - Should the 130 returns tied to orders paid in Canadian dollars be totaled in US dollars?

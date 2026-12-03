@@ -16,7 +16,7 @@ The check script reads only this section. When a listed file is present, it must
 ### agent-summary.md
 
 - `## Now`
-- `## Needs you`
+- `## Need your decision`
 - `## Slice board`
 - `## Trail`
 
@@ -30,23 +30,23 @@ Never put client answers or business rules in Current target. Never edit or dele
 
 ## agent-summary.md
 
-The file has four parts, in this order: `## Now`, `## Needs you`, `## Slice board`, then `## Trail`. If the file is missing, create it with those four headings. This is the one file I read, so keep the current state at the top.
+The file has four parts, in this order: `## Now`, `## Need your decision`, `## Slice board`, then `## Trail`. If the file is missing, create it with those four headings. This is the one file I read, so keep the current state at the top.
 
 ### Now
 
 Always rewrite this section to the current state. Say what is built, what is running, and the decision sentence I should say aloud. The decision sentence is: I'm building [resolved target] to [useful result], leaving out [boundary]. Lead with a client-provided number only if one is available and useful. Before a build starts, use the Plan Decision sentence, or a one-sentence status if there is no plan yet. Do not print this sentence in the session; it lives in ## Now.
 
-### Needs you
+### Need your decision
 
 Always rewrite this section to the current state. Use these sub-headings, in this order, every time. Put a failed check or unsafe outcome under **Blocker** when it stops the build.
 
 **Blocker:** Nothing safe or useful can be built without this answer. Stop and ask one question. Write that item as one direct question I can read aloud to the client, ending with a question mark. Put any context inside the question or in a short clause before it. If there is no blocker, write None.
 
-**Ask the client:** The answer would change a number or decision, and guessing is not safe (units, identifiers, permissions, policy). The build holds those rows out or routes them to review, and asks. List only the questions whose answers are needed to reach the current target, most important first. Each item is one direct question I can read aloud to the client as written, ending with a question mark. Put any context inside the question or in a short clause before it. If there is nothing to ask, write Nothing. Never pad.
+**Clarification questions:** The answer would change a number or decision, and guessing is not safe (units, identifiers, permissions, policy). The build holds those rows out or routes them to review, and asks. List only the questions whose answers are needed to reach the current target, most important first. Each item is one direct question I can read aloud to the client as written, ending with a question mark. Put any context inside the question or in a short clause before it. If there is nothing to ask, write Nothing. Never pad.
 
 **Assumptions to confirm:** A reasonable default that is cheap to change. The build uses it, and I confirm it with the interviewer. This heading is required on Plan and Build entries. Put up to three bullets, most important first. Write each as one complete sentence I can say to the client unchanged, stating the provisional choice and its effect in plain language. If none affect the plan or slice, write None. Keep full details in agent-rules.md.
 
-Anything that could turn ambiguity into a confident number goes under Ask the client, never under Assumptions to confirm. No item appears in two buckets. Keep resolved items out of this section.
+Anything that could turn ambiguity into a confident number goes under Clarification questions, never under Assumptions to confirm. No item appears in two buckets. Keep resolved items out of this section.
 
 ### Trail
 
@@ -54,7 +54,7 @@ The trail is history, newest first, for reference only. Prepend every new entry 
 
 Every command except /10x-reset writes one entry, headed exactly like this, with the current time: **HH:MM /10x-<cmd>** (use the real command name, for example **14:02 /10x-build**). The no-goal stop in /10x-build is the other exception. A /10x-build call that stops because there is no goal yet writes no summary entry and takes no snapshot.
 
-Under the heading, open with one plain sentence saying what you did this call and why. Then write the history that belongs in the log: Project in 30 seconds on the first /10x-build, the full data audit, Result (up to 3 lines with real numbers), Changes (only if a rule, the bar, or a hand edit changed, one plain sentence each, with the reason), and a Demo pitch after a verified build. Do not repeat the live Now or Needs you content here. Record a confirmed item, and an out-of-scope item with a one-line reason, in the trail entry. Each item is one full plain sentence. Most important first. No jargon, and no arrow symbols. Explain any technical word the first time in a few plain words. Pull only the lines I need from agent-rules.md. Do not copy it in full.
+Under the heading, open with one plain sentence saying what you did this call and why. Then write the history that belongs in the log: Project in 30 seconds on the first /10x-build, the full data audit, Result (up to 3 lines with real numbers), Changes (only if a rule, the bar, or a hand edit changed, one plain sentence each, with the reason), and a Demo pitch after a verified build. Do not repeat the live Now or Need your decision content here. Record a confirmed item, and an out-of-scope item with a one-line reason, in the trail entry. Each item is one full plain sentence. Most important first. No jargon, and no arrow symbols. Explain any technical word the first time in a few plain words. Pull only the lines I need from agent-rules.md. Do not copy it in full.
 
 Every /10x-build entry that builds ends with a Demo pitch: three full, plain sentences I could say to the client as written. The first says what it caught, with one real example. The second says how we know it works and what it cannot do on its own; if anything bad still got through, say that first. The third is the built card's first Value line. No labels, no fragments, no shorthand.
 
@@ -62,11 +62,11 @@ Every /10x-build entry that builds ends with a Demo pitch: three full, plain sen
 
 On the first /10x-build, write this only in the trail, before proposing slices, with these labels in order: Product, Workflow, Today's task, Inputs, What the code does, Output, What we found, Code pointers. Do not print it in the session.
 
-Write it so I can say it aloud in 30 seconds to 1 minute during an interview. Scope it by the need to describe the work clearly, and by that time limit, not by a fixed sentence or item count. The Product, Workflow, Today's task, Inputs, What the code does, Output, and Code pointers lines describe the product and the code only, with no findings. What we found is spoken, still inside that spoken time. Open with the as-of moment and what you checked for. Then give only the problems that would change the answer to the client's goal, with one number per problem and what it means for the result. Don't label check types aloud. Put the full five-type audit, with exact counts and dollar totals, in the trail, and put open questions under ## Needs you. Follow the plain-language rule in CLAUDE.md.
+Write it so I can say it aloud in 30 seconds to 1 minute during an interview. Scope it by the need to describe the work clearly, and by that time limit, not by a fixed sentence or item count. The Product, Workflow, Today's task, Inputs, What the code does, Output, and Code pointers lines describe the product and the code only, with no findings. What we found is spoken, still inside that spoken time. Open with the as-of moment and what you checked for. Then give only the problems that would change the answer to the client's goal, with one number per problem and what it means for the result. Don't label check types aloud. Put the full five-type audit, with exact counts and dollar totals, in the trail, and put open questions under ## Need your decision. Follow the plain-language rule in CLAUDE.md.
 
 ### Slice board
 
-The Slice board sits after ## Needs you. /10x-build writes it before writing code, and updates it in place on later calls. A /10x-build entry that stops at a blocker keeps or updates the board and marks the blocked slice's status as blocked. Each card is written for me to read aloud to the client.
+The Slice board sits after ## Need your decision. /10x-build writes it before writing code, and updates it in place on later calls. A /10x-build entry that stops at a blocker keeps or updates the board and marks the blocked slice's status as blocked. Each card is written for me to read aloud to the client.
 
 Open the board with one line per slice saying how it builds on the one before (finds, then explains or sharpens, then acts), followed by a one-line Decision sentence that says which slice we build first and why. The Decision line names the value-for-risk tradeoff, for example "We build Slice 1 first because it gives the most value for the least risk," adapted to the case. Do not restate the task; the walkthrough already covers it. Do not add a Goal section. Put the reasoning that compares starting points in the agent-summary trail, not on the board. Do not add a second set of one-liners that repeat the chain. Then come exactly three cards, in slice order. Each slice is useful and demoable once verified; a later slice does not have to automate an action.
 
@@ -95,12 +95,12 @@ Before publishing the board, check that all three cards start with Fixes, name t
 Every open item goes in exactly one of these buckets, decided by whether the build is safe to proceed without the answer.
 
 1. **Blocker.** Nothing safe or useful can be built without it. Stop and ask one question.
-2. **Ask the client.** The answer would change a number or decision, and guessing is not safe. Build around it, hold those rows out or route them to review, and ask.
+2. **Clarification questions.** The answer would change a number or decision, and guessing is not safe. Build around it, hold those rows out or route them to review, and ask.
 3. **Assumptions to confirm.** A reasonable default that is cheap to change. The build uses it, and I confirm it with the interviewer.
-4. **Confirmed.** Answered by the client. It moves to agent-rules.md with its source and drops off Needs you. Record it in the trail.
+4. **Confirmed.** Answered by the client. It moves to agent-rules.md with its source and drops off Need your decision. Record it in the trail.
 5. **Out of scope.** Noticed, deliberately not handled. Record it in the trail and in agent-rules.md with the status out of scope.
 
-`10x-check.sh` checks that the three Needs you sub-headings appear in that order, that each item under Blocker and Ask the client is one direct question ending with a question mark, and flags an item that appears in both Ask the client and Assumptions to confirm. The overlap check is a simple heuristic: it compares normalized lines, and it flags two items that share several distinctive words. It can miss a paraphrase that shares no long words, and it can flag two different items that happen to share those words.
+`10x-check.sh` checks that the three Need your decision sub-headings appear in that order, that each item under Blocker and Clarification questions is one direct question ending with a question mark, and flags an item that appears in both Clarification questions and Assumptions to confirm. The overlap check is a simple heuristic: it compares normalized lines, and it flags two items that share several distinctive words. It can miss a paraphrase that shares no long words, and it can flag two different items that happen to share those words.
 
 ## agent-rules.md
 

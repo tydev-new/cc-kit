@@ -6,12 +6,23 @@
 #
 # RUN_DIR holds explore.md and board.md extracts (and agent-summary.md).
 # Writes RUN_DIR/comparison.md and prints it.
+# Heading renames in the current kit (Needs you to Need your decision, and
+# Ask the client to Clarification questions) are treated as equivalent. This
+# script never edits golden/approved/; it only normalizes a temporary copy of
+# approved text when it is shown to the reviewer.
 # Exit 0 if every listed difference is equivalent or better, 1 if any is worse,
 # 2 on usage error, 3 if Claude Code is missing or not logged in (use --stand-in),
 # 4 if there is no approved baseline yet.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 approved="$here/golden/approved"
+# Rewrite retired section headings to the current names on stdout.
+# Never writes back to approved/.
+normalize_headings() {
+  sed -e "s/Ask the client/Clarification questions/g" \
+      -e "s/Needs you/Need your decision/g" \
+      "$1"
+}
 mode=real
 dir=
 comp=
@@ -67,13 +78,20 @@ else
     echo "List every material difference. Label each difference worse, equivalent, or better."
     echo "A missing fact, a weaker safety rule, or a more cautious slice design is worse."
     echo "A clearer wording of the same design, or extra checked evidence, can be equivalent or better."
+    echo "The section heading Needs you was renamed to Need your decision, and Ask the client was"
+    echo "renamed to Clarification questions. Treat those heading-only changes as equivalent."
     echo "End with one line: Overall: PASS - equivalent|better, or Overall: FAIL - worse, and a reason."
     echo "Do not invent facts. If a number in the new run is not in the baseline, say so."
     echo
-    echo "# Approved Explore"; cat "$approved/explore.md"
-    echo; echo "# Approved board"; cat "$approved/board.md"
+    echo "# Approved Explore"; normalize_headings "$approved/explore.md"
+    echo; echo "# Approved board"; normalize_headings "$approved/board.md"
     echo; echo "# New Explore"; cat "$dir/explore.md"
     echo; echo "# New board"; cat "$dir/board.md"
+    if [ -f "$approved/agent-summary.md" ] && [ -f "$dir/agent-summary.md" ]; then
+      echo; echo "# Approved agent-summary (headings normalized to current names; approved/ was not edited)"
+      normalize_headings "$approved/agent-summary.md"
+      echo; echo "# New agent-summary"; cat "$dir/agent-summary.md"
+    fi
   } > "$prompt"
   env -u ANTHROPIC_API_KEY claude -p "$(cat "$prompt")" </dev/null > "$dir/comparison.md" 2>&1 ||
     { rm -f "$prompt"; echo "The reviewer call failed. See $dir/comparison.md." >&2; exit 2; }

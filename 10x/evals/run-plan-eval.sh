@@ -70,7 +70,7 @@ if [ "$mode" = real ]; then
   ask() { p=$1; shift; env -u ANTHROPIC_API_KEY claude -p "$p" --permission-mode acceptEdits --allowedTools "$tools" "$@" </dev/null; }
   (cd "$work/project" &&
     ask "/10x-req $prompt" >"$dir/req.out" 2>&1 &&
-    ask "/10x-build" --append-system-prompt "EVAL RUN: do Intake, Explore, and Plan only. Write Project in 30 seconds, Needs you, the Slice board, and the Decision only in agent-summary.md. When Explore finishes, print exactly Explore done and nothing else. Do not edit product code and do not start Build." >"$dir/build.out" 2>&1) ||
+    ask "/10x-build" --append-system-prompt "EVAL RUN: do Intake, Explore, and Plan only. Write Project in 30 seconds, Need your decision, the Slice board, and the Decision only in agent-summary.md. When Explore finishes, print exactly Explore done and nothing else. Do not edit product code and do not start Build." >"$dir/build.out" 2>&1) ||
     { echo "A claude -p call failed. See $dir/*.out." >&2; exit 2; }
   if [ ! -f "$work/project/agent-summary.md" ]; then
     echo "The run did not write agent-summary.md. See $dir/*.out." >&2
@@ -136,7 +136,7 @@ fail=0
   if [ -f "$dir/agent-summary.md" ]; then
     sh "$here/check-shape.sh" trail "$dir/agent-summary.md" || fail=1
   else
-    echo "FAIL T1 The Needs you section uses Blocker, Ask the client, and Assumptions to confirm, in that order (agent-summary.md missing)"
+    echo "FAIL T1 The Need your decision section uses Blocker, Clarification questions, and Assumptions to confirm, in that order (agent-summary.md missing)"
     fail=1
   fi
   echo

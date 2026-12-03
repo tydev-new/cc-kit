@@ -234,24 +234,24 @@ plan)
   rm -f "$extracted"
   ;;
 trail)
-  awk '/^## Needs you$/{on=1; next} on && /^## /{exit} on' "$file" > /tmp/cc-kit-needs-$$
+  awk '/^## Need your decision$/{on=1; next} on && /^## /{exit} on' "$file" > /tmp/cc-kit-needs-$$
   t1=1
-  if grep -Eq '^## Needs you$' "$file"; then
+  if grep -Eq '^## Need your decision$' "$file"; then
     pos_b=$(grep -nE '^\*\*Blocker(:\*\*|\*\*)' /tmp/cc-kit-needs-$$ | head -n1 | cut -d: -f1)
-    pos_a=$(grep -nE '^\*\*Ask the client(:\*\*|\*\*)' /tmp/cc-kit-needs-$$ | head -n1 | cut -d: -f1)
+    pos_a=$(grep -nE '^\*\*Clarification questions(:\*\*|\*\*)' /tmp/cc-kit-needs-$$ | head -n1 | cut -d: -f1)
     pos_s=$(grep -nE '^\*\*Assumptions to confirm(:\*\*|\*\*)' /tmp/cc-kit-needs-$$ | head -n1 | cut -d: -f1)
     if [ -n "$pos_b" ] && [ -n "$pos_a" ] && [ -n "$pos_s" ] &&
        [ "$pos_b" -lt "$pos_a" ] && [ "$pos_a" -lt "$pos_s" ]; then
       t1=0
     fi
   fi
-  report T1 $t1 "The Needs you section uses Blocker, Ask the client, and Assumptions to confirm, in that order"
+  report T1 $t1 "The Need your decision section uses Blocker, Clarification questions, and Assumptions to confirm, in that order"
   awk -v askf="/tmp/cc-kit-ask-$$" -v assumf="/tmp/cc-kit-assum-$$" '
     function rest(line) {
       sub(/^\*\*[^*]+\*\*:?[[:space:]]*/, "", line)
       return line
     }
-    /^\*\*Ask the client(:\*\*|\*\*)/ {
+    /^\*\*Clarification questions(:\*\*|\*\*)/ {
       sec="ask"
       line=rest($0)
       if (line ~ /[^[:space:]]/) print line > askf
@@ -272,8 +272,8 @@ trail)
     t2=1
   fi
   rm -f /tmp/cc-kit-ask-$$ /tmp/cc-kit-assum-$$
-  report T2 $t2 "A cents or units question, if present, is under Ask the client, not Assumptions to confirm"
-  # T3: each Blocker and Ask the client item is one direct question ending with ?
+  report T2 $t2 "A cents or units question, if present, is under Clarification questions, not Assumptions to confirm"
+  # T3: each Blocker and Clarification questions item is one direct question ending with ?
   awk '
     function rest(line) {
       sub(/^\*\*[^*]+\*\*:?[[:space:]]*/, "", line)
@@ -292,7 +292,7 @@ trail)
       kinds[nitems] = kind
     }
     /^\*\*Blocker(:\*\*|\*\*)/ { sec="blocker"; add_item("blocker", rest($0)); next }
-    /^\*\*Ask the client(:\*\*|\*\*)/ { sec="ask"; add_item("ask", rest($0)); next }
+    /^\*\*Clarification questions(:\*\*|\*\*)/ { sec="ask"; add_item("ask", rest($0)); next }
     /^\*\*Assumptions to confirm(:\*\*|\*\*)/ { sec="assum"; next }
     /^\*\*/ { sec=""; next }
     sec=="ask" || sec=="blocker" { add_item(sec, $0) }
@@ -308,7 +308,7 @@ trail)
     }
   ' /tmp/cc-kit-needs-$$; t3=$?
   rm -f /tmp/cc-kit-needs-$$
-  report T3 $t3 "Each item under Blocker and Ask the client is one direct question, ending with a question mark"
+  report T3 $t3 "Each item under Blocker and Clarification questions is one direct question, ending with a question mark"
   # T4: the Explore run's trail entry has the full five-type audit with counts.
   awk '
     /^## Trail$/ { trail=1; next }

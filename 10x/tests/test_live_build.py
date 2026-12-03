@@ -273,12 +273,12 @@ class Workflow(unittest.TestCase):
             parts = []
             for heading in headings:
                 parts.append(heading)
-                if name == "agent-summary.md" and heading == "## Needs you":
+                if name == "agent-summary.md" and heading == "## Need your decision":
                     parts.extend([
                         "",
                         "**Blocker:** None",
                         "",
-                        "**Ask the client:** Nothing",
+                        "**Clarification questions:** Nothing",
                         "",
                         "**Assumptions to confirm:** None",
                     ])
@@ -287,7 +287,7 @@ class Workflow(unittest.TestCase):
     def _minimal_summary(self, needs_body):
         return (
             "## Now\n\n"
-            "## Needs you\n\n"
+            "## Need your decision\n\n"
             f"{needs_body.rstrip()}\n\n"
             "## Slice board\n\n"
             "## Trail\n"
@@ -330,7 +330,7 @@ class Workflow(unittest.TestCase):
             self.assertIn("## Current target", result.stdout)
             self.assertIn("## Slice board", result.stdout)
             self.assertIn("## Now", result.stdout)
-            self.assertIn("## Needs you", result.stdout)
+            self.assertIn("## Need your decision", result.stdout)
             self.assertNotIn("OK\n", result.stdout)
 
     def test_check_files_headings_stay_in_sync_with_schema(self):
@@ -363,7 +363,7 @@ class Workflow(unittest.TestCase):
             (project / "owner-requirements.md").write_text(
                 "\n".join(required["owner-requirements.md"]) + "\n")
             body = (
-                "**Ask the client:** Nothing\n\n"
+                "**Clarification questions:** Nothing\n\n"
                 "**Blocker:** None\n\n"
                 "**Assumptions to confirm:** None\n"
             )
@@ -386,7 +386,7 @@ class Workflow(unittest.TestCase):
             )
             body = (
                 "**Blocker:** None\n\n"
-                f"**Ask the client:**\n\n- {question}\n\n"
+                f"**Clarification questions:**\n\n- {question}\n\n"
                 "**Assumptions to confirm:**\n\n"
                 f"- {question}\n"
             )
@@ -395,7 +395,7 @@ class Workflow(unittest.TestCase):
             result = self._run_check(project)
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             self.assertIn(
-                "same item under Ask the client and Assumptions to confirm",
+                "same item under Clarification questions and Assumptions to confirm",
                 result.stdout,
             )
             self.assertNotIn("OK\n", result.stdout)
@@ -409,7 +409,7 @@ class Workflow(unittest.TestCase):
             shutil.copy(TEMPLATE / "schema.md", project / "10x-schema.md")
             bad_ask = (
                 "**Blocker:** None\n\n"
-                "**Ask the client:**\n\n"
+                "**Clarification questions:**\n\n"
                 "- Does one of the warehouse systems store refunds in cents rather than dollars? If so, the printed warehouse total is inflated and should not be quoted.\n\n"
                 "**Assumptions to confirm:** None\n"
             )
@@ -423,7 +423,7 @@ class Workflow(unittest.TestCase):
             self.assertNotIn("OK\n", result.stdout)
             bad_blocker = (
                 "**Blocker:** A permission prompt stopped the check.\n\n"
-                "**Ask the client:** Nothing\n\n"
+                "**Clarification questions:** Nothing\n\n"
                 "**Assumptions to confirm:** None\n"
             )
             (project / "agent-summary.md").write_text(self._minimal_summary(bad_blocker))
@@ -435,7 +435,7 @@ class Workflow(unittest.TestCase):
             )
             good = (
                 "**Blocker:** Can you type /sandbox first so the check can run?\n\n"
-                "**Ask the client:**\n\n"
+                "**Clarification questions:**\n\n"
                 "- Does one of the warehouse systems store refunds in cents rather than dollars, so that the printed warehouse total should be treated as inflated and not quoted?\n\n"
                 "**Assumptions to confirm:** None\n"
             )
@@ -655,9 +655,9 @@ class Workflow(unittest.TestCase):
         runbook = (ROOT / "interview-runbook.md").read_text()
         self.assertIn("When Explore finishes, the session prints exactly Explore done and nothing else.", build)
         self.assertIn("When Explore finishes, the session prints exactly Explore done and nothing else.", claude)
-        self.assertIn("Do not print the walkthrough, Needs you questions, the slice board, the Decision, or Say this in the session at that point.", build)
-        self.assertIn("Write **Project in 30 seconds**, the walkthrough, ## Needs you, the slice board, and the Decision only in agent-summary.md.", build)
-        self.assertIn("Write Project in 30 seconds, the walkthrough, Needs you, the slice board, and the Decision only in agent-summary.md.", claude)
+        self.assertIn("Do not print the walkthrough, Need your decision, the slice board, the Decision, or Say this in the session at that point.", build)
+        self.assertIn("Write **Project in 30 seconds**, the walkthrough, ## Need your decision, the slice board, and the Decision only in agent-summary.md.", build)
+        self.assertIn("Write Project in 30 seconds, the walkthrough, Need your decision, the slice board, and the Decision only in agent-summary.md.", claude)
         self.assertIn("only in the agent-summary.md trail", build)
         self.assertIn("write this only in the trail", schema)
         self.assertNotIn("in chat and in the trail", build)
@@ -671,10 +671,10 @@ class Workflow(unittest.TestCase):
             self.assertIn("exactly as written", text)
         self.assertIn("add nothing else", build)
         self.assertIn("add nothing else", claude)
-        self.assertIn("nothing else added", runbook)
+        self.assertIn("and nothing else", runbook)
         self.assertIn("If I later type give me the report, show the report, or report", build)
-        self.assertIn("print the existing **Project in 30 seconds** walkthrough from agent-summary.md", build)
-        self.assertIn("print the existing Project in 30 seconds walkthrough from agent-summary.md", claude)
+        self.assertIn("print the existing **Project in 30 seconds** walkthrough from agent-summary.md, exactly as written, then the **Clarification questions** section exactly as written", build)
+        self.assertIn("print the existing Project in 30 seconds walkthrough from agent-summary.md, exactly as written, then the Clarification questions section exactly as written", claude)
         for text in (build, claude, runbook):
             self.assertIn("follow-up", text)
             self.assertIn("a field, a rule, a data problem, or how the code handles something", text)
@@ -773,12 +773,12 @@ class Workflow(unittest.TestCase):
         self.assertIn("not approved", (cand / "run-info.md").read_text())
         summary = (cand / "agent-summary.md").read_text()
         self.assertIn("## Now", summary)
-        self.assertIn("## Needs you", summary)
-        needs = summary.split("## Needs you", 1)[1].split("## Slice board", 1)[0]
+        self.assertIn("## Need your decision", summary)
+        needs = summary.split("## Need your decision", 1)[1].split("## Slice board", 1)[0]
         self.assertIn("**Blocker:** None", needs)
-        self.assertIn("**Ask the client:**", needs)
+        self.assertIn("**Clarification questions:**", needs)
         self.assertIn("**Assumptions to confirm:**", needs)
-        ask = needs.split("**Ask the client:**", 1)[1].split(
+        ask = needs.split("**Clarification questions:**", 1)[1].split(
             "**Assumptions to confirm:**", 1)[0]
         assum = needs.split("**Assumptions to confirm:**", 1)[1]
         self.assertNotIn("Nothing", ask)
@@ -812,7 +812,7 @@ class Workflow(unittest.TestCase):
         script = TEMPLATE / "evals/check-shape.sh"
         with tempfile.TemporaryDirectory() as temp:
             bad = Path(temp) / "bad.md"
-            bad.write_text("Ask the client: Are WMS1 refund amounts stored in cents?\n")
+            bad.write_text("Clarification questions: Are WMS1 refund amounts stored in cents?\n")
             out = subprocess.run(["sh", str(script), "explore", str(bad)],
                                  text=True, capture_output=True)
             self.assertIn("FAIL J1", out.stdout, out.stdout)
@@ -867,9 +867,9 @@ class Workflow(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             bad = Path(temp) / "bad.md"
             bad.write_text(
-                "## Needs you\n\n"
+                "## Need your decision\n\n"
                 "**Blocker:** None\n\n"
-                "**Ask the client:** Nothing\n\n"
+                "**Clarification questions:** Nothing\n\n"
                 "**Assumptions to confirm:**\n\n"
                 "- Refund amounts are stored in cents rather than dollars.\n"
             )
@@ -881,8 +881,8 @@ class Workflow(unittest.TestCase):
             self.assertNotEqual(out.returncode, 0)
             mis = Path(temp) / "mis.md"
             mis.write_text(
-                "## Needs you\n\n"
-                "**Ask the client:** Nothing\n\n"
+                "## Need your decision\n\n"
+                "**Clarification questions:** Nothing\n\n"
                 "**Blocker:** None\n\n"
                 "**Assumptions to confirm:** None\n"
             )
@@ -894,9 +894,9 @@ class Workflow(unittest.TestCase):
             self.assertNotEqual(out.returncode, 0)
             not_q = Path(temp) / "not-q.md"
             not_q.write_text(
-                "## Needs you\n\n"
+                "## Need your decision\n\n"
                 "**Blocker:** None\n\n"
-                "**Ask the client:**\n\n"
+                "**Clarification questions:**\n\n"
                 "- One return id appears twice with two different order numbers, and only one of those orders owns the line. Which row should count? We will hold both rows until you say.\n\n"
                 "**Assumptions to confirm:** None\n"
             )
@@ -979,9 +979,9 @@ class Workflow(unittest.TestCase):
             # Trail missing a check type fails T4.
             thin = Path(temp) / "thin-trail.md"
             thin.write_text(
-                "## Needs you\n\n"
+                "## Need your decision\n\n"
                 "**Blocker:** None\n\n"
-                "**Ask the client:** Nothing\n\n"
+                "**Clarification questions:** Nothing\n\n"
                 "**Assumptions to confirm:** None\n\n"
                 "## Trail\n\n"
                 "**11:25 /10x-build**\n\n"

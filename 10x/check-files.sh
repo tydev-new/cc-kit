@@ -1,9 +1,9 @@
 #!/bin/sh
 # Check that present owner-requirements.md and agent-summary.md files
 # contain the required headings listed in 10x-schema.md.
-# When agent-summary.md has ## Needs you, also check that **Blocker**,
-# **Ask the client**, and **Assumptions to confirm** appear in that order,
-# that each item under Blocker and Ask the client is one direct question
+# When agent-summary.md has ## Need your decision, also check that **Blocker**,
+# **Clarification questions**, and **Assumptions to confirm** appear in that order,
+# that each item under Blocker and Clarification questions is one direct question
 # ending with a question mark, and flag an item that appears in both Ask
 # and Assumptions.
 # The overlap check is a simple heuristic: it compares normalized lines,
@@ -117,12 +117,12 @@ report=$(printf '%s\n' "$required" | awk -F '\t' -v dir="$dir" '
     exit 0
   }
 ')
-# Needs you sub-headings and Ask/Assumptions overlap, when the section exists.
+# Need your decision sub-headings and Clarification questions / Assumptions overlap, when the section exists.
 needs_report=""
 summary="$dir/agent-summary.md"
-if [ -f "$summary" ] && grep -Eq '^## Needs you$' "$summary"; then
+if [ -f "$summary" ] && grep -Eq '^## Need your decision$' "$summary"; then
   needs_tmp=$(mktemp)
-  awk '/^## Needs you$/{on=1; next} on && /^## /{exit} on' "$summary" > "$needs_tmp"
+  awk '/^## Need your decision$/{on=1; next} on && /^## /{exit} on' "$summary" > "$needs_tmp"
   needs_report=$(awk '
     function rest(line) {
       sub(/^\*\*[^*]+\*\*:?[[:space:]]*/, "", line)
@@ -175,7 +175,7 @@ if [ -f "$summary" ] && grep -Eq '^## Needs you$' "$summary"; then
       add_item("blocker", rest($0))
       next
     }
-    /^\*\*Ask the client(:\*\*|\*\*)/ {
+    /^\*\*Clarification questions(:\*\*|\*\*)/ {
       if (!pos_a) pos_a = NR
       sec = "ask"
       add_item("ask", rest($0))
@@ -191,9 +191,9 @@ if [ -f "$summary" ] && grep -Eq '^## Needs you$' "$summary"; then
     sec == "ask" || sec == "assum" || sec == "blocker" { add_item(sec, $0) }
     END {
       if (!pos_b || !pos_a || !pos_s) {
-        print "Needs you is missing required sub-headings, in this order: **Blocker**, **Ask the client**, **Assumptions to confirm**."
+        print "Need your decision is missing required sub-headings, in this order: **Blocker**, **Clarification questions**, **Assumptions to confirm**."
       } else if (!(pos_b < pos_a && pos_a < pos_s)) {
-        print "Needs you sub-headings are out of order. They must appear as **Blocker**, then **Ask the client**, then **Assumptions to confirm**."
+        print "Need your decision sub-headings are out of order. They must appear as **Blocker**, then **Clarification questions**, then **Assumptions to confirm**."
       }
       for (i = 1; i <= nitems; i++) {
         if (kinds[i] != "ask" && kinds[i] != "blocker") continue
@@ -204,7 +204,7 @@ if [ -f "$summary" ] && grep -Eq '^## Needs you$' "$summary"; then
         if (!okq || index(head, "?")) {
           excerpt = text
           if (length(excerpt) > 80) excerpt = substr(excerpt, 1, 77) "..."
-          print "Each item under Blocker and Ask the client must be one direct question, ending with a question mark: " excerpt
+          print "Each item under Blocker and Clarification questions must be one direct question, ending with a question mark: " excerpt
         }
       }
       for (i = 1; i <= nitems; i++) {
@@ -226,7 +226,7 @@ if [ -f "$summary" ] && grep -Eq '^## Needs you$' "$summary"; then
           if (overlap) {
             excerpt = items[i]
             if (length(excerpt) > 80) excerpt = substr(excerpt, 1, 77) "..."
-            print "Needs you lists the same item under Ask the client and Assumptions to confirm: " excerpt
+            print "Need your decision lists the same item under Clarification questions and Assumptions to confirm: " excerpt
           }
         }
       }
