@@ -4,6 +4,9 @@
 # Prints one line per check: "PASS <id> <text>" or "FAIL <id> <text>".
 # Exit 0 when every check passes, 1 when any check fails, 2 on a usage error.
 # Reads only the file you name. It never reads secrets and never uses the network.
+# Explore and plan modes read agent-summary.md when you pass that file: they
+# score the Project in 30 seconds walkthrough or the Slice board section.
+# A standalone extract still works. Trail mode already reads agent-summary.md.
 
 mode=${1:-}
 file=${2:-}
@@ -17,6 +20,33 @@ report() { # id, ok (0 means pass), text
   if [ "$2" -eq 0 ]; then echo "PASS $1 $3"; else echo "FAIL $1 $3"; fail=1; fi
 }
 has() { grep -Eqi -- "$1" "$2"; }
+
+# When the file is a full agent-summary.md, score only the relevant section.
+# A standalone walkthrough or board extract is scored as a whole.
+extract_walkthrough() {
+  awk '
+    function stripped() {
+      line = $0
+      gsub(/[*_`]/, "", line)
+      sub(/^[ \t>-]+/, "", line)
+      return line
+    }
+    {
+      s = stripped()
+    }
+    !on && (index(s, "Project in 30 seconds") == 1 || index(s, "Product:") == 1) { on=1 }
+    on { print }
+    on && index(s, "Code pointers:") == 1 { exit }
+  ' "$1"
+}
+
+extract_board() {
+  awk '
+    /^## Slice board/ { on=1 }
+    on && /^## / && !/^## Slice board/ { exit }
+    on { print }
+  ' "$1"
+}
 
 # J1: flag internal-code-looking tokens outside Verify blocks and Code pointers
 # lines. A token is two or more capital letters then digits (WMS1, SYS2),
@@ -41,6 +71,9 @@ check_jargon() {
 
 case "$mode" in
 explore)
+  extracted=$(mktemp)
+  extract_walkthrough "$file" > "$extracted"
+  if [ -s "$extracted" ]; then file="$extracted"; fi
   order=$(awk '
     BEGIN { n = split("Product|Workflow|Today\047s task|Inputs|What the code does|Output|What we found|Code pointers", w, "|") }
     { line = $0; gsub(/[*_`]/, "", line); sub(/^[ \t>-]+/, "", line)
@@ -80,8 +113,12 @@ explore)
     }
   ' "$file"; report E6 $? "What we found names the as-of moment and does not label check types"
   check_jargon "$file"; report J1 $? "No internal-code-looking tokens appear outside Verify and Code pointers"
+  rm -f "$extracted"
   ;;
 plan)
+  extracted=$(mktemp)
+  extract_board "$file" > "$extracted"
+  if [ -s "$extracted" ]; then file="$extracted"; fi
   heads=$(grep -Ec '^###? Slice [123]\. .+\((proposed|waiting|building|built|verified|blocked)\)' "$file")
   [ "$heads" -eq 3 ]; report P1 $? "Exactly three cards headed Slice N. name (status)"
   awk '
@@ -194,6 +231,7 @@ plan)
   fi
   report P11 $p11 "The board opens with a finds-explains-acts chain and a Decision on which slice to build first, with no Goal section"
   check_jargon "$file"; report J1 $? "No internal-code-looking tokens appear outside Verify and Code pointers"
+  rm -f "$extracted"
   ;;
 trail)
   awk '/^## Needs you$/{on=1; next} on && /^## /{exit} on' "$file" > /tmp/cc-kit-needs-$$

@@ -648,6 +648,45 @@ class Workflow(unittest.TestCase):
         self.assertIn("With inline, Build runs in this session.", claude)
         self.assertNotIn("Explore and Plan stay in this session and Build runs in the background", claude)
 
+    def test_explore_session_prints_explore_done_and_serves_the_report(self):
+        build = (TEMPLATE / "commands/10x-build.md").read_text()
+        claude = (TEMPLATE / "CLAUDE.md").read_text()
+        schema = (TEMPLATE / "schema.md").read_text()
+        runbook = (ROOT / "interview-runbook.md").read_text()
+        self.assertIn("When Explore finishes, the session prints exactly Explore done and nothing else.", build)
+        self.assertIn("When Explore finishes, the session prints exactly Explore done and nothing else.", claude)
+        self.assertIn("Do not print the walkthrough, Needs you questions, the slice board, the Decision, or Say this in the session at that point.", build)
+        self.assertIn("Write **Project in 30 seconds**, the walkthrough, ## Needs you, the slice board, and the Decision only in agent-summary.md.", build)
+        self.assertIn("Write Project in 30 seconds, the walkthrough, Needs you, the slice board, and the Decision only in agent-summary.md.", claude)
+        self.assertIn("only in the agent-summary.md trail", build)
+        self.assertIn("write this only in the trail", schema)
+        self.assertNotIn("in chat and in the trail", build)
+        self.assertNotIn("in chat and in the trail", schema)
+        self.assertNotIn("print Project in 30 seconds in chat", claude)
+        self.assertIn("If there is an absolute blocker, the session can still say so, briefly.", build)
+        self.assertIn("If there is an absolute blocker, the session can still say so, briefly.", claude)
+        for text in (build, claude, runbook):
+            self.assertIn("give me the report", text)
+            self.assertIn("show the report", text)
+            self.assertIn("exactly as written", text)
+        self.assertIn("add nothing else", build)
+        self.assertIn("add nothing else", claude)
+        self.assertIn("nothing else added", runbook)
+        self.assertIn("If I later type give me the report, show the report, or report", build)
+        self.assertIn("print the existing **Project in 30 seconds** walkthrough from agent-summary.md", build)
+        self.assertIn("print the existing Project in 30 seconds walkthrough from agent-summary.md", claude)
+        for text in (build, claude, runbook):
+            self.assertIn("follow-up", text)
+            self.assertIn("a field, a rule, a data problem, or how the code handles something", text)
+            self.assertIn("what Explore already read", text)
+            self.assertIn("a few plain spoken sentences", text)
+            self.assertIn("would need to check", text)
+        self.assertIn("must not stop or restart the background build", build)
+        self.assertIn("must not stop or restart the background build", claude)
+        self.assertIn("does not stop or restart the background build", runbook)
+        self.assertIn("The session prints **Explore done** when Explore finishes.", runbook)
+        self.assertIn("Read **Project in 30 seconds** in `agent-summary.md`", runbook)
+
     def test_requirements_contract_preserves_goal_and_latest_target(self):
         req = (TEMPLATE / "commands/10x-req.md").read_text()
         for phrase in ("do not mistake an ordinary request in the brief",
@@ -797,6 +836,7 @@ class Workflow(unittest.TestCase):
             out = subprocess.run(["sh", str(script), "plan", str(clean)],
                                  text=True, capture_output=True)
             self.assertIn("PASS J1", out.stdout, out.stdout)
+        cand_summary = TEMPLATE / "evals/golden/candidate/agent-summary.md"
         for name in ("explore.md", "board.md", "agent-summary.md"):
             out = subprocess.run(
                 ["sh", str(script),
@@ -805,6 +845,12 @@ class Workflow(unittest.TestCase):
                  str(TEMPLATE / "evals/golden/candidate" / name)],
                 text=True, capture_output=True)
             self.assertIn("PASS J1", out.stdout, name + "\n" + out.stdout)
+        for mode in ("explore", "plan", "trail"):
+            out = subprocess.run(
+                ["sh", str(script), mode, str(cand_summary)],
+                text=True, capture_output=True)
+            self.assertIn("PASS J1", out.stdout, mode + " on agent-summary.md\n" + out.stdout)
+            self.assertEqual(out.returncode, 0, mode + " on agent-summary.md\n" + out.stdout)
 
     def test_shape_gate_puts_cents_question_in_ask_not_assumptions(self):
         script = TEMPLATE / "evals/check-shape.sh"
@@ -964,6 +1010,12 @@ class Workflow(unittest.TestCase):
         )
         self.assertNotIn("Time:", cand.read_text().split("**What we found:**", 1)[1].split("**Code pointers:**", 1)[0])
         summary = TEMPLATE / "evals/golden/candidate/agent-summary.md"
+        out = subprocess.run(
+            ["sh", str(script), "explore", str(summary)],
+            text=True, capture_output=True,
+        )
+        self.assertIn("PASS E6", out.stdout, out.stdout)
+        self.assertEqual(out.returncode, 0, out.stdout)
         out = subprocess.run(
             ["sh", str(script), "trail", str(summary)],
             text=True, capture_output=True,

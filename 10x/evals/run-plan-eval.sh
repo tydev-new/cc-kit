@@ -5,11 +5,12 @@
 #   sh 10x/evals/run-plan-eval.sh
 #   Copies cases/returns/repo to a temporary project, installs the kit, runs
 #   /10x-req and /10x-build with `claude -p`, stops after Plan, and scores
-#   the Explore text and the Slice board.
+#   the Explore text and the Slice board from agent-summary.md.
 #
 # Score a saved run (including a stand-in):
 #   sh 10x/evals/run-plan-eval.sh --score DIR --label "stand-in run, not Claude Code"
-#   DIR must hold explore.md and board.md.
+#   DIR must hold agent-summary.md. If explore.md or board.md is missing, they
+#   are extracted from that summary for comparison with the approved baseline.
 #
 # Scoring has two steps. First, check-shape.sh is a deterministic gate.
 # Second, if 10x/evals/golden/approved/ holds an approved baseline, a reviewer
@@ -69,21 +70,52 @@ if [ "$mode" = real ]; then
   ask() { p=$1; shift; env -u ANTHROPIC_API_KEY claude -p "$p" --permission-mode acceptEdits --allowedTools "$tools" "$@" </dev/null; }
   (cd "$work/project" &&
     ask "/10x-req $prompt" >"$dir/req.out" 2>&1 &&
-    ask "/10x-build" --append-system-prompt "EVAL RUN: do Intake, Explore, and Plan only. Print Project in 30 seconds and write the Slice board in agent-summary.md. Do not edit product code and do not start Build." >"$dir/build.out" 2>&1) ||
+    ask "/10x-build" --append-system-prompt "EVAL RUN: do Intake, Explore, and Plan only. Write Project in 30 seconds, Needs you, the Slice board, and the Decision only in agent-summary.md. When Explore finishes, print exactly Explore done and nothing else. Do not edit product code and do not start Build." >"$dir/build.out" 2>&1) ||
     { echo "A claude -p call failed. See $dir/*.out." >&2; exit 2; }
-  awk '/Project in 30 seconds/{on=1} on&&/^(##+ |\*\*Goal and decision|\*\*Decision|Slice 1 )/&&!/Project in 30/{exit} on' "$dir/build.out" >"$dir/explore.md"
-  awk '/^## Slice board/{on=1} /^## Trail/{on=0} on' "$work/project/agent-summary.md" >"$dir/board.md"
-  [ -s "$dir/board.md" ] || cp "$dir/build.out" "$dir/board.md"
-  [ -f "$work/project/agent-summary.md" ] && cp "$work/project/agent-summary.md" "$dir/agent-summary.md"
+  if [ ! -f "$work/project/agent-summary.md" ]; then
+    echo "The run did not write agent-summary.md. See $dir/*.out." >&2
+    exit 2
+  fi
+  cp "$work/project/agent-summary.md" "$dir/agent-summary.md"
+  awk '
+    function stripped() {
+      line = $0
+      gsub(/[*_`]/, "", line)
+      sub(/^[ \t>-]+/, "", line)
+      return line
+    }
+    { s = stripped() }
+    !on && (index(s, "Project in 30 seconds") == 1 || index(s, "Product:") == 1) { on=1 }
+    on { print }
+    on && index(s, "Code pointers:") == 1 { exit }
+  ' "$dir/agent-summary.md" >"$dir/explore.md"
+  awk '/^## Slice board/{on=1} on && /^## / && !/^## Slice board/{exit} on' "$dir/agent-summary.md" >"$dir/board.md"
   printf 'Label: %s\nDate: %s\nKit commit: %s\nCase: cases/returns\n' \
     "$label" "$(date '+%Y-%m-%d %H:%M %Z')" "$(git -C "$kit" rev-parse HEAD)" >"$dir/run-info.md"
 else
-  if [ -z "$dir" ] || [ ! -f "$dir/explore.md" ] || [ ! -f "$dir/board.md" ]; then
+  if [ -z "$dir" ] || [ ! -f "$dir/agent-summary.md" ]; then
     echo "Usage: run-plan-eval.sh --score DIR [--label TEXT] [--stand-in-comparison FILE]" >&2
-    echo "DIR needs explore.md and board.md." >&2
+    echo "DIR needs agent-summary.md." >&2
     exit 2
   fi
   [ -n "$label" ] || { echo "Score mode needs --label so the result says what produced it." >&2; exit 2; }
+  if [ ! -f "$dir/explore.md" ]; then
+    awk '
+      function stripped() {
+        line = $0
+        gsub(/[*_`]/, "", line)
+        sub(/^[ \t>-]+/, "", line)
+        return line
+      }
+      { s = stripped() }
+      !on && (index(s, "Project in 30 seconds") == 1 || index(s, "Product:") == 1) { on=1 }
+      on { print }
+      on && index(s, "Code pointers:") == 1 { exit }
+    ' "$dir/agent-summary.md" >"$dir/explore.md"
+  fi
+  if [ ! -f "$dir/board.md" ]; then
+    awk '/^## Slice board/{on=1} on && /^## / && !/^## Slice board/{exit} on' "$dir/agent-summary.md" >"$dir/board.md"
+  fi
 fi
 
 out="$dir/results.md"
@@ -95,10 +127,10 @@ fail=0
   echo "Scored: $(date '+%Y-%m-%d %H:%M %Z')"
   echo
   echo "## Shape gate, Explore"
-  sh "$here/check-shape.sh" explore "$dir/explore.md" || fail=1
+  sh "$here/check-shape.sh" explore "$dir/agent-summary.md" || fail=1
   echo
   echo "## Shape gate, Plan"
-  sh "$here/check-shape.sh" plan "$dir/board.md" || fail=1
+  sh "$here/check-shape.sh" plan "$dir/agent-summary.md" || fail=1
   echo
   echo "## Shape gate, Trail"
   if [ -f "$dir/agent-summary.md" ]; then

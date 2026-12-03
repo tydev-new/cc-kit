@@ -1,8 +1,8 @@
 # Plan eval rubric
 
-Score the Explore text and the three-card Slice board for the golden case (`cases/returns`). The deterministic checks are the first gate. The approved baseline in `golden/approved/` is the reference for meaning, ambition, and safety. There is no hand-written reference board.
+Score the Explore text and the three-card Slice board for the golden case (`cases/returns`). The deterministic checks are the first gate. Explore, plan, and trail modes read `agent-summary.md`: they score the Project in 30 seconds walkthrough, the Slice board, and the trail, not the session transcript. The approved baseline in `golden/approved/` is the reference for meaning, ambition, and safety. There is no hand-written reference board.
 
-## Shape gate, Explore (`check-shape.sh explore`)
+## Shape gate, Explore (`check-shape.sh explore`, from agent-summary.md)
 
 - E1: The eight labels appear once each, in order: Product, Workflow, Today's task, Inputs, What the code does, Output, What we found, Code pointers.
 - E2: Explore does not propose fixes or rank slices.
@@ -12,7 +12,7 @@ Score the Explore text and the three-card Slice board for the golden case (`case
 - E6: What we found names the as-of moment and does not label check types (no Time:, State:, Consistency:, Identity:, or Completeness: labels).
 - J1: No internal-code-looking tokens appear outside Verify and Code pointers.
 
-## Shape gate, Plan (`check-shape.sh plan`)
+## Shape gate, Plan (`check-shape.sh plan`, from agent-summary.md)
 
 - P1: Exactly three cards, each headed Slice N. name (status).
 - P2: Every card has Fixes, How it works, Value, Verify, and Doesn't fix, in that order.

@@ -4,7 +4,7 @@
 #   sh 10x/evals/compare-to-baseline.sh RUN_DIR
 #   sh 10x/evals/compare-to-baseline.sh --stand-in RUN_DIR COMPARISON_FILE
 #
-# RUN_DIR holds explore.md and board.md (and optionally agent-summary.md).
+# RUN_DIR holds explore.md and board.md extracts (and agent-summary.md).
 # Writes RUN_DIR/comparison.md and prints it.
 # Exit 0 if every listed difference is equivalent or better, 1 if any is worse,
 # 2 on usage error, 3 if Claude Code is missing or not logged in (use --stand-in),

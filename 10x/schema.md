@@ -34,7 +34,7 @@ The file has four parts, in this order: `## Now`, `## Needs you`, `## Slice boar
 
 ### Now
 
-Always rewrite this section to the current state. Say what is built, what is running, and the decision sentence I should say aloud. The decision sentence is: I'm building [resolved target] to [useful result], leaving out [boundary]. Lead with a client-provided number only if one is available and useful. Before a build starts, use the Plan Decision sentence, or a one-sentence status if there is no plan yet. /10x-build prints this sentence in chat when it builds and before writing code.
+Always rewrite this section to the current state. Say what is built, what is running, and the decision sentence I should say aloud. The decision sentence is: I'm building [resolved target] to [useful result], leaving out [boundary]. Lead with a client-provided number only if one is available and useful. Before a build starts, use the Plan Decision sentence, or a one-sentence status if there is no plan yet. Do not print this sentence in the session; it lives in ## Now.
 
 ### Needs you
 
@@ -60,7 +60,7 @@ Every /10x-build entry that builds ends with a Demo pitch: three full, plain sen
 
 ### Project in 30 seconds
 
-On the first /10x-build, write this in chat and in the trail, before proposing slices, with these labels in order: Product, Workflow, Today's task, Inputs, What the code does, Output, What we found, Code pointers.
+On the first /10x-build, write this only in the trail, before proposing slices, with these labels in order: Product, Workflow, Today's task, Inputs, What the code does, Output, What we found, Code pointers. Do not print it in the session.
 
 Write it so I can say it aloud in 30 seconds to 1 minute during an interview. Scope it by the need to describe the work clearly, and by that time limit, not by a fixed sentence or item count. The Product, Workflow, Today's task, Inputs, What the code does, Output, and Code pointers lines describe the product and the code only, with no findings. What we found is spoken, still inside that spoken time. Open with the as-of moment and what you checked for. Then give only the problems that would change the answer to the client's goal, with one number per problem and what it means for the result. Don't label check types aloud. Put the full five-type audit, with exact counts and dollar totals, in the trail, and put open questions under ## Needs you. Follow the plain-language rule in CLAUDE.md.
 
