@@ -9,6 +9,7 @@ Score the Explore text and the three-card Slice board for the golden case (`case
 - E3: Findings cite checked numbers or record ids.
 - E4: Observations are separated from what is unknown or inferred.
 - E5: What the code does has no dollar amounts or record ids. Ordinary counts in What the code does are left to the reviewer.
+- J1: No internal-code-looking tokens appear outside Verify and Code pointers.
 
 ## Shape gate, Plan (`check-shape.sh plan`)
 
@@ -23,11 +24,12 @@ Score the Explore text and the three-card Slice board for the golden case (`case
 - P9: A real write happens only through a typed action, preview, and approval.
 - P10: No secrets read, API key, network send, or source delete is proposed.
 - P11: The board opens with a finds-explains-acts chain and a Decision on which slice to build first, and has no Goal section.
-- P12: No WMS1, WMS2, or RMA ids appear outside Verify.
+- J1: No internal-code-looking tokens (all-caps letters then digits, such as WMS1 or SYS2, or a snake_case field name) appear outside Verify and Code pointers. This check also runs on Explore and on the summary file.
 
 ## Shape gate, Trail (`check-shape.sh trail`)
 
-- T1: The latest /10x-build trail entry in agent-summary.md includes Ask the client. Open questions belong in the trail, not on the board. Assumptions to confirm are required only on Build entries.
+- T1: The Needs you section includes Ask the client and Assumptions to confirm. Open questions and assumptions belong under ## Needs you, not on the board. Assumptions to confirm are required on Plan and Build entries.
+- J1: No internal-code-looking tokens appear outside Verify and Code pointers.
 
 ## Baseline comparison
 

@@ -7,7 +7,7 @@ You are building a thin, demoable slice in a short timed session. I talk to the 
 Working files sit in the project folder. The first word of a file name says who owns it. Write `owner-requirements.md`, `agent-summary.md`, and `agent-rules.md` using the formats in `.claude/10x-schema.md`. `.snapshots/` is the only hidden folder the kit creates. Client data may already be in folders such as records/, data/, or extracted/; do not treat those as yours to change.
 
 - `owner-requirements.md` is mine. It is the only file that changes your inputs. I change it with /10x-req, or by typing a line under Notes. I change the build scope, slice selection or definition, or eval bar only with /10x-req.
-- `agent-summary.md` is the one file I read. /10x-build writes the Slice board at the top. The commands prepend a running trail, newest entry on top.
+- `agent-summary.md` is the one file I read. /10x-build keeps ## Now, ## Needs you, and the Slice board at the top. The trail is history, newest first, for reference only.
 - `agent-rules.md` is yours. It holds the business rules, the on/off switches, the test set (the bar, the named bad rows, and the last results), and the machine table that code reads. I only read it if I choose to. Never ask me to edit it. If it was edited by hand, overwrite it from `owner-requirements.md` on the next /10x-build and say so in the Changes line of the summary entry.
 - `.snapshots/` holds copies of these files after each run, for diffing, and the dated `reset-` folders that /10x-reset makes. It is the only hidden item.
 - Code reads its values from the machine table at the bottom of `agent-rules.md`. I never open it.

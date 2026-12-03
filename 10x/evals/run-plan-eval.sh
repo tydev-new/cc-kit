@@ -104,7 +104,7 @@ fail=0
   if [ -f "$dir/agent-summary.md" ]; then
     sh "$here/check-shape.sh" trail "$dir/agent-summary.md" || fail=1
   else
-    echo "FAIL T1 The latest /10x-build trail entry includes Ask the client (agent-summary.md missing)"
+    echo "FAIL T1 The Needs you section includes Ask the client and Assumptions to confirm (agent-summary.md missing)"
     fail=1
   fi
   echo

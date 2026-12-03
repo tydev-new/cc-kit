@@ -15,6 +15,8 @@ The check script reads only this section. When a listed file is present, it must
 
 ### agent-summary.md
 
+- `## Now`
+- `## Needs you`
 - `## Slice board`
 - `## Trail`
 
@@ -28,31 +30,27 @@ Never put client answers or business rules in Current target. Never edit or dele
 
 ## agent-summary.md
 
-The file has two parts: `## Slice board` on top, then `## Trail`. If the file is missing, create it with those two headings.
+The file has four parts, in this order: `## Now`, `## Needs you`, `## Slice board`, then `## Trail`. If the file is missing, create it with those four headings. This is the one file I read, so keep the current state at the top.
+
+### Now
+
+Always rewrite this section to the current state. Say what is built, what is running, and the decision sentence I should say aloud. The decision sentence is: I'm building [resolved target] to [useful result], leaving out [boundary]. Lead with a client-provided number only if one is available and useful. Before a build starts, use the Plan Decision sentence, or a one-sentence status if there is no plan yet. /10x-build prints this sentence in chat when it builds and before writing code.
+
+### Needs you
+
+Always rewrite this section to the current state. Put failed checks and unsafe outcomes first, then client questions, then Assumptions to confirm.
+
+Ask the client: list only the questions whose answers are needed to reach the current target, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Never pad, and do not duplicate an assumption already listed below.
+
+Assumptions to confirm (required on Plan and Build entries): put a bold standalone heading here, followed by up to three bullets, most important first. Write each as one complete sentence I can say to the client unchanged, stating the provisional choice and its effect in plain language (for example, "For this first report, can we count only returns tied to a single order line and list the uncertain matches separately?"). If none affect the plan or slice, write None. Keep full details in agent-rules.md, and keep resolved items out of this section.
 
 ### Trail
 
-Prepend every new entry directly under `## Trail`. Never append, and never overwrite older entries.
+The trail is history, newest first, for reference only. Prepend every new entry directly under `## Trail`. Never append, and never overwrite older entries.
 
 Every command except /10x-reset writes one entry, headed exactly like this, with the current time: **HH:MM /10x-<cmd>** (use the real command name, for example **14:02 /10x-build**). The no-goal stop in /10x-build is the other exception. A /10x-build call that stops because there is no goal yet writes no summary entry and takes no snapshot.
 
-Under the heading, open with one plain sentence saying what you did this call and why. Then write these parts, in this order, every time. Each item is one full plain sentence. Most important first. No jargon, and no arrow symbols. Explain any technical word the first time in a few plain words.
-
-Say this: one full, plain sentence I can say aloud. In a /10x-build entry that builds, it is the decision sentence.
-
-Needs you now: any bad row that would be released, any failed eval, and any stop-and-ask item, one line each. If there is nothing, write Nothing.
-
-Assumptions to confirm (build entries only): put a bold standalone heading here, followed by up to three bullets, most important first. Write each as one complete sentence I can say to the client unchanged, stating the provisional choice and its effect in plain language (for example, "For this first report, can we count only returns tied to a single order line and list the uncertain matches separately?"). If none affect the slice, write None. Keep full details in agent-rules.md, and keep resolved items out of the latest entry.
-
-Result: up to 3 lines with real numbers.
-
-Ask the client: list only the questions whose answers are needed to reach the current target, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Never pad, and do not duplicate an assumption or a blocker already listed above.
-
-Changes: only if a rule, the bar, or a hand edit changed. One plain sentence each, with the reason (the owner-requirements.md line, or default).
-
-Pull only the lines I need from agent-rules.md. Do not copy it in full.
-
-The decision sentence is: I'm building [resolved target] to [useful result], leaving out [boundary]. Lead with a client-provided number only if one is available and useful. /10x-build uses this as Say this when it builds and prints it before writing code.
+Under the heading, open with one plain sentence saying what you did this call and why. Then write the history that belongs in the log: Project in 30 seconds on the first /10x-build, the full data audit, Result (up to 3 lines with real numbers), Changes (only if a rule, the bar, or a hand edit changed, one plain sentence each, with the reason), and a Demo pitch after a verified build. Do not repeat the live Now or Needs you content here. Each item is one full plain sentence. Most important first. No jargon, and no arrow symbols. Explain any technical word the first time in a few plain words. Pull only the lines I need from agent-rules.md. Do not copy it in full.
 
 Every /10x-build entry that builds ends with a Demo pitch: three full, plain sentences I could say to the client as written. The first says what it caught, with one real example. The second says how we know it works and what it cannot do on its own; if anything bad still got through, say that first. The third is the built card's first Value line. No labels, no fragments, no shorthand.
 
@@ -60,17 +58,17 @@ Every /10x-build entry that builds ends with a Demo pitch: three full, plain sen
 
 On the first /10x-build, write this in chat and in the trail, before proposing slices, with these labels in order: Product, Workflow, Today's task, Inputs, What the code does, Output, What we found, Code pointers.
 
-Write it so I can say it aloud in 30 seconds to 1 minute during an interview. Scope it by the need to describe the work clearly, and by that time limit, not by a fixed sentence or item count. The Product, Workflow, Today's task, Inputs, What the code does, Output, and Code pointers lines describe the product and the code only, with no findings. What we found holds what the audit found that matters for the client goal, still inside that spoken time. Put the full data audit in the trail, and put open questions under Ask the client. Follow the plain-language rule in CLAUDE.md.
+Write it so I can say it aloud in 30 seconds to 1 minute during an interview. Scope it by the need to describe the work clearly, and by that time limit, not by a fixed sentence or item count. The Product, Workflow, Today's task, Inputs, What the code does, Output, and Code pointers lines describe the product and the code only, with no findings. What we found holds what the audit found that matters for the client goal, still inside that spoken time. Put the full data audit in the trail, and put open questions under ## Needs you. Follow the plain-language rule in CLAUDE.md.
 
 ### Slice board
 
-The Slice board is the top of agent-summary.md. /10x-build writes it before writing code, and updates it in place on later calls. A /10x-build entry that stops at a blocker keeps or updates the board and marks the blocked slice's status as blocked. Each card is written for me to read aloud to the client.
+The Slice board sits after ## Needs you. /10x-build writes it before writing code, and updates it in place on later calls. A /10x-build entry that stops at a blocker keeps or updates the board and marks the blocked slice's status as blocked. Each card is written for me to read aloud to the client.
 
 Open the board with one line per slice saying how it builds on the one before (finds, then explains or sharpens, then acts), followed by a one-line Decision sentence that says which slice we build first and why. The Decision line names the value-for-risk tradeoff, for example "We build Slice 1 first because it gives the most value for the least risk," adapted to the case. Do not restate the task; the walkthrough already covers it. Do not add a Goal section. Put the reasoning that compares starting points in the agent-summary trail, not on the board. Do not add a second set of one-liners that repeat the chain. Then come exactly three cards, in slice order. Each slice is useful and demoable once verified; a later slice does not have to automate an action.
 
 Rank slices by value for the effort and risk, not by method. Slice 1 is low effort and low risk: the highest value that can be built and verified safely within the time cap. If a high-value, low-risk option exists, it is Slice 1. Slice 2 is mid effort and mid risk. Slice 3 is high effort, high risk, and the highest payoff. Each later slice adds value but costs more effort or risk. Choose the method for each slice (plain code, LLM calls, or agents) and follow the method requirements in `/10x-build`. Use a model or agent wherever it adds value, and give a one-sentence reason when a higher slice does not use one. Any slice that uses a model or agent must have a deterministic no-model fallback, either an earlier slice or its own.
 
-There is no fixed sentence count. Make each card as clear as possible, and write the whole board so I can read and understand it in 30 seconds to 1 minute. Follow the plain-language rule in CLAUDE.md. Counts, dollar amounts, and record IDs go in Verify or the agent-summary trail, not in Fixes or How it works. No internal codes like WMS1, WMS2, or RMA IDs outside Verify.
+There is no fixed sentence count. Make each card as clear as possible, and write the whole board so I can read and understand it in 30 seconds to 1 minute. Follow the plain-language rule in CLAUDE.md. Counts and dollar amounts go in Verify or the agent-summary trail, not in Fixes or How it works. Internal codes and record IDs belong in Verify or Code pointers.
 
 Use the same order for all three cards, whether waiting, building, or verified. Head each card with Slice N. <name> (<status>).
 

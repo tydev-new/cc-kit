@@ -1,5 +1,19 @@
 _stand-in run, not Claude Code_
 
+## Now
+
+No slice is built yet, and nothing is running. I stopped after Plan, as this eval run required.
+
+Say this: We build Slice 1 first because it gives the most value for the least risk, a trusted refund ranking that we can verify without a model.
+
+## Needs you
+
+Ask the client: Does one of the warehouse systems store refunds in cents rather than dollars? If so, the printed warehouse total is inflated and should not be quoted. Should the 130 returns tied to orders paid in Canadian dollars be totaled in US dollars?
+
+**Assumptions to confirm**
+
+- For this plan, I am reading one warehouse system's refund amounts as cents, so the printed total is treated as inflated and should not be quoted until that is confirmed.
+
 ## Slice board
 
 Slice 1 finds where return cost comes from, ranking refunds by product and reason with totals Ops can trust.
@@ -75,24 +89,12 @@ I compared two starting points. A customer fraud screen is weakly supported: the
 
 **Code pointers:** See `src/cli.ts`, `src/reports/summary.ts`, and `src/services/returnsService.ts`.
 
-Full data audit, checked on the records. There are 982 return rows from WMS1 (488) and WMS2 (494), plus 4,880 orders, 300 products, and 1,500 customers, 46 of them merged. The report marks 846 rows eligible and 136 not. An unrecognized reason does not make a row ineligible; 257 rows are still eligible with only the verdict reason unknown_reason. The computed refund is the order-line unit price times quantity, and it ignores order discounts; RMA-000001 has a warehouse amount of 155.25 against a $207.00 line price on a discounted order. The warehouse total prints as $11,508,622.38 because parseMoney treats every warehouse amount as dollars. WMS1 amounts have no decimal and match the order-line price in cents (RMA-000003 is 8800). WMS2 amounts have decimals and look like dollars (RMA-000019 is $189.00). The reason column has 16 values. 19 rows say SEE NOTES, and only RMA-000696 of those has a note. 28 RMA ids appear twice: 27 are exact copies, and RMA-000053 appears with two order ids, one of which is not the order that owns the line. 11 rows name an order that does not exist, though each of those lines still exists on another order. 24 rows have a SKU the catalog misses as written; all 24 match a catalog SKU after trimming and folding case, for example "BT-240 " and "bt-240". All 96 non-empty notes are exactly "CS exception approved". 59 rows match a final-sale product exactly. Three more final-sale products are hidden by a trailing space on the SKU (RMA-000051, RMA-000153, RMA-000325). 130 returns are tied to CAD orders.
+Full data audit, checked on the records. There are 982 return rows from two warehouse systems (488 and 494), plus 4,880 orders, 300 products, and 1,500 customers, 46 of them merged. The report marks 846 rows eligible and 136 not. An unrecognized reason does not make a row ineligible; 257 eligible rows still have a reason the official list does not include. The computed refund is the order-line unit price times quantity, and it ignores order discounts. One discounted order shows a warehouse amount of 155.25 against a $207.00 line price. The warehouse total prints as $11,508,622.38 because the money parser treats every warehouse amount as dollars. One warehouse system's amounts have no decimal and match the order-line price in cents (for example 8800). The other system's amounts have decimals and look like dollars (for example $189.00). The reason column has 16 values. 19 rows say to see the notes, and only one of those has a note. 28 return ids appear twice: 27 are exact copies, and one id appears with two order ids, one of which is not the order that owns the line. 11 rows name an order that does not exist, though each of those lines still exists on another order. 24 rows have a product code the catalog misses as written; all 24 match a catalog code after trimming and folding case. All 96 non-empty notes are exactly the same customer-service exception phrase. 59 rows match a final-sale product exactly. Three more final-sale products are hidden by a trailing space on the product code. 130 returns are tied to orders paid in Canadian dollars.
 
-Say this: The plan is a trusted ranking of return cost, then a model that labels causes, then investigator agents that propose Ops tickets for approval. I stopped after Plan, as requested.
-
-Needs you now: Nothing.
-
-Result: The current report covers 982 return rows and marks 846 eligible. The Ridgeline Boot, BT-240, is 201 of those rows. The warehouse refund total prints as $11,508,622.38.
-
-Ask the client: Are WMS1 refund amounts stored in cents? If they are, the printed warehouse total is inflated and should not be quoted. Should the 130 returns tied to CAD orders be totaled in USD?
+Result: The current report covers 982 return rows and marks 846 eligible. The Ridgeline Boot is 201 of those rows. The warehouse refund total prints as $11,508,622.38.
 
 **21:26 /10x-req**
 
 I recorded the client's brief as the goal in owner-requirements.md, and I did not set a build scope.
 
-Say this: I recorded Marcus Bell's returns brief as the goal. No build scope is set yet.
-
-Needs you now: Nothing.
-
 Result: The task is to show Ops where to act first on rising return cost, with a number Marcus can trust, without punishing good customers who need a different size.
-
-Ask the client: Nothing.

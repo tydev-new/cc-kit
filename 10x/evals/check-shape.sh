@@ -18,6 +18,27 @@ report() { # id, ok (0 means pass), text
 }
 has() { grep -Eqi -- "$1" "$2"; }
 
+# J1: flag internal-code-looking tokens outside Verify blocks and Code pointers
+# lines. A token is two or more capital letters then digits (WMS1, SYS2),
+# with an optional hyphen (RMA-000001), or a snake_case field name
+# (unknown_reason).
+check_jargon() {
+  awk '
+    /^\*\*Verify:\*\*/ { skip=1; next }
+    skip && /^\*\*/ { skip=0 }
+    skip { next }
+    {
+      plain = $0
+      gsub(/[*`]/, "", plain)
+      sub(/^[ \t>-]+/, "", plain)
+      if (index(plain, "Code pointers:") == 1) next
+      if (plain ~ /[A-Z][A-Z]+-?[0-9]/) { bad=1; exit }
+      if (plain ~ /[a-z]+_[a-z0-9_]+/) { bad=1; exit }
+    }
+    END { exit bad ? 1 : 0 }
+  ' "$1"
+}
+
 case "$mode" in
 explore)
   order=$(awk '
@@ -40,6 +61,7 @@ explore)
     on { body = body " " line }
     END { if (body ~ /\$[0-9]/ || body ~ /RMA-[0-9]/) exit 1; exit 0 }
   ' "$file"; report E5 $? "What the code does has no dollar amounts or record ids"
+  check_jargon "$file"; report J1 $? "No internal-code-looking tokens appear outside Verify and Code pointers"
   ;;
 plan)
   heads=$(grep -Ec '^###? Slice [123]\. .+\((proposed|waiting|building|built|verified|blocked)\)' "$file")
@@ -153,35 +175,20 @@ plan)
     p11=0
   fi
   report P11 $p11 "The board opens with a finds-explains-acts chain and a Decision on which slice to build first, with no Goal section"
-  # P12: WMS1, WMS2, and RMA ids belong in Verify, not elsewhere on the board.
-  if awk '
-    /^\*\*Verify:\*\*/ { skip=1; next }
-    skip && /^\*\*/ { skip=0 }
-    !skip { print }
-  ' "$file" | grep -Eqi 'WMS[12]|RMA-[0-9]'; then
-    p12=1
-  else
-    p12=0
-  fi
-  report P12 $p12 "No WMS1, WMS2, or RMA ids appear outside Verify"
+  check_jargon "$file"; report J1 $? "No internal-code-looking tokens appear outside Verify and Code pointers"
   ;;
 trail)
-  # The latest /10x-build trail entry, newest first, up to the next command heading.
-  awk '
-    /^\*\*[0-9][0-9]:[0-9][0-9] \/10x-/ {
-      if (on) exit
-      if ($0 ~ /\/10x-build\*\*/) on=1
-    }
-    on { print }
-  ' "$file" > /tmp/cc-kit-trail-$$
-  if ! [ -s /tmp/cc-kit-trail-$$ ]; then
-    report T1 1 "The latest /10x-build trail entry includes Ask the client"
-    rm -f /tmp/cc-kit-trail-$$
+  awk '/^## Needs you$/{on=1} on && /^## / && !/Needs you/{exit} on' "$file" > /tmp/cc-kit-needs-$$
+  if grep -Eq '^## Needs you$' "$file" &&
+     grep -Eq 'Ask the client:' /tmp/cc-kit-needs-$$ &&
+     grep -Eq 'Assumptions to confirm' /tmp/cc-kit-needs-$$; then
+    t1=0
   else
-    grep -Eq '^Ask the client:' /tmp/cc-kit-trail-$$
-    report T1 $? "The latest /10x-build trail entry includes Ask the client"
-    rm -f /tmp/cc-kit-trail-$$
+    t1=1
   fi
+  rm -f /tmp/cc-kit-needs-$$
+  report T1 $t1 "The Needs you section includes Ask the client and Assumptions to confirm"
+  check_jargon "$file"; report J1 $? "No internal-code-looking tokens appear outside Verify and Code pointers"
   ;;
 *)
   echo "Usage: check-shape.sh explore|plan|trail FILE" >&2

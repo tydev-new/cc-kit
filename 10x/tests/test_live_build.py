@@ -288,6 +288,8 @@ class Workflow(unittest.TestCase):
             self.assertIn("Missing in owner-requirements.md:", result.stdout)
             self.assertIn("## Current target", result.stdout)
             self.assertIn("## Slice board", result.stdout)
+            self.assertIn("## Now", result.stdout)
+            self.assertIn("## Needs you", result.stdout)
             self.assertNotIn("OK\n", result.stdout)
 
     def test_check_files_headings_stay_in_sync_with_schema(self):
@@ -401,7 +403,7 @@ class Workflow(unittest.TestCase):
         self.assertIn("Compare two plausible starting points", plan)
         self.assertIn("one line per slice", plan)
         self.assertIn("which slice we build first", plan)
-        self.assertIn("No internal codes like WMS1, WMS2, or RMA IDs outside Verify", plan)
+        self.assertIn("Internal codes and record IDs belong in Verify or Code pointers", plan)
         for phrase in ("Rank candidate slices by value for the effort and risk",
                        "Tiers are by effort, risk, and value, not by method",
                        "Choose the method for each slice",
@@ -507,12 +509,54 @@ class Workflow(unittest.TestCase):
             self.assertIn("stand-in run, not Claude Code", (cand / name).read_text())
         self.assertIn("not approved", (cand / "run-info.md").read_text())
         summary = (cand / "agent-summary.md").read_text()
-        self.assertIn("**21:27 /10x-build**", summary)
-        latest = summary.split("**21:27 /10x-build**", 1)[1].split("**21:26 /10x-req**", 1)[0]
-        self.assertIn("Ask the client:", latest)
-        self.assertNotRegex(latest, r"(?m)^Ask the client:\s*Nothing\.?\s*$")
-        self.assertIn("Are WMS1 refund amounts stored in cents?", latest)
-        self.assertIn("Should the 130 returns tied to CAD orders be totaled in USD?", latest)
+        self.assertIn("## Now", summary)
+        self.assertIn("## Needs you", summary)
+        needs = summary.split("## Needs you", 1)[1].split("## Slice board", 1)[0]
+        self.assertIn("Ask the client:", needs)
+        self.assertIn("**Assumptions to confirm**", needs)
+        self.assertNotRegex(needs, r"(?m)^Ask the client:\s*Nothing\.?\s*$")
+        self.assertIn("Does one of the warehouse systems store refunds in cents rather than dollars?", needs)
+        self.assertIn("orders paid in Canadian dollars", needs)
+        self.assertNotIn("WMS1", needs)
+        self.assertNotIn("WMS2", needs)
+
+
+    def test_jargon_check_flags_internal_codes_outside_verify(self):
+        script = TEMPLATE / "evals/check-shape.sh"
+        with tempfile.TemporaryDirectory() as temp:
+            bad = Path(temp) / "bad.md"
+            bad.write_text("Ask the client: Are WMS1 refund amounts stored in cents?\n")
+            out = subprocess.run(["sh", str(script), "explore", str(bad)],
+                                 text=True, capture_output=True)
+            self.assertIn("FAIL J1", out.stdout, out.stdout)
+            self.assertNotEqual(out.returncode, 0)
+            sys2 = Path(temp) / "sys2.md"
+            sys2.write_text("The billing system is SYS2.\n")
+            out = subprocess.run(["sh", str(script), "explore", str(sys2)],
+                                 text=True, capture_output=True)
+            self.assertIn("FAIL J1", out.stdout, out.stdout)
+            snake = Path(temp) / "snake.md"
+            snake.write_text("The verdict is unknown_reason.\n")
+            out = subprocess.run(["sh", str(script), "explore", str(snake)],
+                                 text=True, capture_output=True)
+            self.assertIn("FAIL J1", out.stdout, out.stdout)
+            clean = Path(temp) / "clean-board.md"
+            clean.write_text(
+                "### Slice 1. Demo (proposed)\n\n"
+                "**Fixes:** The total is wrong.\n\n"
+                "**Verify:** Hand-check WMS1 row 8800 and RMA-000001.\n"
+            )
+            out = subprocess.run(["sh", str(script), "plan", str(clean)],
+                                 text=True, capture_output=True)
+            self.assertIn("PASS J1", out.stdout, out.stdout)
+        for name in ("explore.md", "board.md", "agent-summary.md"):
+            out = subprocess.run(
+                ["sh", str(script),
+                 "trail" if name == "agent-summary.md" else
+                 "explore" if name == "explore.md" else "plan",
+                 str(TEMPLATE / "evals/golden/candidate" / name)],
+                text=True, capture_output=True)
+            self.assertIn("PASS J1", out.stdout, name + "\n" + out.stdout)
 
 
 class Slice1Baseline(unittest.TestCase):

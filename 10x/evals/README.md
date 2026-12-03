@@ -49,5 +49,5 @@ That copies the candidate to `golden/approved/`. The candidate folder is left un
 
 ## How a later run is scored
 
-1. Shape gate (`check-shape.sh`): the eight Explore labels, three cards, a deterministic fallback for any model or agent slice, per-method requirements, a value-for-risk Decision, a reason line when a higher slice does not use a model or agent, the safety boundary, and Ask the client in the latest /10x-build trail entry. A run that fails this gate fails overall.
+1. Shape gate (`check-shape.sh`): the eight Explore labels, three cards, a deterministic fallback for any model or agent slice, per-method requirements, a value-for-risk Decision, a reason line when a higher slice does not use a model or agent, the safety boundary, no internal-code-looking tokens outside Verify and Code pointers, and Ask the client plus Assumptions to confirm in ## Needs you. A run that fails this gate fails overall.
 2. Baseline comparison: a reviewer checks that the run states the same facts, points to the same files, and proposes the same kind of design for each slice, at the same ambition and the same safety boundary. Each material difference is labeled worse, equivalent, or better. A worse difference fails the run.
