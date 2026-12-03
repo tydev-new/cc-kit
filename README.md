@@ -9,11 +9,18 @@ A small Claude Code kit for timed live-build interviews. Record the brief, build
 | [10x commands](10x/commands/) | `/10x-req`, `/10x-build`, and `/10x-reset`. |
 | [Sample cases](cases/) | Prior Auth, Returns, and Ledger Recon, with synthetic records. |
 
-Install into a project:
+Install from the project folder.
+
+macOS:
 
 ```bash
-git clone https://github.com/tydev-new/cc-kit.git
-bash cc-kit/setup.sh /path/to/project
+curl -fsSL https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- .
 ```
 
-Then open Claude Code in that project and follow the [runbook](interview-runbook.md).
+Linux:
+
+```bash
+wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- .
+```
+
+If you already have a checkout, `bash setup.sh /path/to/project` still works. Then open Claude Code in that project and follow the [runbook](interview-runbook.md).

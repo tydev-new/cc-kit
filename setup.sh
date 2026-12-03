@@ -1,24 +1,91 @@
 #!/usr/bin/env bash
 # Copy the live-build commands into a project directory.
-# Does not change ~/.claude. Setup does not run this script.
-# Does not write settings.json.
-# Usage: bash setup.sh /path/to/project [--force]
+# Does not change ~/.claude. Does not write settings.json.
+# From the project folder (macOS):
+#   curl -fsSL https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- .
+# From the project folder (Linux):
+#   wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- .
+# From a checkout: bash setup.sh /path/to/project [--force]
 set -euo pipefail
 
-if [[ -z "${BASH_SOURCE[0]:-}" ]]; then
-  echo "Run setup.sh from a checkout or archive of cc-kit; do not pipe it into Bash." >&2
-  exit 1
-fi
-kit="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-src="$kit/10x"
+usage() {
+  echo "Usage: bash setup.sh /path/to/project [--force]"
+  echo "From the project folder you can also pipe the script:"
+  echo "  curl -fsSL https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- ."
+  echo "  wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- ."
+}
+
 force=0
 dest=""
+kit=""
+src=""
+cleanup_kit=""
+
+cleanup() {
+  if [[ -n "$cleanup_kit" && -d "$cleanup_kit" ]]; then
+    rm -rf "$cleanup_kit"
+  fi
+}
+trap cleanup EXIT
+
+kit_complete() {
+  local root="$1"
+  [[ -f "$root/10x/CLAUDE.md" \
+     && -f "$root/10x/commands/10x-req.md" \
+     && -f "$root/10x/commands/10x-build.md" \
+     && -f "$root/10x/commands/10x-reset.md" ]]
+}
+
+find_kit_root() {
+  local base="$1"
+  local found
+  found="$(find "$base" -path '*/10x/commands/10x-req.md' 2>/dev/null | head -n 1 || true)"
+  if [[ -n "$found" ]]; then
+    (cd "$(dirname "$found")/../.." && pwd)
+  fi
+}
+
+download_kit() {
+  cleanup_kit="$(mktemp -d "${TMPDIR:-/tmp}/cc-kit-setup.XXXXXX")"
+  local archive="$cleanup_kit/kit.tar.gz"
+  local source="${CC_KIT_TARBALL:-https://github.com/tydev-new/cc-kit/archive/refs/heads/main.tar.gz}"
+  echo "Kit files not found next to setup.sh. Downloading the kit archive..."
+  if [[ -f "$source" ]]; then
+    cp "$source" "$archive"
+  elif command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$source" -o "$archive"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -qO "$archive" "$source"
+  else
+    echo "Need curl or wget to download the kit, or set CC_KIT_TARBALL to a local archive." >&2
+    exit 1
+  fi
+  tar -xzf "$archive" -C "$cleanup_kit"
+  kit="$(find_kit_root "$cleanup_kit")"
+  if [[ -z "$kit" ]] || ! kit_complete "$kit"; then
+    echo "The downloaded archive did not contain the live-build kit files." >&2
+    exit 1
+  fi
+}
+
+resolve_kit() {
+  local candidate=""
+  if [[ -n "${BASH_SOURCE[0]:-}" && "${BASH_SOURCE[0]}" != "-" && "${BASH_SOURCE[0]}" != "environment" ]]; then
+    if candidate="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"; then
+      if kit_complete "$candidate"; then
+        kit="$candidate"
+        return
+      fi
+    fi
+  fi
+  download_kit
+}
 
 for arg in "$@"; do
   case "$arg" in
     --force) force=1 ;;
     -h|--help)
-      echo "Usage: bash setup.sh /path/to/project [--force]"
+      usage
       exit 0
       ;;
     *)
@@ -32,7 +99,7 @@ for arg in "$@"; do
 done
 
 if [ -z "$dest" ]; then
-  echo "Usage: bash setup.sh /path/to/project [--force]" >&2
+  usage >&2
   exit 2
 fi
 
@@ -42,16 +109,17 @@ if [ ! -d "$dest" ]; then
 fi
 
 dest="$(cd "$dest" && pwd)"
-if [ "$dest" = "$kit" ]; then
+resolve_kit
+src="$kit/10x"
+
+if [ "$dest" = "$kit" ] || { [ -f "$dest/setup.sh" ] && kit_complete "$dest"; }; then
   echo "Choose a project directory outside the cc-kit checkout." >&2
   exit 1
 fi
-for f in CLAUDE.md commands/10x-req.md commands/10x-build.md commands/10x-reset.md; do
-  if [ ! -f "$src/$f" ]; then
-    echo "Missing $f. Run setup.sh from a complete cc-kit checkout or archive." >&2
-    exit 1
-  fi
-done
+if ! kit_complete "$kit"; then
+  echo "Missing kit files. Run setup.sh from a complete cc-kit checkout, or pipe it so it can download the archive." >&2
+  exit 1
+fi
 
 install_file() {
   local from="$1" to="$2"

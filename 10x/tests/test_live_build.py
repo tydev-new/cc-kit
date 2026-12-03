@@ -5,6 +5,7 @@ The case checks exercise conservative read-only slice designs on the shipped
 records. They do not execute Claude, grade its outputs or time the interview.
 """
 import csv
+import os
 import hashlib
 import json
 import re
@@ -126,6 +127,81 @@ class Workflow(unittest.TestCase):
             self.assertFalse((ROOT / stale).exists())
         for stale in ("/explore-overview", "/design-plan", "/build-slice", "/explain"):
             self.assertNotIn(stale, runbook)
+
+    def test_docs_use_piped_setup_one_liners(self):
+        curl = "curl -fsSL https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- ."
+        wget = "wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- ."
+        for path in (ROOT / "README.md", ROOT / "interview-runbook.md"):
+            text = path.read_text()
+            self.assertIn(curl, text)
+            self.assertIn(wget, text)
+            self.assertNotIn("git clone https://github.com/tydev-new/cc-kit.git", text)
+
+    def _write_kit_tarball(self, temp):
+        stage = Path(temp) / "stage" / "cc-kit-main"
+        (stage / "10x/commands").mkdir(parents=True)
+        shutil.copytree(TEMPLATE / "commands", stage / "10x/commands", dirs_exist_ok=True)
+        shutil.copy(TEMPLATE / "CLAUDE.md", stage / "10x/CLAUDE.md")
+        tarball = Path(temp) / "kit.tar.gz"
+        subprocess.run(["tar", "-czf", str(tarball), "-C", str(Path(temp) / "stage"), "cc-kit-main"],
+                       check=True)
+        return tarball
+
+    def _assert_installed(self, project):
+        self.assertEqual((project / "CLAUDE.md").read_bytes(),
+                         (TEMPLATE / "CLAUDE.md").read_bytes())
+        commands = project / ".claude/commands"
+        self.assertEqual(sorted(p.name for p in commands.glob("*.md")),
+                         ["10x-build.md", "10x-req.md", "10x-reset.md"])
+        for cmd in commands.glob("*.md"):
+            self.assertEqual(cmd.read_bytes(),
+                             (TEMPLATE / "commands" / cmd.name).read_bytes())
+        self.assertTrue((project / ".snapshots").is_dir())
+
+    def test_setup_from_pipe_installs_from_local_tarball(self):
+        with tempfile.TemporaryDirectory() as temp:
+            temp = Path(temp)
+            project = temp / "project"
+            project.mkdir()
+            tarball = self._write_kit_tarball(temp)
+            watch = temp / "tmp"
+            watch.mkdir()
+            env = os.environ.copy()
+            env["CC_KIT_TARBALL"] = str(tarball)
+            env["TMPDIR"] = str(watch)
+            result = subprocess.run(
+                ["bash", "-s", "--", str(project)],
+                input=(ROOT / "setup.sh").read_text(),
+                text=True, capture_output=True, env=env, cwd=str(project),
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Kit files not found next to setup.sh", result.stdout)
+            self.assertIn("installed", result.stdout)
+            self._assert_installed(project)
+            self.assertEqual(list(watch.iterdir()), [])
+
+    def test_setup_script_without_sibling_kit_files_uses_tarball(self):
+        with tempfile.TemporaryDirectory() as temp:
+            temp = Path(temp)
+            project = temp / "project"
+            project.mkdir()
+            lonely = temp / "lonely"
+            lonely.mkdir()
+            shutil.copy(ROOT / "setup.sh", lonely / "setup.sh")
+            tarball = self._write_kit_tarball(temp)
+            watch = temp / "tmp"
+            watch.mkdir()
+            env = os.environ.copy()
+            env["CC_KIT_TARBALL"] = str(tarball)
+            env["TMPDIR"] = str(watch)
+            result = subprocess.run(
+                ["bash", str(lonely / "setup.sh"), str(project)],
+                text=True, capture_output=True, env=env,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Kit files not found next to setup.sh", result.stdout)
+            self._assert_installed(project)
+            self.assertEqual(list(watch.iterdir()), [])
 
     def test_product_walkthroughs_follow_order_and_point_to_real_code(self):
         examples = ROOT / "cases/WALKTHROUGHS.md"

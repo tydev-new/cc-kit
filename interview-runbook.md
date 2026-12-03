@@ -2,14 +2,21 @@
 
 ## Before the clock
 
-Have Claude Code installed and signed in. Get the kit before the interview, or bring an archive if the VM is offline. Use it only when the interviewer allows it.
+Have Claude Code installed and signed in. Get the kit before the interview, or bring an archive if the VM is offline. Use it only when the interviewer allows it. From the project folder, run one of these:
+
+macOS:
 
 ```bash
-git clone https://github.com/tydev-new/cc-kit.git
-bash cc-kit/setup.sh /path/to/project
+curl -fsSL https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- .
 ```
 
-From an existing clone, rerun its `setup.sh` against the project to refresh the commands. It installs `.claude/commands/`, a project `CLAUDE.md` (merging kit sections if one exists), and `.snapshots/`. It backs up changed command files. It doesn't install packages or edit global Claude settings.
+Linux:
+
+```bash
+wget -qO- https://raw.githubusercontent.com/tydev-new/cc-kit/main/setup.sh | bash -s -- .
+```
+
+To refresh, run the same one-liner from the project folder. If you already have a checkout, you can also run `bash setup.sh /path/to/project`. It installs `.claude/commands/`, a project `CLAUDE.md` (merging kit sections if one exists), and `.snapshots/`. It backs up changed command files. It doesn't install packages or edit global Claude settings.
 
 Open Claude Code in the project. Type `/` and check that the three 10x commands are listed. Reopen the session if needed. Note the starting commit with `git rev-parse --short HEAD` so you can review just your changes. Check the project README for its test command. For practice, see [how to set up a sample case](cases/README.md).
 
