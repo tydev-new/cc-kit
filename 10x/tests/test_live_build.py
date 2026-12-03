@@ -653,8 +653,8 @@ class Workflow(unittest.TestCase):
         claude = (TEMPLATE / "CLAUDE.md").read_text()
         schema = (TEMPLATE / "schema.md").read_text()
         runbook = (ROOT / "interview-runbook.md").read_text()
-        self.assertIn("When Explore finishes, the session prints exactly Explore done and nothing else.", build)
-        self.assertIn("When Explore finishes, the session prints exactly Explore done and nothing else.", claude)
+        self.assertIn("When Explore finishes and there is no absolute blocker, the session prints exactly Explore done and nothing else.", build)
+        self.assertIn("When Explore finishes and there is no absolute blocker, the session prints exactly Explore done and nothing else.", claude)
         self.assertIn("Do not print the walkthrough, Need your decision, the slice board, the Decision, or Say this in the session at that point.", build)
         self.assertIn("Write **Project in 30 seconds**, the walkthrough, ## Need your decision, the slice board, and the Decision only in agent-summary.md.", build)
         self.assertIn("Write Project in 30 seconds, the walkthrough, Need your decision, the slice board, and the Decision only in agent-summary.md.", claude)
@@ -663,8 +663,8 @@ class Workflow(unittest.TestCase):
         self.assertNotIn("in chat and in the trail", build)
         self.assertNotIn("in chat and in the trail", schema)
         self.assertNotIn("print Project in 30 seconds in chat", claude)
-        self.assertIn("If there is an absolute blocker, the session can still say so, briefly.", build)
-        self.assertIn("If there is an absolute blocker, the session can still say so, briefly.", claude)
+        self.assertNotIn("the session can still say so, briefly", build)
+        self.assertNotIn("the session can still say so, briefly", claude)
         for text in (build, claude, runbook):
             self.assertIn("give me the report", text)
             self.assertIn("show the report", text)
@@ -684,8 +684,47 @@ class Workflow(unittest.TestCase):
         self.assertIn("must not stop or restart the background build", build)
         self.assertIn("must not stop or restart the background build", claude)
         self.assertIn("does not stop or restart the background build", runbook)
-        self.assertIn("The session prints **Explore done** when Explore finishes.", runbook)
+        self.assertIn("The session prints **Explore done** when Explore finishes and there is no absolute blocker.", runbook)
         self.assertIn("Read **Project in 30 seconds** in `agent-summary.md`", runbook)
+
+    def test_absolute_blocker_prints_build_blocked_and_the_question(self):
+        build = (TEMPLATE / "commands/10x-build.md").read_text()
+        claude = (TEMPLATE / "CLAUDE.md").read_text()
+        schema = (TEMPLATE / "schema.md").read_text()
+        runbook = (ROOT / "interview-runbook.md").read_text()
+        line = "Build blocked: followed by a space and the one Blocker question from agent-summary.md, as written, and nothing else."
+        example = "Build blocked: Does one warehouse system store refunds in cents instead of dollars?"
+        self.assertIn("If there is an absolute blocker, the session prints exactly " + line, build)
+        self.assertIn(example, build)
+        self.assertIn(example, claude)
+        self.assertIn("Do not start a background build while that blocker stands.", build)
+        self.assertIn(
+            "If a background build stops on an absolute blocker, write the one Blocker question in agent-summary.md under **Blocker**, then the main session prints exactly Build blocked: followed by a space and that question, as written, and nothing else.",
+            build,
+        )
+        self.assertIn(
+            "The main session then prints exactly Build blocked: followed by a space and that question, as written, and nothing else.",
+            build,
+        )
+        self.assertIn(
+            "If there is an absolute blocker, including when a background build stops on one, the session prints exactly " + line,
+            claude,
+        )
+        self.assertIn(
+            "When work stops on an absolute blocker, the main session prints exactly Build blocked: followed by a space and that question, as written, and nothing else.",
+            schema,
+        )
+        self.assertIn("Build blocked:", runbook)
+        self.assertIn("ask the interviewer that question", runbook)
+        self.assertIn("pass the answer with `/10x-req`", runbook)
+        self.assertIn("run `/10x-build` so the build resumes", runbook)
+        # The golden first clarification question stays in its longer approved wording.
+        cand = (TEMPLATE / "evals/golden/candidate/agent-summary.md").read_text()
+        self.assertIn(
+            "Does one of the warehouse systems store refunds in cents rather than dollars, so that the printed warehouse total should be treated as inflated and not quoted?",
+            cand,
+        )
+        self.assertNotIn(example, cand)
 
     def test_requirements_contract_preserves_goal_and_latest_target(self):
         req = (TEMPLATE / "commands/10x-req.md").read_text()

@@ -40,7 +40,7 @@ Always rewrite this section to the current state. Say what is built, what is run
 
 Always rewrite this section to the current state. Use these sub-headings, in this order, every time. Put a failed check or unsafe outcome under **Blocker** when it stops the build.
 
-**Blocker:** Nothing safe or useful can be built without this answer. Stop and ask one question. Write that item as one direct question I can read aloud to the client, ending with a question mark. Put any context inside the question or in a short clause before it. If there is no blocker, write None.
+**Blocker:** Nothing safe or useful can be built without this answer. Stop and ask one question. Write that item as one direct question I can read aloud to the client, ending with a question mark. Put any context inside the question or in a short clause before it. If there is no blocker, write None. When work stops on an absolute blocker, the main session prints exactly Build blocked: followed by a space and that question, as written, and nothing else.
 
 **Clarification questions:** The answer would change a number or decision, and guessing is not safe (units, identifiers, permissions, policy). The build holds those rows out or routes them to review, and asks. List only the questions whose answers are needed to reach the current target, most important first. Each item is one direct question I can read aloud to the client as written, ending with a question mark. Put any context inside the question or in a short clause before it. If there is nothing to ask, write Nothing. Never pad.
 
