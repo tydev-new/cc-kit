@@ -80,7 +80,7 @@ Use the same order for all three cards, whether waiting, building, or verified. 
 
 ### How it decides
 
-Name who chooses the next step on every card. Slice 1 is deterministic. Slice 2 can make one or several structured model calls in an order chosen by code; validate supporting evidence and report abstentions. Slice 3 can let an agent choose among bounded, read-only lookups when its next step depends on earlier results. When a real action is central to the outcome, let the agent propose it. Code validates the preview, a person approves the exact action, and a separate executor demonstrates the write only on a disposable copy or stub. No live actions or source edits during the demo. If a model or agent is involved, name the stop rule, failure fallback, and predefined verification bar. Include checked examples and offline replay fixtures; label simulated and live results separately.
+Name who chooses the next step on every card. Slice 1 is deterministic and runs without an LLM. Slice 2 is expected to use LLM calls, with one or several structured model calls in an order chosen by code; validate supporting evidence and report abstentions. Show what the model adds beyond Slice 1's rules. Slice 3 is a bounded agent by default: one investigator that chooses its next step, or several parallel agents plus a reviewer agent. If the card does not use an agent, say why in one sentence. Agents may use shell, code execution, and file writes inside a scratch workspace or a copy of the data. When a real action would write to original client records or a real external system, let the agent propose it. Code validates the preview, a person approves the exact action, and a separate executor demonstrates the write only on a disposable copy or stub. No live actions or source edits during the demo. Reading secrets, network sends, and deleting or changing source records are off limits during the demo. If a model or agent is involved, name the stop rule, failure fallback, and predefined verification bar. Include checked examples and offline replay fixtures; label simulated and live results separately. Favor the design that shows the most customer value in the demo, even at higher token cost.
 
 ### Value line
 
@@ -114,7 +114,7 @@ Always plan exactly three slices. Build only the requested target, which can be 
 
 - Never modify, move, or delete anything under `records/`, `data/`, or `extracted/`. If the data is bad, flag it with one concrete example. Do not fix it.
 - Never read `.env` files or a `secrets/` folder. Never print keys or credentials.
-- When the solution needs a model call, use a Claude model through claude -p with my existing Claude Code login, and never ask for or use an API key. If an agent is warranted, use the Claude Agent SDK only when available, authenticated, and permitted. Otherwise keep the verified fallback and label any offline replay.
+- When the solution needs a model call, use a Claude model through claude -p with my existing Claude Code login, and never ask for or use an API key. When an agent is part of the design, use the Claude Agent SDK only when available, authenticated, and permitted. Otherwise keep the verified fallback and label any offline replay.
 - Do not push, upload, or send code or records off this machine.
 
 ## Verifying
