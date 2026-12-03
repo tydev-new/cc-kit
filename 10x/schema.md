@@ -72,7 +72,7 @@ Open the board with one line per slice saying how it builds on the one before (f
 
 Rank slices by value for the effort and risk, not by method. Slice 1 is low effort and low risk: the highest value that can be built and verified safely within the time cap. If a high-value, low-risk option exists, it is Slice 1. Slice 2 is mid effort and mid risk. Slice 3 is high effort, high risk, and the highest payoff. Each later slice adds value but costs more effort or risk. Choose the method for each slice (plain code, LLM calls, or agents) and follow the method requirements in `/10x-build`. Use a model or agent wherever it adds value, and give a one-sentence reason when a higher slice does not use one. Any slice that uses a model or agent must have a deterministic no-model fallback, either an earlier slice or its own.
 
-There is no fixed sentence count. Make each card as clear as possible, and write the whole board so I can read and understand it in 30 seconds to 1 minute. Follow the plain-language rule in CLAUDE.md. Counts and dollar amounts go in Verify or the agent-summary trail, not in Fixes or How it works. Internal codes and record IDs belong in Verify or Code pointers.
+There is no fixed sentence count. Make each card as clear as possible, and write the whole board so I can read and understand it in 30 seconds to 1 minute. Follow the plain-language rule in CLAUDE.md. Counts and dollar amounts belong in Verify or the agent-summary trail, not in Fixes or How it works. Internal codes and record IDs belong in Verify or Code pointers.
 
 Use the same order for all three cards, whether waiting, building, or verified. Head each card with Slice N. <name> (<status>).
 
@@ -92,7 +92,7 @@ Before publishing the board, check that all three cards start with Fixes, name t
 
 ## Open items
 
-Every open item goes in exactly one of these buckets, decided by whether the build is safe to go ahead without the answer.
+Every open item goes in exactly one of these buckets, decided by whether the build is safe to proceed without the answer.
 
 1. **Blocker.** Nothing safe or useful can be built without it. Stop and ask one question.
 2. **Ask the client.** The answer would change a number or decision, and guessing is not safe. Build around it, hold those rows out or route them to review, and ask.

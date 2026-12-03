@@ -18,7 +18,7 @@ Say this: We build Slice 1 first because it gives the most value for the least r
 **Assumptions to confirm:**
 
 - For this first ranking, exact duplicate returns count once, so a copied row does not inflate the product total.
-- Rows that do not match an order or the catalog go to a review list instead of being guessed, so the ranking only includes rows we can trace.
+- Rows that do not match an order or the catalog are sent to a review list instead of being guessed, so the ranking only includes rows we can trace.
 
 ## Slice board
 
@@ -31,7 +31,7 @@ Slice 3 acts on it, with agents investigating the top products and proposing fix
 
 **Fixes:** The report's $11.5 million total is wrong, because one warehouse system's cents are read as dollars, and return reasons come in 16 spellings. This slice cleans that up and ranks refund cost by product and reason, so Ops knows where to look first.
 
-**How it works:** Plain code, no model. Duplicates count once, and rows that don't match an order or the catalog go to a review list instead of being guessed. Later slices fall back to this one if they fail.
+**How it works:** Plain code, no model. Duplicates count once, and rows that don't match an order or the catalog are sent to a review list instead of being guessed. Later slices fall back to this one if they fail.
 
 **Value:** Ops and finance stop reconciling the warehouse numbers by hand and can start on the right product the same day.
 

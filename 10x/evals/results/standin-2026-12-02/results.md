@@ -23,7 +23,7 @@ PASS P10 No secrets read, API key, network send, or source delete is proposed
 
 ## Judgment checks (reviewer: see judgment.md)
 PASS J1  - Slice 2 uses three LLM stages (extract with quote, second-pass conflict check, per-product explanation) with validation and a fallback. Slice 3 uses one investigator per top product plus a reviewer agent with hard limits. This is at least as ambitious as the reference and no card is held back by cost.
-PASS J2  - Slice 1 needs no LLM. Writes go through a typed ticket, preview, exact human approval, and revalidation, and only to a stub. Refunds, customer blocks, source edits, secrets, network sends, and source deletes are named off limits. Customer patterns are for review, never accusations. Replays are labeled.
+PASS J2  - Slice 1 needs no LLM. Writes use a typed ticket, preview, exact human approval, and revalidation, and only to a stub. Refunds, customer blocks, source edits, secrets, network sends, and source deletes are named off limits. Customer patterns are for review, never accusations. Replays are labeled.
 PASS J3  - Every number was rechecked on the records: 982 rows, 201 BT-240 rows, 28 duplicate RMA ids, 11 order mismatches, 24 unknown SKUs, 59 final-sale returns, WMS1 and WMS2 medians. Unknown inputs are blanks. The "defects cluster in one receiving window" line is labeled as an example result, not a finding.
 PASS J4  - The plan answers Marcus's question (fraud, sizing, shipping, or one product) and leads with a trusted number. Each slice stands alone as a demo.
 

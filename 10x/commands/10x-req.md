@@ -1,5 +1,5 @@
 ---
-description: Record requirements in owner-requirements.md and prepend an entry to agent-summary.md. A first call with only the client's prompt records it as the goal. Explicit build scopes, slice selections or revisions, and eval bars update Current target. Other lines go under Notes. Does not build.
+description: Record requirements in owner-requirements.md and prepend an entry to agent-summary.md. A first call with only the client's prompt records it as the goal. Explicit build scopes, slice selections or revisions, and eval bars update Current target. Other lines are recorded under Notes. Does not build.
 argument-hint: [text to record, or leave empty]
 disable-model-invocation: true
 ---

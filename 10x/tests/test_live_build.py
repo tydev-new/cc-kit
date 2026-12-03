@@ -481,10 +481,15 @@ class Workflow(unittest.TestCase):
         command = (TEMPLATE / "commands/10x-build.md").read_text()
         clocks, explore, plan, build = re.split(r"(?m)^## [123]\. [^\n]+\n", command)
         for phrase in ("Write nothing and take no snapshot", "1 to 30", "5 minutes",
-                       "explicit interview hard stop", "builds inline",
-                       "`go` never overrides a blocker",
+                       "explicit interview hard stop", "builds in this session",
+                       "starts a background build after Plan",
+                       "Neither the default nor `inline` overrides a blocker",
                        "first run when agent-summary.md is missing", "half the cap"):
             self.assertIn(phrase, clocks)
+        self.assertIn('argument-hint: "[minutes] [inline]"', command)
+        self.assertIn("Build runs in the background after Plan by default", command)
+        self.assertIn("With inline, Build runs in this session", command)
+        self.assertIn("If $ARGUMENTS includes `inline`, do this Build section in this session", build)
         self.assertIn("Do not propose fixes", explore)
         self.assertIn("Compare two plausible starting points", plan)
         self.assertIn("one line per slice", plan)
@@ -509,6 +514,28 @@ class Workflow(unittest.TestCase):
                        "fan out freely", "Favor speed over token cost",
                        "Only the lead writes", "no fixed helper count"):
             self.assertIn(phrase, build)
+
+    def test_build_runs_in_the_background_by_default_and_advertises_inline(self):
+        build = (TEMPLATE / "commands/10x-build.md").read_text()
+        claude = (TEMPLATE / "CLAUDE.md").read_text()
+        self.assertIn('argument-hint: "[minutes] [inline]"', build)
+        self.assertIn("Build runs in the background after Plan by default", build)
+        self.assertIn("With inline, Build runs in this session", build)
+        self.assertIn("A number alone, or no arguments, starts a background build after Plan", build)
+        self.assertIn("A bare `inline`, or `inline` with a number in either order (`inline 8` or `8 inline`), builds in this session.", build)
+        # Split the legacy alias so a whole-word search for it does not hit this test file.
+        alias = "g" + "o"
+        self.assertIn(
+            "A legacy `%s` is accepted silently as the default background build, so old habits do not break."
+            % alias,
+            build,
+        )
+        self.assertIn("If $ARGUMENTS includes `inline`, do this Build section in this session, so you can watch or debug it.", build)
+        self.assertIn("Otherwise, when there is no absolute blocker, start one background subagent", build)
+        self.assertIn("progress is in agent-summary.md, starting with ## Now", build)
+        self.assertIn("Build runs in the background by default.", claude)
+        self.assertIn("With inline, Build runs in this session.", claude)
+        self.assertNotIn("Explore and Plan stay in this session and Build runs in the background", claude)
 
     def test_requirements_contract_preserves_goal_and_latest_target(self):
         req = (TEMPLATE / "commands/10x-req.md").read_text()
