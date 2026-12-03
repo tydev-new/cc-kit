@@ -677,7 +677,7 @@ class Workflow(unittest.TestCase):
         self.assertIn("print the existing Project in 30 seconds walkthrough from agent-summary.md, exactly as written, then the Clarification questions section exactly as written", claude)
         for text in (build, claude, runbook):
             self.assertIn("follow-up", text)
-            self.assertIn("a field, a rule, a data problem, or how the code handles something", text)
+            self.assertIn("a field, a rule, a data problem, how the code handles something, or a slice", text)
             self.assertIn("what Explore already read", text)
             self.assertIn("a few plain spoken sentences", text)
             self.assertIn("would need to check", text)
@@ -725,6 +725,54 @@ class Workflow(unittest.TestCase):
             cand,
         )
         self.assertNotIn(example, cand)
+
+    def test_slice_done_line_and_restart_on_rerun(self):
+        build = (TEMPLATE / "commands/10x-build.md").read_text()
+        claude = (TEMPLATE / "CLAUDE.md").read_text()
+        runbook = (ROOT / "interview-runbook.md").read_text()
+        self.assertIn(
+            "When a background build verifies a slice, meaning its check passes, the main session prints exactly Slice N done, for example Slice 1 done, and nothing else.",
+            build,
+        )
+        self.assertIn("Full details stay in agent-summary.md.", build)
+        self.assertIn(
+            "When a background build verifies a slice, meaning its check passes, the main session prints exactly Slice N done, for example Slice 1 done, and nothing else.",
+            claude,
+        )
+        self.assertIn("After the report, or after a Slice N done line,", build)
+        self.assertIn("After the report, or after a Slice N done line,", claude)
+        self.assertIn("answer from agent-summary.md, and from what Explore already read", build)
+        self.assertIn("answer from agent-summary.md, and from what Explore already read", claude)
+        self.assertNotIn("If one is already running, say so and do not start another.", build)
+        self.assertIn(
+            "If I run /10x-build while a background build is already running, stop the running build at its last verified working state, do not erase the last verified checkpoint, and note in the trail that it was stopped and why, for example because the requirements changed via /10x-req.",
+            build,
+        )
+        self.assertIn(
+            "Then start a fresh background build on the latest Current target from owner-requirements.md.",
+            build,
+        )
+        self.assertIn("Only one background build can run at a time.", build)
+        self.assertIn(
+            "If this build was stopped so a new /10x-build could start, or if Notes or Current target changed mid-build, record in the trail that it was stopped and why, for example because the requirements changed via /10x-req.",
+            build,
+        )
+        self.assertIn(
+            "Stop at the last verified working state and do not erase the last verified checkpoint.",
+            build,
+        )
+        self.assertIn("Slice N done", runbook)
+        self.assertIn("Slice 1 done", runbook)
+        self.assertIn("free-form questions about the slice", runbook)
+        self.assertIn("answers come from `agent-summary.md`", runbook)
+        self.assertIn(
+            "To change a slice, run `/10x-req` with the change, then `/10x-build`, which restarts the build on the updated target.",
+            runbook,
+        )
+        self.assertIn(
+            "If I run /10x-build while a background build is already running, stop the running build at its last verified working state, do not erase the last verified checkpoint, note in the trail that it was stopped and why, for example because the requirements changed via /10x-req, then start a fresh background build on the latest Current target from owner-requirements.md.",
+            claude,
+        )
 
     def test_requirements_contract_preserves_goal_and_latest_target(self):
         req = (TEMPLATE / "commands/10x-req.md").read_text()
