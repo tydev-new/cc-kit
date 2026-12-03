@@ -23,7 +23,7 @@ Open Claude Code in the project. Type `/` and check that the three 10x commands 
 | After a verified result | Only move up if there's time to build and verify the next slice: run `/10x-req build slice 2`, then `/10x-build`. Slice 3 works the same way. |
 | Last five minutes before the hard stop | No new edits or long commands. Rehearse the last verified slice using its Demo pitch and reproduction command. |
 
-Use `/10x-build 8` to set an eight-minute cap for one call. Use `/10x-build go` (or `go 8` or `8 go`) to run Build in the background after Plan. This session stays free for conversation and `/10x-req`. Check the `agent-summary.md` Trail for progress. Say your interview hard stop up front. Keep the original records read-only. If you need to start over, `/10x-reset` moves generated work to a snapshot instead of deleting it; it keeps your requirements.
+Use `/10x-build 8` to set an eight-minute cap for one call. Use `/10x-build go` (or `go 8` or `8 go`) to run Build in the background after Plan. This session stays free for conversation and `/10x-req`. Check the `agent-summary.md` Trail for progress. The background build should fan out freely to parallel helpers when work can run independently, and should favor speed over token cost. Say your interview hard stop up front. Keep the original records read-only. If you need to start over, `/10x-reset` moves generated work to a snapshot instead of deleting it; it keeps your requirements.
 
 Plan three, build one at a time: **Slice 1** is a small, useful, read-only result; **Slice 2** makes it more useful; **Slice 3** tackles the biggest payoff and risk. Every card starts with what it fixes and ends with what it leaves unresolved. For Value, explain the benefit first, then show the equation on a separate line with the result and unit named on the left. Every verified slice stands on its own. Slice 2 can make one or more structured model calls while code controls the workflow. Slice 3 can use a bounded, read-only agent if the next lookup depends on what it finds. Neither is required if code is enough. If Slice 3 needs to act, demo the preview, exact human approval, and validated write on a disposable copy or stub, never live.
 
@@ -32,7 +32,7 @@ Plan three, build one at a time: **Slice 1** is a small, useful, read-only resul
 | Behavior | Where to look |
 |---|---|
 | Per-call cap (1–30 minutes; about 5 by default), hard stop, and separate walkthrough buffer | Intake and clock in `/10x-build` |
-| `/10x-build go` runs Build in the background after Plan; only one at a time; inline fallback if unavailable | Intake and Build in `/10x-build` |
+| `/10x-build go` runs Build in the background after Plan; only one at a time; fans out freely to helpers for speed; inline fallback if unavailable | Intake and Build in `/10x-build` |
 | Product-first tour, checked findings, focused reruns | Explore |
 | Three standalone slices with a pass bar, value calculation, and remaining gap; deterministic fallback; one or more code-directed LLM calls; bounded agent with approval-gated demo writes only when warranted | Plan |
 | Specific build scope, selected or revised slice, and eval bar from `owner-requirements.md`; no target means Slice 1 | Build and `/10x-req` |

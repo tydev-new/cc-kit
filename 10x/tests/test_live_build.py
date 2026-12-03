@@ -168,7 +168,9 @@ class Workflow(unittest.TestCase):
                        "absolute", "Assumptions to confirm", "regression",
                        "last verified checkpoint", "Snapshot", ".snapshots/<dated folder>",
                        "background subagent", "Only one background build",
-                       "fall back to building inline", "Never silently ignore a new answer"):
+                       "fall back to building inline", "Never silently ignore a new answer",
+                       "fan out freely", "Favor speed over token cost",
+                       "Only the lead writes", "no fixed helper count"):
             self.assertIn(phrase, build)
 
     def test_requirements_contract_preserves_goal_and_latest_target(self):

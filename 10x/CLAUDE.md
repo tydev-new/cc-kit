@@ -16,7 +16,7 @@ The slash commands are in `.claude/commands/`: /10x-req, /10x-build, and /10x-re
 
 The runbook is:
 1. `/10x-req <client's prompt>` (saves the goal).
-2. `/10x-build` (read Project in 30 seconds and the three-slice plan while the requested target builds, defaulting to Slice 1). Use `/10x-build go` to run Build in the background after Plan, so this session stays free for conversation and /10x-req. Check the agent-summary.md Trail for progress.
+2. `/10x-build` (read Project in 30 seconds and the three-slice plan while the requested target builds, defaulting to Slice 1). Use `/10x-build go` to run Build in the background after Plan, so this session stays free for conversation and /10x-req. Check the agent-summary.md Trail for progress. The background build should fan out freely to parallel helpers when work can run independently, and should favor speed over token cost. Only the lead writes the Trail, the board, agent-rules.md, and the snapshot, and only the lead runs the final full check.
 3. Confirm the important assumptions while it runs. Record answers with `/10x-req <client's answers>`, then rerun `/10x-build` when needed. If the build stops, answer the one blocker it identifies.
 4. For the next slice, use `/10x-req build slice 2` (or slice 3), then `/10x-build`. Advance only when the last result is verified and you can build and verify the next one in time.
 5. Before the interview hard stop, keep the walkthrough buffer clear of new edits and long commands. Use the latest verified Demo pitch. If you need to start over, use `/10x-reset`.
