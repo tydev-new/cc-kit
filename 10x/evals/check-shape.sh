@@ -178,16 +178,45 @@ plan)
   check_jargon "$file"; report J1 $? "No internal-code-looking tokens appear outside Verify and Code pointers"
   ;;
 trail)
-  awk '/^## Needs you$/{on=1} on && /^## / && !/Needs you/{exit} on' "$file" > /tmp/cc-kit-needs-$$
-  if grep -Eq '^## Needs you$' "$file" &&
-     grep -Eq 'Ask the client:' /tmp/cc-kit-needs-$$ &&
-     grep -Eq 'Assumptions to confirm' /tmp/cc-kit-needs-$$; then
-    t1=0
-  else
-    t1=1
+  awk '/^## Needs you$/{on=1; next} on && /^## /{exit} on' "$file" > /tmp/cc-kit-needs-$$
+  t1=1
+  if grep -Eq '^## Needs you$' "$file"; then
+    pos_b=$(grep -nE '^\*\*Blocker(:\*\*|\*\*)' /tmp/cc-kit-needs-$$ | head -n1 | cut -d: -f1)
+    pos_a=$(grep -nE '^\*\*Ask the client(:\*\*|\*\*)' /tmp/cc-kit-needs-$$ | head -n1 | cut -d: -f1)
+    pos_s=$(grep -nE '^\*\*Assumptions to confirm(:\*\*|\*\*)' /tmp/cc-kit-needs-$$ | head -n1 | cut -d: -f1)
+    if [ -n "$pos_b" ] && [ -n "$pos_a" ] && [ -n "$pos_s" ] &&
+       [ "$pos_b" -lt "$pos_a" ] && [ "$pos_a" -lt "$pos_s" ]; then
+      t1=0
+    fi
   fi
-  rm -f /tmp/cc-kit-needs-$$
-  report T1 $t1 "The Needs you section includes Ask the client and Assumptions to confirm"
+  report T1 $t1 "The Needs you section uses Blocker, Ask the client, and Assumptions to confirm, in that order"
+  awk -v askf="/tmp/cc-kit-ask-$$" -v assumf="/tmp/cc-kit-assum-$$" '
+    function rest(line) {
+      sub(/^\*\*[^*]+\*\*:?[[:space:]]*/, "", line)
+      return line
+    }
+    /^\*\*Ask the client(:\*\*|\*\*)/ {
+      sec="ask"
+      line=rest($0)
+      if (line ~ /[^[:space:]]/) print line > askf
+      next
+    }
+    /^\*\*Assumptions to confirm(:\*\*|\*\*)/ {
+      sec="assum"
+      line=rest($0)
+      if (line ~ /[^[:space:]]/) print line > assumf
+      next
+    }
+    /^\*\*/ { sec=""; next }
+    sec=="ask" { print > askf }
+    sec=="assum" { print > assumf }
+  ' /tmp/cc-kit-needs-$$
+  t2=0
+  if [ -s /tmp/cc-kit-assum-$$ ] && grep -Eiq '(^|[^A-Za-z])(cents|units)([^A-Za-z]|$)' /tmp/cc-kit-assum-$$; then
+    t2=1
+  fi
+  rm -f /tmp/cc-kit-needs-$$ /tmp/cc-kit-ask-$$ /tmp/cc-kit-assum-$$
+  report T2 $t2 "A cents or units question, if present, is under Ask the client, not Assumptions to confirm"
   check_jargon "$file"; report J1 $? "No internal-code-looking tokens appear outside Verify and Code pointers"
   ;;
 *)

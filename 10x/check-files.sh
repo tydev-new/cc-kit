@@ -1,10 +1,19 @@
 #!/bin/sh
 # Check that present owner-requirements.md and agent-summary.md files
 # contain the required headings listed in 10x-schema.md.
+# When agent-summary.md has ## Needs you, also check that **Blocker**,
+# **Ask the client**, and **Assumptions to confirm** appear in that order,
+# and flag an item that appears in both Ask and Assumptions.
+# The overlap check is a simple heuristic: it compares normalized lines,
+# and it flags two items that share three or more distinctive words
+# (length 5 or more, ignoring a short stop list). It can miss a paraphrase
+# that shares no long words, and it can flag two different items that
+# happen to share those words. A short shared word such as "returns"
+# alone does not flag unrelated items.
 # Reads only those project files and the schema. Reads nothing secret.
 # Usage: 10x-check.sh [project-dir]
-# Exits 0 and prints OK when every present file has its headings.
-# Exits 1 and lists missing headings otherwise.
+# Exits 0 and prints OK when the checks pass.
+# Exits 1 and lists problems otherwise.
 
 set -eu
 
@@ -106,9 +115,120 @@ report=$(printf '%s\n' "$required" | awk -F '\t' -v dir="$dir" '
     exit 0
   }
 ')
-if [ "$report" = "OK" ]; then
+# Needs you sub-headings and Ask/Assumptions overlap, when the section exists.
+needs_report=""
+summary="$dir/agent-summary.md"
+if [ -f "$summary" ] && grep -Eq '^## Needs you$' "$summary"; then
+  needs_tmp=$(mktemp)
+  awk '/^## Needs you$/{on=1; next} on && /^## /{exit} on' "$summary" > "$needs_tmp"
+  needs_report=$(awk '
+    function rest(line) {
+      sub(/^\*\*[^*]+\*\*:?[[:space:]]*/, "", line)
+      return line
+    }
+    function empty_label(s) {
+      return s ~ /^(None|Nothing)\.?$/
+    }
+    function norm(s) {
+      s = tolower(s)
+      gsub(/[^a-z0-9 ]/, " ", s)
+      gsub(/[[:space:]]+/, " ", s)
+      sub(/^ /, "", s)
+      sub(/ $/, "", s)
+      return s
+    }
+    function wordcount(s,    n) {
+      if (s == "") return 0
+      n = split(s, _wc, " ")
+      return n
+    }
+    function is_stop(w) {
+      return w in stop
+    }
+    function fill_words(s, dest,    n, i, w) {
+      delete dest
+      n = split(s, tmp, " ")
+      for (i = 1; i <= n; i++) {
+        w = tmp[i]
+        if (length(w) >= 5 && !is_stop(w)) dest[w] = 1
+      }
+    }
+    function add_item(kind, text,    ntext) {
+      ntext = text
+      sub(/^[[:space:]]*[-*][[:space:]]+/, "", ntext)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", ntext)
+      if (ntext == "" || empty_label(ntext)) return
+      nitems++
+      items[nitems] = ntext
+      kinds[nitems] = kind
+    }
+    BEGIN {
+      # Short common words that should not, by themselves, make two items overlap.
+      n = split("about after again being could would should shall their there these those which while where other under listed rather still every first using going because without something client confirm assumed already before", sw, " ")
+      for (i = 1; i <= n; i++) stop[sw[i]] = 1
+    }
+    /^\*\*Blocker(:\*\*|\*\*)/ {
+      if (!pos_b) pos_b = NR
+      sec = "blocker"
+      add_item("blocker", rest($0))
+      next
+    }
+    /^\*\*Ask the client(:\*\*|\*\*)/ {
+      if (!pos_a) pos_a = NR
+      sec = "ask"
+      add_item("ask", rest($0))
+      next
+    }
+    /^\*\*Assumptions to confirm(:\*\*|\*\*)/ {
+      if (!pos_s) pos_s = NR
+      sec = "assum"
+      add_item("assum", rest($0))
+      next
+    }
+    /^\*\*/ { sec = ""; next }
+    sec == "ask" || sec == "assum" { add_item(sec, $0) }
+    END {
+      if (!pos_b || !pos_a || !pos_s) {
+        print "Needs you is missing required sub-headings, in this order: **Blocker**, **Ask the client**, **Assumptions to confirm**."
+      } else if (!(pos_b < pos_a && pos_a < pos_s)) {
+        print "Needs you sub-headings are out of order. They must appear as **Blocker**, then **Ask the client**, then **Assumptions to confirm**."
+      }
+      for (i = 1; i <= nitems; i++) {
+        if (kinds[i] != "ask") continue
+        ni = norm(items[i])
+        fill_words(ni, wa)
+        for (j = 1; j <= nitems; j++) {
+          if (kinds[j] != "assum") continue
+          nj = norm(items[j])
+          overlap = 0
+          if (ni == nj) overlap = 1
+          else if (length(ni) >= 24 && length(nj) >= 24 && (index(ni, nj) || index(nj, ni)) && wordcount(ni) >= 4 && wordcount(nj) >= 4) overlap = 1
+          else {
+            fill_words(nj, wb)
+            shared = 0
+            for (w in wa) if (w in wb) shared++
+            if (shared >= 3) overlap = 1
+          }
+          if (overlap) {
+            excerpt = items[i]
+            if (length(excerpt) > 80) excerpt = substr(excerpt, 1, 77) "..."
+            print "Needs you lists the same item under Ask the client and Assumptions to confirm: " excerpt
+          }
+        }
+      }
+    }
+  ' "$needs_tmp")
+  rm -f "$needs_tmp"
+fi
+
+if [ "$report" = "OK" ] && [ -z "$needs_report" ]; then
   printf '%s\n' "$report"
   exit 0
 fi
-printf '%s\n' "$report"
+if [ "$report" != "OK" ]; then
+  printf '%s\n' "$report"
+fi
+if [ -n "$needs_report" ]; then
+  printf '%s\n' "$needs_report"
+fi
 exit 1

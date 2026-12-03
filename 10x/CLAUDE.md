@@ -24,7 +24,7 @@ The slash commands are in `.claude/commands/`: /10x-req, /10x-build, and /10x-re
 
 ## While building
 
-- Once you are building, do not pause for questions. Pick the safest default, log it in agent-rules.md with the tag guess, and keep going.
+- Once you are building, do not pause for questions. Pick the safest default, log it in agent-rules.md with the status assumed, and keep going.
 - Put open questions in the summary entry for me to ask the client.
 - Stop and ask before deleting files, changing input data, or running anything that could send, release, or post.
 - Any input column no rule covers goes to a person, never to release.

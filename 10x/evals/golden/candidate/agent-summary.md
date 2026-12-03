@@ -8,11 +8,17 @@ Say this: We build Slice 1 first because it gives the most value for the least r
 
 ## Needs you
 
-Ask the client: Does one of the warehouse systems store refunds in cents rather than dollars? If so, the printed warehouse total is inflated and should not be quoted. Should the 130 returns tied to orders paid in Canadian dollars be totaled in US dollars?
+**Blocker:** None
 
-**Assumptions to confirm**
+**Ask the client:**
 
-- For this plan, I am reading one warehouse system's refund amounts as cents, so the printed total is treated as inflated and should not be quoted until that is confirmed.
+- Does one of the warehouse systems store refunds in cents rather than dollars? If so, the printed warehouse total is inflated and should not be quoted.
+- Should the 130 returns tied to orders paid in Canadian dollars be totaled in US dollars?
+
+**Assumptions to confirm:**
+
+- For this first ranking, exact duplicate returns count once, so a copied row does not inflate the product total.
+- Rows that do not match an order or the catalog go to a review list instead of being guessed, so the ranking only includes rows we can trace.
 
 ## Slice board
 
@@ -69,7 +75,7 @@ Slice 3 acts on it, with agents investigating the top products and proposing fix
 
 I explored the returns tooling and planned three slices against Marcus's goal, then stopped after Plan as this eval run required, so I did not build and I did not take a snapshot.
 
-I compared two starting points. A customer fraud screen is weakly supported: the extracts have no payment or address fields, 46 customers are merged into another account, and Marcus does not want to punish good customers who need a different size. A product-and-reason picture is traceable to every number through an order, and one boot already stands out (the Ridgeline Boot is 201 of 982 return rows). Slice 1 is the highest value for the least risk: a trusted refund ranking that we can verify without a model.
+I compared two starting points. Out of scope: a customer fraud screen, because the extracts have no payment or address fields, and Marcus does not want to punish good customers who need a different size. A product-and-reason picture is traceable to every number through an order, and one boot already stands out (the Ridgeline Boot is 201 of 982 return rows). Slice 1 is the highest value for the least risk: a trusted refund ranking that we can verify without a model.
 
 **Project in 30 seconds**
 

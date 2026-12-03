@@ -26,7 +26,7 @@ Open Claude Code in the project. Type `/` and check that the three 10x commands 
 |---|---|
 | Start | Run `/10x-req <client's brief>`, then `/10x-build`. |
 | First pass | Read **Project in 30 seconds**: Product, Workflow, Today's task, Inputs, What the code does, Output, What we found, and Code pointers. This is Explore: current behavior, checked examples, and uncertainty, not fixes. Plan then compares two starting points against the customer decision and shows three slices. Build rereads Current target before editing and defaults to Slice 1 only when no scope is set. |
-| While it runs | Read **## Needs you** in `agent-summary.md` for client questions and Assumptions to confirm. Ask only what matters. Record the client's answer with `/10x-req <answer>` and rerun the build if needed. |
+| While it runs | Read **## Needs you** in `agent-summary.md` for the Blocker, Ask the client, and Assumptions to confirm. Ask only what matters. Record the client's answer with `/10x-req <answer>` and rerun the build if needed. |
 | After a verified result | Only move up if there's time to build and verify the next slice: run `/10x-req build slice 2`, then `/10x-build`. Slice 3 works the same way. |
 | Last five minutes before the hard stop | No new edits or long commands. Rehearse the last verified slice using its Demo pitch and reproduction command. |
 

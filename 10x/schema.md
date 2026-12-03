@@ -38,11 +38,15 @@ Always rewrite this section to the current state. Say what is built, what is run
 
 ### Needs you
 
-Always rewrite this section to the current state. Put failed checks and unsafe outcomes first, then client questions, then Assumptions to confirm.
+Always rewrite this section to the current state. Use these sub-headings, in this order, every time. Put a failed check or unsafe outcome under **Blocker** when it stops the build.
 
-Ask the client: list only the questions whose answers are needed to reach the current target, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Never pad, and do not duplicate an assumption already listed below.
+**Blocker:** Nothing safe or useful can be built without this answer. Stop and ask one question. If there is no blocker, write None.
 
-Assumptions to confirm (required on Plan and Build entries): put a bold standalone heading here, followed by up to three bullets, most important first. Write each as one complete sentence I can say to the client unchanged, stating the provisional choice and its effect in plain language (for example, "For this first report, can we count only returns tied to a single order line and list the uncertain matches separately?"). If none affect the plan or slice, write None. Keep full details in agent-rules.md, and keep resolved items out of this section.
+**Ask the client:** The answer would change a number or decision, and guessing is not safe (units, identifiers, permissions, policy). The build holds those rows out or routes them to review, and asks. List only the questions whose answers are needed to reach the current target, most important first, written so I can ask them word for word. If there is nothing to ask, write Nothing. Never pad.
+
+**Assumptions to confirm:** A reasonable default that is cheap to change. The build uses it, and I confirm it with the interviewer. This heading is required on Plan and Build entries. Put up to three bullets, most important first. Write each as one complete sentence I can say to the client unchanged, stating the provisional choice and its effect in plain language. If none affect the plan or slice, write None. Keep full details in agent-rules.md.
+
+Anything that could turn ambiguity into a confident number goes under Ask the client, never under Assumptions to confirm. No item appears in two buckets. Keep resolved items out of this section.
 
 ### Trail
 
@@ -50,7 +54,7 @@ The trail is history, newest first, for reference only. Prepend every new entry 
 
 Every command except /10x-reset writes one entry, headed exactly like this, with the current time: **HH:MM /10x-<cmd>** (use the real command name, for example **14:02 /10x-build**). The no-goal stop in /10x-build is the other exception. A /10x-build call that stops because there is no goal yet writes no summary entry and takes no snapshot.
 
-Under the heading, open with one plain sentence saying what you did this call and why. Then write the history that belongs in the log: Project in 30 seconds on the first /10x-build, the full data audit, Result (up to 3 lines with real numbers), Changes (only if a rule, the bar, or a hand edit changed, one plain sentence each, with the reason), and a Demo pitch after a verified build. Do not repeat the live Now or Needs you content here. Each item is one full plain sentence. Most important first. No jargon, and no arrow symbols. Explain any technical word the first time in a few plain words. Pull only the lines I need from agent-rules.md. Do not copy it in full.
+Under the heading, open with one plain sentence saying what you did this call and why. Then write the history that belongs in the log: Project in 30 seconds on the first /10x-build, the full data audit, Result (up to 3 lines with real numbers), Changes (only if a rule, the bar, or a hand edit changed, one plain sentence each, with the reason), and a Demo pitch after a verified build. Do not repeat the live Now or Needs you content here. Record a confirmed item, and an out-of-scope item with a one-line reason, in the trail entry. Each item is one full plain sentence. Most important first. No jargon, and no arrow symbols. Explain any technical word the first time in a few plain words. Pull only the lines I need from agent-rules.md. Do not copy it in full.
 
 Every /10x-build entry that builds ends with a Demo pitch: three full, plain sentences I could say to the client as written. The first says what it caught, with one real example. The second says how we know it works and what it cannot do on its own; if anything bad still got through, say that first. The third is the built card's first Value line. No labels, no fragments, no shorthand.
 
@@ -86,8 +90,20 @@ The sentence that explains the benefit should not include an equals sign. Put th
 
 Before publishing the board, check that all three cards start with Fixes, name the design pattern, show a value calculation, and end with Doesn't fix. If you cite a record, check the ID and details against the source first.
 
+## Open items
+
+Every open item goes in exactly one of these buckets, decided by whether the build is safe to go ahead without the answer.
+
+1. **Blocker.** Nothing safe or useful can be built without it. Stop and ask one question.
+2. **Ask the client.** The answer would change a number or decision, and guessing is not safe. Build around it, hold those rows out or route them to review, and ask.
+3. **Assumptions to confirm.** A reasonable default that is cheap to change. The build uses it, and I confirm it with the interviewer.
+4. **Confirmed.** Answered by the client. It moves to agent-rules.md with its source and drops off Needs you. Record it in the trail.
+5. **Out of scope.** Noticed, deliberately not handled. Record it in the trail and in agent-rules.md with the status out of scope.
+
+`10x-check.sh` checks that the three Needs you sub-headings appear in that order, and flags an item that appears in both Ask the client and Assumptions to confirm. The overlap check is a simple heuristic: it compares normalized lines, and it flags two items that share several distinctive words. It can miss a paraphrase that shares no long words, and it can flag two different items that happen to share those words.
+
 ## agent-rules.md
 
-Write agent-rules.md in plain words, most important first (top 3, then the rest). Each rule: bold the key words, one plain sentence of what was decided, one short line of why, a tag (sure, guess, or ask client), and a source line that points at the line in owner-requirements.md, or default if you guessed. No jargon, no paragraphs.
+Write agent-rules.md in plain words, most important first (top 3, then the rest). Each rule: bold the key words, one plain sentence of what was decided, one short line of why, a status (sure, assumed, confirmed, or out of scope), and a source line that points at the line in owner-requirements.md, or default if you assumed. Confirmed items name the source of the client answer. The assumed status extends the old guess tag. No jargon, no paragraphs.
 
 The file has four sections, in this order. Rules and limits (the business rules and the 3 to 5 key design choices, plus the rules the code enforces, each with one line saying where). Switches (on/off items in plain words, for example: agent can send money: off). Test set (the pass bar, the named bad row IDs each with one plain line on why it is bad and the decision it should get, the test counts, and the last results). Machine table (two columns: key, value; keep it in sync with the items above it). I never open the machine table.

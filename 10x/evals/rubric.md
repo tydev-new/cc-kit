@@ -28,7 +28,8 @@ Score the Explore text and the three-card Slice board for the golden case (`case
 
 ## Shape gate, Trail (`check-shape.sh trail`)
 
-- T1: The Needs you section includes Ask the client and Assumptions to confirm. Open questions and assumptions belong under ## Needs you, not on the board. Assumptions to confirm are required on Plan and Build entries.
+- T1: The Needs you section uses **Blocker**, **Ask the client**, and **Assumptions to confirm**, in that order. Open questions and assumptions belong under ## Needs you, not on the board. Assumptions to confirm are required on Plan and Build entries.
+- T2: A cents or units question, if present, is under Ask the client, not Assumptions to confirm.
 - J1: No internal-code-looking tokens appear outside Verify and Code pointers.
 
 ## Baseline comparison

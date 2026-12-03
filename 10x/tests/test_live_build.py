@@ -254,6 +254,32 @@ class Workflow(unittest.TestCase):
             text=True, capture_output=True,
         )
 
+
+    def _write_required(self, project, required):
+        for name, headings in required.items():
+            parts = []
+            for heading in headings:
+                parts.append(heading)
+                if name == "agent-summary.md" and heading == "## Needs you":
+                    parts.extend([
+                        "",
+                        "**Blocker:** None",
+                        "",
+                        "**Ask the client:** Nothing",
+                        "",
+                        "**Assumptions to confirm:** None",
+                    ])
+            (project / name).write_text("\n".join(parts) + "\n")
+
+    def _minimal_summary(self, needs_body):
+        return (
+            "## Now\n\n"
+            "## Needs you\n\n"
+            f"{needs_body.rstrip()}\n\n"
+            "## Slice board\n\n"
+            "## Trail\n"
+        )
+
     def test_commands_reference_installed_schema_and_check_script(self):
         build = (TEMPLATE / "commands/10x-build.md").read_text()
         req = (TEMPLATE / "commands/10x-req.md").read_text()
@@ -269,8 +295,7 @@ class Workflow(unittest.TestCase):
         self.assertEqual(set(required), {"owner-requirements.md", "agent-summary.md"})
         with tempfile.TemporaryDirectory() as temp:
             project = Path(temp)
-            for name, headings in required.items():
-                (project / name).write_text("\n".join(headings) + "\n")
+            self._write_required(project, required)
             shutil.copy(TEMPLATE / "schema.md", project / "10x-schema.md")
             result = self._run_check(project)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -301,17 +326,78 @@ class Workflow(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             project = Path(temp)
             shutil.copy(TEMPLATE / "schema.md", project / "10x-schema.md")
-            for name, headings in required.items():
-                (project / name).write_text("\n".join(headings) + "\n")
+            self._write_required(project, required)
             for name, headings in required.items():
                 for heading in headings:
                     with self.subTest(file=name, heading=heading):
-                        broken = [h for h in headings if h != heading]
-                        (project / name).write_text("\n".join(broken) + "\n")
+                        broken = {
+                            n: (hs if n != name else [h for h in hs if h != heading])
+                            for n, hs in required.items()
+                        }
+                        self._write_required(project, broken)
                         result = self._run_check(project)
                         self.assertEqual(result.returncode, 1, result.stdout)
                         self.assertIn(heading, result.stdout)
-                (project / name).write_text("\n".join(headings) + "\n")
+                self._write_required(project, required)
+
+    def test_check_files_flags_misordered_needs_you_subheadings(self):
+        required = self._schema_required_headings()
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp)
+            (project / "owner-requirements.md").write_text(
+                "\n".join(required["owner-requirements.md"]) + "\n")
+            body = (
+                "**Ask the client:** Nothing\n\n"
+                "**Blocker:** None\n\n"
+                "**Assumptions to confirm:** None\n"
+            )
+            (project / "agent-summary.md").write_text(self._minimal_summary(body))
+            shutil.copy(TEMPLATE / "schema.md", project / "10x-schema.md")
+            result = self._run_check(project)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("out of order", result.stdout)
+            self.assertNotIn("OK\n", result.stdout)
+
+    def test_check_files_flags_ask_assumption_overlap(self):
+        required = self._schema_required_headings()
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp)
+            (project / "owner-requirements.md").write_text(
+                "\n".join(required["owner-requirements.md"]) + "\n")
+            question = (
+                "Does one of the warehouse systems store refunds "
+                "in cents rather than dollars?"
+            )
+            body = (
+                "**Blocker:** None\n\n"
+                f"**Ask the client:**\n\n- {question}\n\n"
+                "**Assumptions to confirm:**\n\n"
+                f"- {question}\n"
+            )
+            (project / "agent-summary.md").write_text(self._minimal_summary(body))
+            shutil.copy(TEMPLATE / "schema.md", project / "10x-schema.md")
+            result = self._run_check(project)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn(
+                "same item under Ask the client and Assumptions to confirm",
+                result.stdout,
+            )
+            self.assertNotIn("OK\n", result.stdout)
+
+    def test_schema_and_commands_define_open_item_buckets(self):
+        schema = (TEMPLATE / "schema.md").read_text()
+        build = (TEMPLATE / "commands/10x-build.md").read_text()
+        req = (TEMPLATE / "commands/10x-req.md").read_text()
+        self.assertIn("Every open item goes in exactly one of these buckets", schema)
+        self.assertIn("status (sure, assumed, confirmed, or out of scope)", schema)
+        self.assertIn(
+            "Anything that could turn ambiguity into a confident number", schema)
+        self.assertIn(
+            "move the item to agent-rules.md as confirmed with its source", build)
+        self.assertIn(
+            "move it to agent-rules.md as confirmed with its source", req)
+        self.assertIn("status assumed", build)
+        self.assertNotIn("tag guess", build)
 
     def test_setup_merges_claude_on_empty_custom_and_previous_kit(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -512,13 +598,28 @@ class Workflow(unittest.TestCase):
         self.assertIn("## Now", summary)
         self.assertIn("## Needs you", summary)
         needs = summary.split("## Needs you", 1)[1].split("## Slice board", 1)[0]
-        self.assertIn("Ask the client:", needs)
-        self.assertIn("**Assumptions to confirm**", needs)
-        self.assertNotRegex(needs, r"(?m)^Ask the client:\s*Nothing\.?\s*$")
-        self.assertIn("Does one of the warehouse systems store refunds in cents rather than dollars?", needs)
-        self.assertIn("orders paid in Canadian dollars", needs)
+        self.assertIn("**Blocker:** None", needs)
+        self.assertIn("**Ask the client:**", needs)
+        self.assertIn("**Assumptions to confirm:**", needs)
+        ask = needs.split("**Ask the client:**", 1)[1].split(
+            "**Assumptions to confirm:**", 1)[0]
+        assum = needs.split("**Assumptions to confirm:**", 1)[1]
+        self.assertNotIn("Nothing", ask)
+        self.assertIn(
+            "Does one of the warehouse systems store refunds in cents rather than dollars?",
+            ask,
+        )
+        self.assertIn("orders paid in Canadian dollars", ask)
+        self.assertNotIn("cents", assum.lower())
+        self.assertNotIn("Canadian dollars", assum)
+        self.assertIn("exact duplicate returns count once", assum)
         self.assertNotIn("WMS1", needs)
         self.assertNotIn("WMS2", needs)
+        trail = summary.split("## Trail", 1)[1]
+        self.assertIn(
+            "Out of scope: a customer fraud screen, because the extracts have no payment or address fields, and Marcus does not want to punish good customers who need a different size.",
+            trail,
+        )
 
 
     def test_jargon_check_flags_internal_codes_outside_verify(self):
@@ -557,6 +658,45 @@ class Workflow(unittest.TestCase):
                  str(TEMPLATE / "evals/golden/candidate" / name)],
                 text=True, capture_output=True)
             self.assertIn("PASS J1", out.stdout, name + "\n" + out.stdout)
+
+    def test_shape_gate_puts_cents_question_in_ask_not_assumptions(self):
+        script = TEMPLATE / "evals/check-shape.sh"
+        cand = TEMPLATE / "evals/golden/candidate/agent-summary.md"
+        out = subprocess.run(
+            ["sh", str(script), "trail", str(cand)],
+            text=True, capture_output=True,
+        )
+        self.assertIn("PASS T1", out.stdout, out.stdout)
+        self.assertIn("PASS T2", out.stdout, out.stdout)
+        self.assertIn("PASS J1", out.stdout, out.stdout)
+        with tempfile.TemporaryDirectory() as temp:
+            bad = Path(temp) / "bad.md"
+            bad.write_text(
+                "## Needs you\n\n"
+                "**Blocker:** None\n\n"
+                "**Ask the client:** Nothing\n\n"
+                "**Assumptions to confirm:**\n\n"
+                "- Refund amounts are stored in cents rather than dollars.\n"
+            )
+            out = subprocess.run(
+                ["sh", str(script), "trail", str(bad)],
+                text=True, capture_output=True,
+            )
+            self.assertIn("FAIL T2", out.stdout, out.stdout)
+            self.assertNotEqual(out.returncode, 0)
+            mis = Path(temp) / "mis.md"
+            mis.write_text(
+                "## Needs you\n\n"
+                "**Ask the client:** Nothing\n\n"
+                "**Blocker:** None\n\n"
+                "**Assumptions to confirm:** None\n"
+            )
+            out = subprocess.run(
+                ["sh", str(script), "trail", str(mis)],
+                text=True, capture_output=True,
+            )
+            self.assertIn("FAIL T1", out.stdout, out.stdout)
+            self.assertNotEqual(out.returncode, 0)
 
 
 class Slice1Baseline(unittest.TestCase):
