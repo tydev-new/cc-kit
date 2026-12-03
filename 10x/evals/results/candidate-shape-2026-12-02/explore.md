@@ -16,6 +16,6 @@ Cap: about 5 minutes. This is the first /10x-build.
 
 **Output:** A summary by reason and category, with no product view or cause.
 
-**What we found:** The $11.5 million refund total cannot be quoted, because one warehouse system is inferred to log cents as dollars. The Ridgeline Boot is 201 of 982 rows.
+**What we found:** The $11.5 million refund total is inflated, because one warehouse system records refunds in cents and the report reads them as dollars (inferred, needs client confirmation). The Ridgeline Boot is 201 of 982 rows.
 
 **Code pointers:** See `src/cli.ts`, `src/reports/summary.ts`, and `src/services/returnsService.ts`.

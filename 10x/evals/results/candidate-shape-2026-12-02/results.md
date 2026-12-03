@@ -1,7 +1,7 @@
 # Plan eval results: Returns (golden case)
 
 Source: stand-in run, not Claude Code
-Scored: 2026-12-02 21:45 PST
+Scored: 2026-12-02 21:52 PST
 
 ## Shape gate, Explore
 PASS E1 The eight labels appear once each, in order, with What we found before Code pointers
