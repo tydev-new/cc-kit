@@ -12,11 +12,11 @@ These are offline rehearsals based on the shipped code and synthetic records, no
 
 **Inputs:** One row is a submitted request, with an ID, urgency, and submission timestamp.
 
-**What we do:** The engine applies policy checks to each request and combines the outcomes, with denial taking precedence over a hold or approval. This isn't a turnaround-time calculation.
+**What the code does:** The engine applies policy checks to each request and combines the outcomes, with denial taking precedence over a hold or approval. This isn't a turnaround-time calculation.
 
 **Output:** The CLI summarizes existing authorization outcomes or prints the decision and reasons for one request. It doesn't show which urgent requests are closest to overdue.
 
-**What we checked:** The extract includes urgent rows without explicit time zones, including PA-2026-006179. The extract alone does not establish the correct time zone.
+**What we found:** The extract includes urgent rows without explicit time zones, including PA-2026-006179. The extract alone does not establish the correct time zone.
 
 **Code pointers:** [`cli.py:build_engine`](prior-auth/repo/priorauth/cli.py) loads the inputs; [`engine.py:Engine.decide`](prior-auth/repo/priorauth/engine.py) makes the existing decision.
 
@@ -30,11 +30,11 @@ These are offline rehearsals based on the shipped code and synthetic records, no
 
 **Inputs:** One warehouse row records a return line with a product and reason. An order line records what was sold.
 
-**What we do:** The current summary adds one count for each warehouse row under its recorded reason. It does not check for duplicate rows or confirm the order link before counting, and it does not group similar reason spellings or read notes.
+**What the code does:** The current summary adds one count for each warehouse row under its recorded reason. It does not check for duplicate rows or confirm the order link before counting, and it does not group similar reason spellings or read notes.
 
 **Output:** The existing report lists counts and computed refunds by reason and by product category. It doesn't show a product-and-reason shortlist backed by orders.
 
-**What we checked:** The printed warehouse refund total is not a number the COO can quote, because WMS1 amounts look like cents and WMS2 amounts look like dollars; that unit reading is an inference. The Ridgeline Boot is 201 of 982 return rows. RMA-000038 appears twice with the same details, and RMA-000053 appears under two order IDs.
+**What we found:** The printed warehouse refund total is not a number the COO can quote, because one warehouse system logs cents as dollars; that unit reading is an inference. The Ridgeline Boot is 201 of 982 return rows. RMA-000038 appears twice with the same details, and RMA-000053 appears under two order IDs.
 
 **Code pointers:** [`src/cli.ts:main`](returns/repo/src/cli.ts) starts the report; [`summary.ts:summarize`](returns/repo/src/reports/summary.ts) ranks reasons.
 
@@ -48,11 +48,11 @@ These are offline rehearsals based on the shipped code and synthetic records, no
 
 **Inputs:** A ledger row records an internal payment or other entry. A processor row records a sale or refund. Payment reference and amount are used by the current unmatched-payment check. The bank feed contains separate posted movements.
 
-**What we do:** The current reconciliation query joins ledger entries to processor transactions by payment reference and amount, then finds ledger payments with no matching processor sale.
+**What the code does:** The current reconciliation query joins ledger entries to processor transactions by payment reference and amount, then finds ledger payments with no matching processor sale.
 
 **Output:** The report flags ledger payments with no processor sale for the same reference and amount. It doesn't compare the net processor settlement with a corresponding bank entry.
 
-**What we checked:** Some bank entries include a specific settlement reference. Others, like BK10000686, lack one. A merchant hint does not establish a match.
+**What we found:** Some bank entries include a specific settlement reference. Others, like BK10000686, lack one. A merchant hint does not establish a match.
 
 **Code pointers:** [`recon/cli.py:build`](ledger-recon/repo/recon/cli.py) imports the files; [`unmatched_ledger.sql`](ledger-recon/repo/queries/unmatched_ledger.sql) is the current ledger-to-processor check.
 

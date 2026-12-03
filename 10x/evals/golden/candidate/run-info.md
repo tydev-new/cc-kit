@@ -4,9 +4,9 @@ Status: candidate, not approved.
 
 Label: stand-in run, not Claude Code
 
-Date: 2026-12-02, 9:27 PM PST (America/Los_Angeles)
+Date: 2026-12-02, 9:45 PM PST (America/Los_Angeles)
 
-Kit: recorded with the /10x-build Explore rules and schema as updated on branch trim-claude-md in the same change set as this candidate (parent commit af31a681f645437bf4b9a6c3564861821f00583f).
+Kit: recorded with the /10x-build Explore rules and schema as updated on branch trim-claude-md in the same change set as this candidate (parent commit b06c7131501905405255544c262b4b85593fe631).
 
 Case: cases/returns (Harbor & Pine Outfitters, synthetic records). The brief is the quote in cases/returns/CUSTOMER.md, recorded with /10x-req as the Task.
 

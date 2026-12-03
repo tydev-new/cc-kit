@@ -66,11 +66,11 @@ I explored the returns tooling and planned three slices against Marcus's goal, t
 
 **Inputs:** One return is an order line with a reason, amount, and notes, plus orders, products, and customers.
 
-**What we do:** The code checks the 30-day and final-sale rules and computes a refund from the order-line price. It skips reason cleanup and notes.
+**What the code does:** The code checks the 30-day and final-sale rules and computes a refund from the order-line price. It skips reason cleanup and notes.
 
 **Output:** A summary by reason and category, with no product view or cause.
 
-**What we checked:** The $11.5 million total mixes inferred WMS1 cents and WMS2 dollars, so it cannot be quoted. The Ridgeline Boot is 201 of 982 rows.
+**What we found:** The $11.5 million refund total cannot be quoted, because one warehouse system is inferred to log cents as dollars. The Ridgeline Boot is 201 of 982 rows.
 
 **Code pointers:** See `src/cli.ts`, `src/reports/summary.ts`, and `src/services/returnsService.ts`.
 

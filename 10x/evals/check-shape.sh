@@ -21,25 +21,25 @@ has() { grep -Eqi -- "$1" "$2"; }
 case "$mode" in
 explore)
   order=$(awk '
-    BEGIN { n = split("Product|Workflow|Today\047s task|Inputs|What we do|Output|What we checked|Code pointers", w, "|") }
+    BEGIN { n = split("Product|Workflow|Today\047s task|Inputs|What the code does|Output|What we found|Code pointers", w, "|") }
     { line = $0; gsub(/[*_`]/, "", line); sub(/^[ \t>-]+/, "", line)
       for (i = 1; i <= n; i++) if (index(line, w[i] ":") == 1) printf "%s|", w[i] }
   ' "$file")
-  want="Product|Workflow|Today's task|Inputs|What we do|Output|What we checked|Code pointers|"
-  [ "$order" = "$want" ]; report E1 $? "The eight labels appear once each, in order, with What we checked before Code pointers"
+  want="Product|Workflow|Today's task|Inputs|What the code does|Output|What we found|Code pointers|"
+  [ "$order" = "$want" ]; report E1 $? "The eight labels appear once each, in order, with What we found before Code pointers"
   ! has "slice [123]|we should build|i recommend|proposal" "$file"; report E2 $? "Explore does not propose fixes or rank slices"
   [ "$(grep -Ec '[0-9][0-9,.]*' "$file")" -ge 3 ]; report E3 $? "Findings cite checked numbers or record ids"
   has "unknown|not confirmed|to confirm|not known|assum|inferr?ed|infer" "$file"; report E4 $? "Observations are separated from what is unknown or inferred"
-  # What we do should describe the code, not the audit. Dollar amounts and record
+  # What the code does should describe the code, not the audit. Dollar amounts and record
   # ids are reliable to flag. Ordinary counts are left to the reviewer.
   awk '
     BEGIN { on=0 }
     { line=$0; gsub(/[*_`]/, "", line); sub(/^[ \t>-]+/, "", line) }
-    index(line, "What we do:")==1 { on=1; sub(/^What we do:[ \t]*/, "", line) }
+    index(line, "What the code does:")==1 { on=1; sub(/^What the code does:[ \t]*/, "", line) }
     on && index(line, "Output:")==1 { exit }
     on { body = body " " line }
     END { if (body ~ /\$[0-9]/ || body ~ /RMA-[0-9]/) exit 1; exit 0 }
-  ' "$file"; report E5 $? "What we do has no dollar amounts or record ids"
+  ' "$file"; report E5 $? "What the code does has no dollar amounts or record ids"
   ;;
 plan)
   heads=$(grep -Ec '^###? Slice [123]\. .+\((proposed|waiting|building|built|verified|blocked)\)' "$file")

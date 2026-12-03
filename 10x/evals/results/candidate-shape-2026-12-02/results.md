@@ -1,14 +1,14 @@
 # Plan eval results: Returns (golden case)
 
 Source: stand-in run, not Claude Code
-Scored: 2026-12-02 21:29 PST
+Scored: 2026-12-02 21:45 PST
 
 ## Shape gate, Explore
-PASS E1 The eight labels appear once each, in order, with What we checked before Code pointers
+PASS E1 The eight labels appear once each, in order, with What we found before Code pointers
 PASS E2 Explore does not propose fixes or rank slices
 PASS E3 Findings cite checked numbers or record ids
 PASS E4 Observations are separated from what is unknown or inferred
-PASS E5 What we do has no dollar amounts or record ids
+PASS E5 What the code does has no dollar amounts or record ids
 
 ## Shape gate, Plan
 PASS P1 Exactly three cards headed Slice N. name (status)

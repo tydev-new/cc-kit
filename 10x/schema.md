@@ -58,9 +58,9 @@ Every /10x-build entry that builds ends with a Demo pitch: three full, plain sen
 
 ### Project in 30 seconds
 
-On the first /10x-build, write this in chat and in the trail, before proposing slices, with these labels in order: Product, Workflow, Today's task, Inputs, What we do, Output, What we checked, Code pointers.
+On the first /10x-build, write this in chat and in the trail, before proposing slices, with these labels in order: Product, Workflow, Today's task, Inputs, What the code does, Output, What we found, Code pointers.
 
-Write it so I can say it aloud in 30 seconds to 1 minute during an interview. Scope it by the need to describe the work clearly, and by that time limit, not by a fixed sentence or item count. The Product, Workflow, Today's task, Inputs, What we do, Output, and Code pointers lines describe the product and the code only, with no findings. What we checked holds only the findings that matter for the client goal, still inside that spoken time. Put the full data audit in the trail, and put open questions under Ask the client.
+Write it so I can say it aloud in 30 seconds to 1 minute during an interview. Scope it by the need to describe the work clearly, and by that time limit, not by a fixed sentence or item count. The Product, Workflow, Today's task, Inputs, What the code does, Output, and Code pointers lines describe the product and the code only, with no findings. What we found holds what the audit found that matters for the client goal, still inside that spoken time. Put the full data audit in the trail, and put open questions under Ask the client. Write every walkthrough line, especially What we found, for a listener who has no context. Rewrite internal system names, codes, and field names in plain words, unless the name is needed to point to code. For example, say that one warehouse system logs cents as dollars, rather than using names such as WMS1, WMS2, or a column name. Use complete, easy sentences.
 
 ### Slice board
 

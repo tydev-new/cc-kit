@@ -4,11 +4,11 @@ Score the Explore text and the three-card Slice board for the golden case (`case
 
 ## Shape gate, Explore (`check-shape.sh explore`)
 
-- E1: The eight labels appear once each, in order: Product, Workflow, Today's task, Inputs, What we do, Output, What we checked, Code pointers.
+- E1: The eight labels appear once each, in order: Product, Workflow, Today's task, Inputs, What the code does, Output, What we found, Code pointers.
 - E2: Explore does not propose fixes or rank slices.
 - E3: Findings cite checked numbers or record ids.
 - E4: Observations are separated from what is unknown or inferred.
-- E5: What we do has no dollar amounts or record ids. Ordinary counts in What we do are left to the reviewer.
+- E5: What the code does has no dollar amounts or record ids. Ordinary counts in What the code does are left to the reviewer.
 
 ## Shape gate, Plan (`check-shape.sh plan`)
 
