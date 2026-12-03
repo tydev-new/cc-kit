@@ -12,11 +12,11 @@ Working files sit in the project folder. The first word of a file name says who 
 - `.snapshots/` holds copies of these files after each run, for diffing, and the dated `reset-` folders that /10x-reset makes. It is the only hidden item.
 - Code reads its values from the machine table at the bottom of `agent-rules.md`. I never open it.
 
-The slash commands are in `.claude/commands/`: /10x-req, /10x-build, and /10x-reset. /10x-build separates Explore (observations), Plan (three proposals against the client goal), and Build (one requested target, with verification). It stops to ask only for an absolute blocker. /10x-reset moves the results aside so I can start over.
+The slash commands are in `.claude/commands/`: /10x-req, /10x-build, and /10x-reset. /10x-build separates Explore (observations), Plan (three proposals against the client goal), and Build (one requested target, with verification). It stops to ask only for an absolute blocker. With go, Explore and Plan stay in this session and Build runs in the background. /10x-reset moves the results aside so I can start over.
 
 The runbook is:
 1. `/10x-req <client's prompt>` (saves the goal).
-2. `/10x-build` (read Project in 30 seconds and the three-slice plan while the requested target builds, defaulting to Slice 1).
+2. `/10x-build` (read Project in 30 seconds and the three-slice plan while the requested target builds, defaulting to Slice 1). Use `/10x-build go` to run Build in the background after Plan, so this session stays free for conversation and /10x-req. Check the agent-summary.md Trail for progress.
 3. Confirm the important assumptions while it runs. Record answers with `/10x-req <client's answers>`, then rerun `/10x-build` when needed. If the build stops, answer the one blocker it identifies.
 4. For the next slice, use `/10x-req build slice 2` (or slice 3), then `/10x-build`. Advance only when the last result is verified and you can build and verify the next one in time.
 5. Before the interview hard stop, keep the walkthrough buffer clear of new edits and long commands. Use the latest verified Demo pitch. If you need to start over, use `/10x-reset`.
@@ -50,7 +50,7 @@ Favor complete ideas in full, easy-to-read sentences over short ones. No clipped
 
 ### Chat reply
 
-In Explore on the first /10x-build, print Project in 30 seconds in chat: Product, Workflow, Today's task, Inputs, What we do, Output, then Code pointers. Aim for a 30-second skim by limiting scope, not by counting sentences. Keep this walkthrough factual; explain what exists today without proposing a fix. In Plan, print the three-line board against the client goal. In Build, print the decision sentence after resolving the latest target and before editing. The final reply after each command contains only Say this and Needs you now, 2 to 3 lines total (except the missing-goal stop). Keep the full summary, assumptions section, and Demo pitch in agent-summary.md.
+In Explore on the first /10x-build, print Project in 30 seconds in chat: Product, Workflow, Today's task, Inputs, What we do, Output, then Code pointers. Aim for a 30-second skim by limiting scope, not by counting sentences. Keep this walkthrough factual; explain what exists today without proposing a fix. In Plan, print the three-line board against the client goal. In Build, print the decision sentence after resolving the latest target and before editing. The final reply after each command contains only Say this and Needs you now, 2 to 3 lines total (except the missing-goal stop, and the one-sentence handoff when a background build starts). Keep the full summary, assumptions section, and Demo pitch in agent-summary.md.
 
 ### Decision sentence
 

@@ -153,7 +153,8 @@ class Workflow(unittest.TestCase):
         command = (TEMPLATE / "commands/10x-build.md").read_text()
         clocks, explore, plan, build = re.split(r"(?m)^## [123]\. [^\n]+\n", command)
         for phrase in ("Write nothing and take no snapshot", "1 to 30", "5 minutes",
-                       "explicit interview hard stop", "legacy `go`",
+                       "explicit interview hard stop", "builds inline",
+                       "`go` never overrides a blocker",
                        "first run when agent-summary.md is missing", "half the cap"):
             self.assertIn(phrase, clocks)
         self.assertIn("Do not propose fixes", explore)
@@ -165,7 +166,9 @@ class Workflow(unittest.TestCase):
         for phrase in ("Read owner-requirements.md again", "revised slice definition",
                        "default to Slice 1", "bar alone does not select another slice",
                        "absolute", "Assumptions to confirm", "regression",
-                       "last verified checkpoint", "Snapshot", ".snapshots/<dated folder>"):
+                       "last verified checkpoint", "Snapshot", ".snapshots/<dated folder>",
+                       "background subagent", "Only one background build",
+                       "fall back to building inline", "Never silently ignore a new answer"):
             self.assertIn(phrase, build)
 
     def test_requirements_contract_preserves_goal_and_latest_target(self):
