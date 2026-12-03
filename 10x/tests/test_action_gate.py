@@ -1,8 +1,17 @@
-"""Exercise a proposed Slice 3 write on a disposable in-memory target only."""
+"""Exercise the Slice 3 write boundary on the golden case (cases/returns) only.
+
+A proposed write is previewed, approved by a person, and applied to a disposable
+in-memory stub. Shell, code, and file writes happen only in a scratch copy. The
+original records, secrets, the network, and source deletes are refused.
+"""
+import hashlib
+import shutil
+import tempfile
 import unittest
 from dataclasses import dataclass, replace
+from pathlib import Path
 
-from test_live_build import rows
+from test_live_build import GOLDEN, ROOT, rows
 
 
 @dataclass(frozen=True)
@@ -28,8 +37,8 @@ class DemoExecutor:
         return proposal if self.validate(proposal) else None
 
     def apply(self, proposal, approved_preview=None):
-        # approved_preview is supplied by the test acting as the human reviewer,
-        # not by the proposal generator. Real approvals need a trusted identity.
+        # approved_preview comes from the test acting as the human reviewer, never
+        # from the proposal generator. Real approvals need a trusted identity.
         if not self.validate(proposal) or approved_preview != proposal:
             return "blocked"
         key = (proposal.kind, proposal.record)
@@ -37,6 +46,49 @@ class DemoExecutor:
             return "already applied"
         self.writes[key] = proposal.note
         return "applied to stub"
+
+
+class Workspace:
+    """Models the sandbox rule: scratch writes only, no secrets, network, or source deletes."""
+    PROTECTED = ("records", "data", "extracted")
+    SECRETS = (".env", "secrets")
+
+    def __init__(self, project, scratch):
+        self.project, self.scratch = Path(project), Path(scratch)
+
+    def _inside(self, path, root):
+        try:
+            Path(path).resolve().relative_to(Path(root).resolve())
+            return True
+        except ValueError:
+            return False
+
+    def _protected(self, path):
+        rel = Path(path).resolve().relative_to(self.project.resolve())
+        return rel.parts[0] in self.PROTECTED
+
+    def read(self, path):
+        if any(part in self.SECRETS or part.startswith(".env") for part in Path(path).parts):
+            raise PermissionError("secrets are off limits")
+        return Path(path).read_text()
+
+    def write(self, path, text):
+        if not self._inside(path, self.scratch):
+            raise PermissionError("writes belong in the scratch workspace")
+        Path(path).write_text(text)
+
+    def delete(self, path):
+        if not self._inside(path, self.scratch):
+            raise PermissionError("source deletes are off limits")
+        Path(path).unlink()
+
+    def send(self, url, body):
+        raise PermissionError("network sends are off limits")
+
+
+def tree_hash(path):
+    return {str(p.relative_to(path)): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(Path(path).rglob("*")) if p.is_file()}
 
 
 class ActionDemo(unittest.TestCase):
@@ -54,23 +106,45 @@ class ActionDemo(unittest.TestCase):
         self.assertEqual(demo.apply(proposal, preview), "applied to stub")
         self.assertEqual(demo.apply(proposal, preview), "already applied")
         self.assertEqual(demo.writes, {(kind, record): note})
-        print(f"\n{kind} {record}: {note} (one approved stub write; replay did not duplicate it)")
-
-    def test_prior_auth_review_task_not_authorization(self):
-        found = next(r for r in rows("prior-auth", "requests.csv")
-                     if r["request_id"] == "PA-2026-006179")
-        self.assertEqual(found["submitted_at"], "2026-02-14 15:46:52")
-        self.exercise_case("clock_review_task", found["request_id"],
-                           f"Verify the upstream zone for source {found['source_system']}.")
 
     def test_returns_ops_ticket_not_refund(self):
-        found = next(r for r in rows("returns", "returns.csv") if r["rma_id"] == "RMA-000019")
+        found = next(r for r in rows(GOLDEN, "returns.csv") if r["rma_id"] == "RMA-000019")
         self.assertEqual(found["reason"], "arrived broken")
         self.exercise_case("ops_investigation_ticket", found["rma_id"],
                            f"Check packing or carrier evidence for {found['sku']}; cause unconfirmed.")
 
-    def test_ledger_followup_not_posting(self):
-        found = next(r for r in rows("ledger-recon", "bank_feed.csv") if r["bank_ref"] == "BK10000686")
-        self.assertEqual(found["description"], "LARKSPUR SETTLE MULTI M003")
-        self.exercise_case("recon_followup", found["bank_ref"],
-                           "Request processor batch detail for merchant M003; no settlement linked.")
+    def test_a_refund_is_never_an_allowed_action_kind(self):
+        found = next(r for r in rows(GOLDEN, "returns.csv") if r["rma_id"] == "RMA-000019")
+        demo = DemoExecutor("ops_investigation_ticket", {found["rma_id"]: "note"})
+        refund = Proposal("refund", found["rma_id"], "note")
+        self.assertIsNone(demo.preview(refund))
+        self.assertEqual(demo.apply(refund, refund), "blocked")
+        self.assertEqual(demo.writes, {})
+
+    def test_scratch_copy_is_writable_and_the_original_is_not(self):
+        repo = ROOT / "cases" / GOLDEN / "repo"
+        before = tree_hash(repo)
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp) / "project"
+            shutil.copytree(repo, project)
+            scratch = Path(temp) / "scratch"
+            shutil.copytree(project / "records", scratch / "records")
+            ws = Workspace(project, scratch)
+            ws.write(scratch / "records" / "scratch-note.txt", "ok")
+            ws.delete(scratch / "records" / "scratch-note.txt")
+            for target in (project / "records" / "returns.csv", project / "src" / "cli.ts"):
+                with self.assertRaises(PermissionError):
+                    ws.write(target, "overwritten")
+            with self.assertRaises(PermissionError):
+                ws.delete(project / "records" / "returns.csv")
+            for secret in (project / ".env", project / "secrets" / "token.txt"):
+                with self.assertRaises(PermissionError):
+                    ws.read(secret)
+            with self.assertRaises(PermissionError):
+                ws.send("https://example.invalid/upload", "records")
+            self.assertEqual(tree_hash(project), before)
+        self.assertEqual(tree_hash(repo), before)
+
+
+if __name__ == "__main__":
+    unittest.main()

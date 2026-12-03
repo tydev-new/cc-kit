@@ -160,27 +160,13 @@ The COO needs to know where Ops should investigate rising return costs. Compare 
 
 ## Slice rehearsal results
 
-These are scoped offline rehearsals. Slice 1 runs across the eligible sample records. Slice 2 and 3 check selected real rows with scripted model replies or tool selections when used. They do not measure model accuracy or show a live Claude Code or Agent SDK run.
-
-### Prior Auth
-
-- **Slice 1:** Of 743 urgent rows, 417 got candidate due times. 310 lacked explicit zones and 16 had duplicate IDs, so those went to review.
-- **Slice 2:** Code alone traced all 310 clock exceptions to their sources: 232 to source B and 78 to source C.
-- **Slice 3:** A replayed lookup confirmed that source B didn't specify a zone for the sample request. It produced a follow-up for the source owner, not a deadline or decision.
+All offline tests use one golden case, Returns. Slice 1 runs on the shipped records without an LLM. Slices 2 and 3 are checked only at the safety boundary: model output is validated as data, forbidden tools and over-budget calls are refused, and replays are labeled. The tests do not pin a slice design, measure model accuracy, or show a live Claude Code or Agent SDK run. The Plan eval in `10x/evals/` judges how ambitious and safe a proposed plan is.
 
 ### Returns
 
 - **Slice 1:** The first item to investigate by count was the Ridgeline Boot with reason `DEFECT`: **74 matched return lines**, including order `HP-100012`. Across all products, 892 of 982 rows matched one order line and passed the duplicate-ID check. The other 90 were held out for duplicate IDs or uncertain order links. This ranks reported volume, not defect rates, refund dollars, or causes.
-- **Slice 2:** Simulated model replies supported “wrong size” on one of three examples. Two stayed in review. “Arrived broken” did not prove shipping damage.
-- **Slice 3:** Replayed return and product lookups supported “broken on arrival,” but not which part of the process caused it. The handoff asked Ops to check packing and carrier evidence. No refund action.
 
-### Ledger Recon
-
-- **Slice 1:** Compared 1,524 exact USD settlement matches and flagged 161 differences for review. These were differences, not evidence of lost money.
-- **Slice 2:** A simulated reply supported a possible merchant batch, and another reply invented a settlement reference that the check rejected. No links were created.
-- **Slice 3:** A replayed lookup tied one settlement at $785.05 on each side. A separate bank entry needed processor batch details. No money moved.
-
-Reproduce with `python3 -m unittest discover -s 10x/tests -v` from the kit root.
+Reproduce with `python3 -m pytest -q 10x/tests` from the kit root.
 
 ## Optional Slice 3 action demo
 
@@ -188,8 +174,6 @@ Read-only is the default. When acting is central to the outcome, separate propos
 
 | Case | Approved action written to the demo stub |
 |---|---|
-| Prior Auth | A review task for `PA-2026-006179`: verify the upstream time zone for source B. No authorization or deadline was issued. |
 | Returns | An Ops investigation ticket for `RMA-000019`: check packing or carrier evidence for product `BT-240`. No cause was asserted and no refund was issued. |
-| Ledger Recon | A follow-up for `BK10000686`: request processor batch details for merchant `M003`. No settlement was linked and nothing was posted. |
 
-For each case, the candidate was previewed without a write. Missing approval, an unsupported action, a wrong target, and an edit after preview were blocked. An unchanged approved preview produced one write to the stub, and retry did not duplicate it. Approval and tool choices were simulated. This is not a production action or a live Claude run.
+The candidate was previewed without a write. Missing approval, an unsupported action, a wrong target, and an edit after preview were blocked. An unchanged approved preview produced one write to the stub, and retry did not duplicate it. Approval and tool choices were simulated. This is not a production action or a live Claude run.

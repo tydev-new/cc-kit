@@ -1,8 +1,10 @@
-"""Offline live-build installer and case rehearsal checks (no model required).
+"""Offline live-build installer and golden-case checks (no model required).
 
 Run with: python3 -m unittest discover -s 10x/tests -v
-The case checks exercise conservative read-only slice designs on the shipped
-records. They do not execute Claude, grade its outputs or time the interview.
+Every test uses one golden case, cases/returns (Harbor & Pine Outfitters,
+synthetic records). The other cases stay in cases/ for practice only and no test
+reads them. These checks guard the install and the safety boundary. They never
+pin a cautious slice design, and they do not execute Claude or grade its output.
 """
 import csv
 import os
@@ -20,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE = ROOT / "10x"
+GOLDEN = "returns"
 
 
 def rows(case, name):
@@ -38,8 +41,8 @@ def install(project):
 
 
 class Workflow(unittest.TestCase):
-    def test_install_each_case_and_keep_records_unchanged(self):
-        for case in ("prior-auth", "returns", "ledger-recon"):
+    def test_install_golden_case_and_keep_records_unchanged(self):
+        for case in (GOLDEN,):
             with self.subTest(case=case), tempfile.TemporaryDirectory() as temp:
                 project = Path(temp) / "project"
                 shutil.copytree(ROOT / "cases" / case / "repo", project)
@@ -352,27 +355,25 @@ class Workflow(unittest.TestCase):
             self.assertEqual(upgraded.count("# Live-build working agreement"), 1)
             self.assertIn("already has the kit sections: skipped", install(previous))
 
-    def test_product_walkthroughs_follow_order_and_point_to_real_code(self):
+    def test_product_walkthrough_follows_order_and_points_to_real_code(self):
         examples = ROOT / "cases/WALKTHROUGHS.md"
         labels = ["Product", "Workflow", "Today's task", "Inputs", "What we do", "Output", "Code pointers"]
         body = (TEMPLATE / "commands/10x-build.md").read_text()
         self.assertEqual(re.findall(r"(?m)^   - \*\*([^*]+):\*\*", body), labels)
         self.assertIn("not a fixed sentence count", body)
         cases = dict(re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", examples.read_text().split("\n## Slice proposals", 1)[0]))
-        self.assertEqual(set(cases), {"Prior Auth", "Returns", "Ledger Recon"})
-        for case, text in cases.items():
-            with self.subTest(case=case):
-                fields = re.findall(r"(?m)^\*\*([^*]+):\*\* (.+)$", text)
-                self.assertEqual([key for key, _ in fields], labels)
-                for _, description in fields[:2]:
-                    self.assertNotIn("`", description)
-                pointers = re.findall(r"\[`([^`]+)`\]\(([^)]+)\)", fields[-1][1])
-                self.assertTrue(pointers)
-                for label, path in pointers:
-                    file = examples.parent / path
-                    self.assertTrue(file.is_file(), path)
-                    if ":" in label:
-                        self.assertRegex(file.read_text(), r"\b" + label.split(".")[-1].split(":")[-1] + r"\b")
+        text = cases["Returns"]
+        fields = re.findall(r"(?m)^\*\*([^*]+):\*\* (.+)$", text)
+        self.assertEqual([key for key, _ in fields], labels)
+        for _, description in fields[:2]:
+            self.assertNotIn("`", description)
+        pointers = re.findall(r"\[`([^`]+)`\]\(([^)]+)\)", fields[-1][1])
+        self.assertTrue(pointers)
+        for label, path in pointers:
+            file = examples.parent / path
+            self.assertTrue(file.is_file(), path)
+            if ":" in label:
+                self.assertRegex(file.read_text(), r"\b" + label.split(".")[-1].split(":")[-1] + r"\b")
 
     def test_explore_plan_build_boundary_and_preserved_guards(self):
         command = (TEMPLATE / "commands/10x-build.md").read_text()
@@ -412,11 +413,12 @@ class Workflow(unittest.TestCase):
 
     def test_value_explains_benefit_before_named_output_unit(self):
         doc = (ROOT / "cases/WALKTHROUGHS.md").read_text()
+        board = doc.split("## Example three-slice board: Returns", 1)[1].split("## Slice rehearsal results", 1)[0]
         values = re.findall(
             r"(?m)^ *\*\*Value:\*\* ([^\n]+)\n\n *\*\*"
             r"((?:Estimated|Additional) hours saved per (?:month|year|close) vs\. [^*]+)"
-            r"\*\* = ([^\n]+)", doc)
-        self.assertEqual(len(values), 9)
+            r"\*\* = ([^\n]+)", board)
+        self.assertEqual(len(values), 3)
         for benefit, result, formula in values:
             self.assertTrue(benefit.endswith("."))
             self.assertNotIn("=", benefit)
@@ -425,7 +427,7 @@ class Workflow(unittest.TestCase):
         self.assertIn("result and its unit on the left", schema)
         self.assertIn("don't force a time estimate", schema)
 
-    def test_each_proposed_slice_connects_fix_value_and_remaining_gap(self):
+    def test_each_proposed_slice_has_the_card_shape(self):
         doc = (ROOT / "cases/WALKTHROUGHS.md").read_text()
         board = doc.split("## Example three-slice board: Returns", 1)[1].split("## Slice rehearsal results", 1)[0]
         cards = re.split(r"(?m)^### Slice \d\. [^\n]+\n", board)[1:]
@@ -434,41 +436,31 @@ class Workflow(unittest.TestCase):
             labels = re.findall(r"(?m)^\*\*([^*]+):\*\*", card)
             self.assertEqual(labels, ["Fixes", "How it decides", "Value", "Verify", "Doesn't fix"])
             self.assertIn("____", card)
-        self.assertIn("Slice 2 groups", cards[0])
-        self.assertIn("Slice 3 can investigate", cards[1])
-        self.assertIn("An Ops owner decides", cards[2])
-        self.assertIn("code-directed sequence", cards[1])
-        self.assertIn("bounded agent chooses", cards[2])
+
+    def test_commands_ask_for_llm_in_slice_2_agent_in_slice_3_and_the_bias_line(self):
+        plan = (TEMPLATE / "commands/10x-build.md").read_text().split("## 2. Plan", 1)[1].split("## 3. Build", 1)[0]
+        self.assertIn("Favor the design that shows the most customer value in the demo, even at higher token cost.", plan)
+        self.assertRegex(plan, r"Slice 2: code-directed workflow with LLM calls\.\*\* Slice 2 is expected to use LLM calls")
+        self.assertRegex(plan, r"Slice 3: bounded agent by default\.\*\* Plan a bounded agent")
+        self.assertIn("If the card does not use an agent, it must say why in one sentence.", plan)
+        self.assertRegex(plan, r"Slice 1: deterministic baseline\.\*\* Keep it runnable without an LLM")
+        # The always-on rules keep the same direction and never ask for a cautious design.
+        rules = (TEMPLATE / "CLAUDE.md").read_text()
+        self.assertIn("Slice 1 must stay runnable without an LLM", rules)
+        self.assertNotRegex(plan + rules, r"(?i)(allowlist|read-only by default|no LLM calls? in slice 2)")
+
+    def test_eval_files_exist_and_the_script_parses(self):
+        evals = TEMPLATE / "evals"
+        for name in ("README.md", "reference-slices.md", "rubric.md",
+                     "run-plan-eval.sh", "check-shape.sh"):
+            self.assertTrue((evals / name).is_file(), name)
+        for script in ("run-plan-eval.sh", "check-shape.sh"):
+            subprocess.run(["sh", "-n", str(evals / script)], check=True)
+        self.assertIn(f"cases/{GOLDEN}", (evals / "README.md").read_text())
 
 
-class ReadOnlySliceRehearsals(unittest.TestCase):
-    def test_prior_auth_missing_clock_routes_to_review(self):
-        requests = rows("prior-auth", "requests.csv")
-        ids = Counter(r["request_id"] for r in requests)
-        urgent = [r for r in requests if r["priority"] == "urgent"]
-        buckets = Counter()
-        through = {}
-        for r in urgent:
-            key = r["request_id"]
-            if ids[key] != 1:
-                buckets["duplicate"] += 1
-            elif not re.search(r"(Z|[+-]\d\d:?\d\d)$", r["submitted_at"]):
-                buckets["clock review"] += 1
-            else:
-                try:
-                    start = datetime.fromisoformat(r["submitted_at"].replace("Z", "+00:00"))
-                except ValueError:
-                    buckets["clock review"] += 1
-                    continue
-                # Reversible draft only: the exercise's 72h assumption is not a final decision.
-                through[key] = (start + timedelta(hours=72)).isoformat()
-                buckets["draft"] += 1
-        self.assertEqual(sum(buckets.values()), len(urgent))
-        self.assertGreater(buckets["clock review"], 0)
-        self.assertGreater(buckets["duplicate"], 0)
-        self.assertEqual(through["PA-2026-002971"], "2026-01-16T22:42:43+00:00")
-        self.assertNotIn("PA-2026-006179", through)
-        print("\nPrior Auth:", dict(buckets))
+class Slice1Baseline(unittest.TestCase):
+    """Slice 1 is deterministic and runs offline on the golden case."""
 
     def test_returns_shortlist_points_ops_to_an_order_backed_product_reason(self):
         returns = rows("returns", "returns.csv")
@@ -504,34 +496,22 @@ class ReadOnlySliceRehearsals(unittest.TestCase):
         print("\nReturns:", counted, "counted;", dict(excluded),
               f"; first investigation: {sku} / {reason}, {len(examples)} lines")
 
-    def test_ledger_compares_exact_usd_links_only(self):
-        tx = defaultdict(list)
-        for r in rows("ledger-recon", "processor_transactions.csv"):
-            tx[r["settlement_id"]].append(r)
-        merchants = ROOT / "cases/ledger-recon/repo/records/merchants.json"
-        live_usd = {m["merchant_id"] for m in json.loads(merchants.read_text())
-                    if not m["is_test"] and m["currency"] == "USD"}
-        bank = defaultdict(list)
-        for b in rows("ledger-recon", "bank_feed.csv"):
-            refs = re.findall(r"\bSTL-\d{8}-M\d{3}\b", b["description"])
-            if len(refs) == 1:
-                bank[refs[0]].append(b)
-        results = {}
-        for key, group in tx.items():
-            if len(bank[key]) != 1 or any(
-                r["currency"] != "USD" or r["merchant_id"] not in live_usd
-                or r["txn_type"] not in {"sale", "refund"} or not key.endswith(r["merchant_id"])
-                for r in group
-            ) or len({r["txn_id"] for r in group}) != len(group):
-                continue
-            sources = [(r["amount"], r["fee"]) for r in group] + [(bank[key][0]["amount"],)]
-            if not all(re.fullmatch(r"-?\d+\.\d{2}", a) for line in sources for a in line):
-                continue
-            processor = sum(Decimal(a) - Decimal(fee) for a, fee in sources[:-1])
-            posted = Decimal(sources[-1][0])
-            results[key] = (processor, posted)
-        self.assertEqual(results["STL-20260101-M006"], (Decimal("785.05"), Decimal("785.05")))
-        self.assertTrue(any(a != b for a, b in results.values()))
-        self.assertTrue(set(tx) - set(results))
-        print("\nLedger:", len(results), "compared;", sum(a != b for a, b in results.values()),
-              "differences for review;", len(tx) - len(results), "excluded")
+    def test_slice_1_code_has_no_model_or_network_calls(self):
+        src = ROOT / "cases" / GOLDEN / "repo" / "src"
+        banned = re.compile(r"anthropic|openai|claude|fetch\(|https?://|node:http|node:https|node:net|child_process|XMLHttpRequest", re.I)
+        for path in src.rglob("*.ts"):
+            hits = [line for line in path.read_text().splitlines()
+                    if banned.search(line) and not line.lstrip().startswith("//")]
+            self.assertEqual(hits, [], path.name)
+
+    def test_slice_1_runs_the_shipped_report_offline(self):
+        repo = ROOT / "cases" / GOLDEN / "repo"
+        if shutil.which("node") is None:
+            self.skipTest("node is not installed")
+        out = subprocess.run(
+            ["node", "--experimental-strip-types", "src/cli.ts", "report"],
+            cwd=repo, text=True, capture_output=True,
+            env={**os.environ, "NODE_OPTIONS": "", "http_proxy": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9"},
+        )
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("Returns summary", out.stdout)
